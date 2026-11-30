@@ -17,6 +17,7 @@ import { ChatController } from './chat/chat.controller';
 import { ChatService } from './chat/chat.service';
 import { AdminAuthService, AdminGuard } from './admin/admin-auth';
 import { AdminController } from './admin/admin.controller';
+import { AdminTodayService } from './admin/admin-today.service';
 import { AuditService } from './admin/audit.service';
 import { AdminEventsService } from './events/admin-events.service';
 import { EventStateService } from './events/event-state.service';
@@ -81,6 +82,7 @@ export class AppModule {
         TicketStateService,
         TicketsService,
         AdminTicketsService,
+        AdminTodayService,
         ProposalStateService,
         ProposalsService,
         NotificationsService,
