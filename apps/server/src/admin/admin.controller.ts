@@ -14,6 +14,7 @@ import { AdminEventsService } from '../events/admin-events.service';
 import { AdminLoginDto, EventInputDto, EventUpdateDto, ReasonDto } from '../events/events.dto';
 import type { EventStatus } from '../generated/prisma/client';
 import { EVENT_STATUS_STATES } from '../events/event-transitions';
+import { AdminTodayService } from './admin-today.service';
 import { AdminAuthService, AdminGuard, CurrentAdmin, RequirePermission, type AdminPrincipal } from './admin-auth';
 import { AdminTicketsService } from '../tickets/admin-tickets.service';
 import { RejectTicketDto, ReverifyDto, ViewImageQuery } from '../tickets/tickets.dto';
@@ -28,7 +29,16 @@ export class AdminController {
     private readonly auth: AdminAuthService,
     private readonly events: AdminEventsService,
     private readonly tickets: AdminTicketsService,
+    private readonly todayTasks: AdminTodayService,
   ) {}
+
+  /** 오늘 할 일: 모든 운영자가 볼 수 있고, 내 역할이 처리할 수 있는 일감만 돌려줍니다. */
+  @Get('today')
+  @UseGuards(AdminGuard)
+  @RequirePermission('VIEW_TODAY', 'USE')
+  today(@CurrentAdmin() admin: AdminPrincipal) {
+    return this.todayTasks.today(admin);
+  }
 
   // ───── 인증 검수 ─────
 
