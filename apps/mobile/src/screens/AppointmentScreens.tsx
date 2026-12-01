@@ -25,7 +25,8 @@ import {
 } from '@meets/shared';
 import { api, type HomeSummary } from '../api';
 import { appointmentHeadline, appointmentMode, todoText, upcomingAppointments } from '../appointmentMode';
-import { colors } from '../theme';
+import { Badge, EmptyState, LoadingBlock } from '../components';
+import { colors, fontSize } from '../theme';
 import { Body, Card, ErrorText, keepWords, Page, Pill, PrimaryButton, styles, TabBar, TextButton, Title, TopBar, type Tab } from '../ui';
 import { EventArt } from '../EventArt';
 import { HomeSlider } from './HomeSlider';
@@ -38,16 +39,6 @@ const todayIso = () => {
 };
 
 const timeOf = (iso: string) => formatSeoulShort(iso).split(' ').pop() ?? '';
-
-function Badge({ label, tone = 'red' }: { label: string; tone?: 'red' | 'ink' | 'lime' }) {
-  const bg = tone === 'red' ? colors.primary : tone === 'ink' ? colors.ink : colors.lime;
-  const fg = tone === 'lime' ? colors.ink : tone === 'ink' ? colors.lime : colors.white;
-  return (
-    <View style={{ height: 24, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 12, backgroundColor: bg }}>
-      <Text style={{ fontSize: 12, fontWeight: '900', color: fg }}>{label}</Text>
-    </View>
-  );
-}
 
 function Arrow({ color = colors.ink }: { color?: string }) {
   return <Text style={{ fontSize: 18, color }}>›</Text>;
@@ -640,8 +631,8 @@ export function NotificationsScreen(props: {
       <TopBar label="알림" onBack={props.onBack} />
       <Title>{'꼭 필요한 알림만\n보내 드려요'}</Title>
       <Body>약속과 관련된 알림은 같은 일로 여러 번 보내지 않아요.</Body>
-      {items === null && !error ? <Body>불러오는 중이에요…</Body> : null}
-      {items?.length === 0 ? <Body>아직 알림이 없어요.</Body> : null}
+      {items === null && !error ? <LoadingBlock /> : null}
+      {items?.length === 0 ? <EmptyState text="아직 알림이 없어요." /> : null}
       <View style={{ gap: 8 }}>
         {items?.map((n) => (
           <Pressable
@@ -654,7 +645,7 @@ export function NotificationsScreen(props: {
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>{n.title}</Text>
               <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.body }, keepWords]}>{n.body}</Text>
-              <Text style={{ fontSize: 11, color: colors.muted }}>{formatSeoulShort(n.createdAt)}</Text>
+              <Text style={{ fontSize: fontSize.caption, color: colors.muted }}>{formatSeoulShort(n.createdAt)}</Text>
             </View>
           </Pressable>
         ))}

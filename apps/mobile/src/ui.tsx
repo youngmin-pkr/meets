@@ -14,7 +14,7 @@ import {
   View,
   type TextStyle,
 } from 'react-native';
-import { colors } from './theme';
+import { colors, fontSize } from './theme';
 import { timeOptions } from './timeOptions';
 
 /**
@@ -141,8 +141,8 @@ export function TabBar(props: { current: Tab; onChange: (t: Tab) => void; chatUn
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Text style={{ fontSize: 13, fontWeight: on ? '900' : '500', color: on ? colors.primary : colors.muted }}>{t.label}</Text>
               {badge ? (
-                <View style={{ minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 11, fontWeight: '900', color: colors.white }}>{badge > 99 ? '99+' : badge}</Text>
+                <View style={{ minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.white }}>{badge > 99 ? '99+' : badge}</Text>
                 </View>
               ) : null}
             </View>

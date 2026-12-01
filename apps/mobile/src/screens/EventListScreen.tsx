@@ -14,7 +14,8 @@ import {
 } from '@meets/shared';
 import { api } from '../api';
 import { EventArt } from '../EventArt';
-import { colors } from '../theme';
+import { Badge, EmptyState, LoadingBlock } from '../components';
+import { colors, fontSize } from '../theme';
 import { Body, ErrorText, keepWords, Page, styles, TabBar, Title, type Tab } from '../ui';
 
 const CATEGORIES: Array<{ key: EventCategory | undefined; label: string }> = [
@@ -94,8 +95,15 @@ export function EventListScreen(props: {
       </View>
 
       <View style={{ gap: 12 }}>
-        {events === null && !error ? <Body>불러오는 중이에요…</Body> : null}
-        {events?.length === 0 ? <Body>조건에 맞는 행사가 없어요.</Body> : null}
+        {events === null && !error ? <LoadingBlock /> : null}
+        {events?.length === 0 ? <EmptyState
+            text="조건에 맞는 행사가 없어요."
+            actionLabel={query || category ? '조건 지우기' : undefined}
+            onAction={() => {
+              setQuery('');
+              setCategory(undefined);
+            }}
+          /> : null}
         {events?.map((e) => <EventRow key={e.id} event={e} onPress={() => props.onNext(e)} />)}
       </View>
       <ErrorText message={error ?? props.flowError ?? null} />
@@ -137,7 +145,7 @@ function EventRow(props: { event: EventSummary; onPress: () => void }) {
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
           <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{EVENT_TYPE_LABELS[event.type]}</Text>
           {event.changed ? (
-            <Text style={{ fontSize: 11, fontWeight: '700', color: colors.white, backgroundColor: colors.ink, paddingHorizontal: 6, borderRadius: 4 }}>일정 변경</Text>
+            <Badge label="일정 변경" tone="ink" />
           ) : null}
         </View>
         <Text style={[{ fontSize: 15, fontWeight: '900', lineHeight: 20, color: colors.ink }, keepWords]} numberOfLines={2}>
@@ -145,7 +153,7 @@ function EventRow(props: { event: EventSummary; onPress: () => void }) {
         </Text>
         <Text style={{ fontSize: 12, color: colors.body }} numberOfLines={1}>{`${range} · ${event.venue}`}</Text>
         <View style={{ alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 13, backgroundColor: colors.ink }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.white }}>같이 갈 사람 찾기</Text>
+          <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.white }}>같이 갈 사람 찾기</Text>
         </View>
       </View>
     </Pressable>
