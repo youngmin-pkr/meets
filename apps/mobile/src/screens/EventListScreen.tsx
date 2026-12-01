@@ -11,6 +11,7 @@ import {
   EVENT_TYPE_LABELS,
   type AppointmentView,
   type EventCategory,
+  type InstantEventView,
   type EventSummary,
 } from '@meets/shared';
 import { api } from '../api';
@@ -74,7 +75,6 @@ export function EventListScreen(props: {
         onReview={props.onReview}
         onProposals={props.onProposals}
         onAppointment={props.onAppointment}
-        onInstant={props.onInstant}
       />
 
       <Title>행사</Title>
@@ -110,7 +110,15 @@ export function EventListScreen(props: {
       <View style={{ gap: 12 }}>
         {events === null && !error ? <Body>불러오는 중이에요…</Body> : null}
         {events?.length === 0 ? <Body>조건에 맞는 행사가 없어요.</Body> : null}
-        {events?.map((e) => <EventRow key={e.id} event={e} onPress={() => props.onNext(e)} />)}
+        {events?.map((e) => (
+          <EventRow
+            key={e.id}
+            event={e}
+            onPress={() => props.onNext(e)}
+            instant={todo.instant.find((i) => i.event.id === e.id)}
+            onInstant={() => props.onInstant(e.id)}
+          />
+        ))}
       </View>
       <ErrorText message={error ?? todo.error ?? props.flowError ?? null} />
 
@@ -136,7 +144,7 @@ export function EventListScreen(props: {
   );
 }
 
-function EventRow(props: { event: EventSummary; onPress: () => void }) {
+function EventRow(props: { event: EventSummary; onPress: () => void; instant?: InstantEventView; onInstant: () => void }) {
   const { event } = props;
   const range = describeEventDateRange(event.days.map((d) => d.date));
   return (
@@ -158,8 +166,20 @@ function EventRow(props: { event: EventSummary; onPress: () => void }) {
           {event.name}
         </Text>
         <Text style={{ fontSize: 12, color: colors.body }} numberOfLines={1}>{`${range} · ${event.venue}`}</Text>
-        <View style={{ alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 13, backgroundColor: colors.ink }}>
-          <Text style={{ fontSize: 11, fontWeight: '700', color: colors.white }}>같이 갈 사람 찾기</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+          <View style={{ paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 13, backgroundColor: colors.ink }}>
+            <Text style={{ fontSize: 11, fontWeight: '700', color: colors.white }}>같이 갈 사람 찾기</Text>
+          </View>
+          {props.instant ? (
+            <Pressable
+              onPress={props.onInstant}
+              accessibilityRole="button"
+              accessibilityLabel={`${event.name}, 오늘 열려요. ${props.instant.active ? '지금 찾는 중' : '지금 갈래요'}`}
+              style={{ paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 13, backgroundColor: colors.lime }}
+            >
+              <Text style={{ fontSize: 11, fontWeight: '900', color: colors.ink }}>{props.instant.active ? '지금 찾는 중' : '오늘 열려요 · 지금 갈래요'}</Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </Pressable>

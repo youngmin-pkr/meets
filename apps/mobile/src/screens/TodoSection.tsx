@@ -15,9 +15,10 @@ import {
   type ProposalView,
 } from '@meets/shared';
 import { api, type HomeSummary } from '../api';
-import { showIntroCard, todoText, upcomingAppointments } from '../appointmentMode';
+import { showIntroCard, upcomingAppointments } from '../appointmentMode';
+import { needsMark, proposalLine, splitAppointments, summarizeTodos } from '../todoRules';
 import { colors } from '../theme';
-import { keepWords, styles } from '../ui';
+import { keepWords } from '../ui';
 import { Arrow, Badge } from './AppointmentScreens';
 import { dateText } from './ProposalScreens';
 
@@ -91,18 +92,26 @@ export function TodoSection(props: {
   onReview: (a: AppointmentView) => void;
   onProposals: () => void;
   onAppointment: (a: AppointmentView) => void;
-  onInstant: (eventId: string) => void;
 }) {
-  const { proposals, appointments, instant } = props.data;
-  const { onReview, onProposals, onAppointment, onInstant } = props;
+  const { proposals, appointments } = props.data;
+  const { onReview, onProposals, onAppointment } = props;
+  const [expanded, setExpanded] = useState(false);
   const today = todayIso();
   const received = proposals?.filter((p) => p.direction === 'RECEIVED' && p.status === 'SENT') ?? [];
   const sent = proposals?.filter((p) => p.direction === 'SENT' && p.status === 'SENT') ?? [];
   const upcoming = upcomingAppointments(appointments);
-  const todos = upcoming.map((a) => ({ a, text: todoText(a, today) })).filter((x) => x.text);
+  const { shown, hidden } = splitAppointments(upcoming, expanded);
+  const { pick, more } = summarizeTodos({ proposals, appointments, today });
   const soonest = received.map((p) => p.expiresAt).sort()[0];
-  const reviewable = appointments.filter((a) => a.review.canWrite);
+  const line = proposalLine(received.length, sent.length);
   const intro = proposals !== null && showIntroCard(proposals, appointments);
+
+  function openPick() {
+    if (!pick) return;
+    if (pick.kind === 'CONSENT') onProposals();
+    else if (pick.kind === 'REVIEW') onReview(pick.appointment);
+    else onAppointment(pick.appointment);
+  }
 
   return (
     <>
@@ -114,105 +123,69 @@ export function TodoSection(props: {
           </Text>
         </View>
       ) : null}
-      {instant.map((i) => (
-        <Pressable
-          key={`instant-${i.event.id}`}
-          onPress={() => onInstant(i.event.id)}
-          accessibilityRole="button"
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14, backgroundColor: colors.ink }}
-        >
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.lime }}>지금 갈래요</Text>
-            <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.white }, keepWords]}>{i.active ? '행사장에 있다고 알렸어요' : `${i.event.name}에 지금 있나요?`}</Text>
-            <Text style={[{ fontSize: 12, color: colors.white }, keepWords]}>같이 갈 사람을 지금 바로 찾아봐요</Text>
-          </View>
-          <Arrow color={colors.white} />
-        </Pressable>
-      ))}
 
-      {(proposals ?? [])
-        .filter((p) => p.status === 'DRAFT' && p.consent?.needsMyAgreement)
-        .map((p) => (
-          <Pressable
-            key={`consent-${p.id}`}
-            onPress={onProposals}
-            accessibilityRole="button"
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14, backgroundColor: colors.primary }}
-          >
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: colors.white }}>오늘 할 일</Text>
-              <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.white }, keepWords]}>일행 제안에 동의해 주세요</Text>
-              <Text style={[{ fontSize: 12, color: colors.white }, keepWords]}>{`${p.event.name} · ${p.counterpart.nickname}님에게`}</Text>
-            </View>
-            <Arrow color={colors.white} />
-          </Pressable>
-        ))}
-
-      {todos.map(({ a, text }) => (
+      {/* 색이 있는 큰 박스는 '지금 해야 할 일' 하나만 */}
+      {pick ? (
         <Pressable
-          key={`todo-${a.id}`}
-          onPress={() => onAppointment(a)}
+          onPress={openPick}
           accessibilityRole="button"
           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14, backgroundColor: colors.primary }}
         >
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.white }}>오늘 할 일</Text>
-            <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.white }, keepWords]}>{text!.title}</Text>
-            <Text style={[{ fontSize: 12, color: colors.white }, keepWords]}>{text!.body}</Text>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.white }}>{more > 0 ? `해야 할 일 · 외 ${more}건` : '해야 할 일'}</Text>
+            <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.white }, keepWords]}>{pick.title}</Text>
+            <Text style={[{ fontSize: 12, color: colors.white }, keepWords]}>{pick.body}</Text>
           </View>
           <Arrow color={colors.white} />
         </Pressable>
-      ))}
-
-      {upcoming.map((a) => (
-        <Pressable
-          key={a.id}
-          onPress={() => onAppointment(a)}
-          accessibilityRole="button"
-          style={{ gap: 8, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>{`다가오는 약속 · ${APPOINTMENT_STATUS_LABELS[a.status]}`}</Text>
-            <Badge label={dDayLabel(a.day.date, today)} />
-          </View>
-          <Text style={[{ fontSize: 16, fontWeight: '900', color: colors.ink }, keepWords]}>{a.event.name}</Text>
-          <Text style={[{ fontSize: 13, color: colors.body }, keepWords]}>
-            {`${dateText(a.day.date)} ${a.day.startTime} · ${a.segments.map((s) => s.label).join(', ') || '행사 시간'} · ${companionsLabel(a)}`}
-          </Text>
-          {a.unreadMessages ? (
-            <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{`안 읽은 메시지 ${a.unreadMessages}개`}</Text>
-          ) : null}
-        </Pressable>
-      ))}
-
-      <Pressable
-        onPress={onProposals}
-        accessibilityRole="button"
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 14, backgroundColor: received.length ? colors.lime : colors.white, borderWidth: received.length ? 0 : 1.5, borderColor: colors.border }}
-      >
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: 14, fontWeight: '900', color: colors.ink }}>{`받은 제안 ${received.length}건 · 보낸 제안 ${sent.length}건`}</Text>
-          <Text style={[{ fontSize: 12, color: colors.body }, keepWords]}>
-            {soonest ? `답하지 않으면 ${describeRemaining(soonest, new Date()).replace(' 남음', '')} 뒤 만료돼요` : '제안을 주고받으면 여기에 보여요'}
-          </Text>
-        </View>
-        <Arrow />
-      </Pressable>
-
-      {reviewable.length > 0 ? (
-        <Pressable
-          onPress={() => onReview(reviewable[0])}
-          accessibilityRole="button"
-          style={[styles.row, { padding: 16, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }]}
-        >
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>후기를 남겨 주세요</Text>
-            <Text style={[{ fontSize: 12, color: colors.muted }, keepWords]}>{`지난 만남 ${reviewable.length}건 · 점수 없이 상황만 골라요`}</Text>
-          </View>
-          <Arrow color={colors.muted} />
-        </Pressable>
       ) : null}
 
+      {/* 약속은 박스 하나 안에 줄로 */}
+      {upcoming.length > 0 ? (
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontSize: 14, fontWeight: '900', color: colors.ink }}>내 약속</Text>
+          <View style={{ borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }}>
+            {shown.map((a, idx) => (
+              <Pressable
+                key={a.id}
+                onPress={() => onAppointment(a)}
+                accessibilityRole="button"
+                style={{ gap: 4, padding: 14, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: colors.border }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <Text numberOfLines={1} style={[{ flex: 1, fontSize: 15, fontWeight: '900', color: colors.ink }, keepWords]}>{a.event.name}</Text>
+                  <Badge label={dDayLabel(a.day.date, today)} />
+                </View>
+                <Text style={[{ fontSize: 12, color: colors.body }, keepWords]}>
+                  {`${dateText(a.day.date)} ${a.day.startTime} · ${companionsLabel(a)} · ${APPOINTMENT_STATUS_LABELS[a.status]}`}
+                </Text>
+                {needsMark(a, today, pick) ? <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>확인할 일이 있어요</Text> : null}
+                {a.unreadMessages ? <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{`안 읽은 메시지 ${a.unreadMessages}개`}</Text> : null}
+              </Pressable>
+            ))}
+            {hidden > 0 || expanded ? (
+              <Pressable
+                onPress={() => setExpanded(!expanded)}
+                accessibilityRole="button"
+                style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderTopColor: colors.border }}
+              >
+                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{expanded ? '접기' : `약속 ${hidden}건 더 보기`}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+
+      {/* 제안은 있을 때만, 글자 한 줄 */}
+      {line ? (
+        <Pressable onPress={onProposals} accessibilityRole="button" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{line}</Text>
+            {soonest ? <Text style={{ fontSize: 12, color: colors.muted }}>{`답하지 않으면 ${describeRemaining(soonest, new Date()).replace(' 남음', '')} 뒤 만료돼요`}</Text> : null}
+          </View>
+          <Arrow />
+        </Pressable>
+      ) : null}
     </>
   );
 }
