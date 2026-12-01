@@ -15,6 +15,8 @@ import {
   type TextStyle,
 } from 'react-native';
 import { colors } from './theme';
+import { TabIcon } from './TabIcon';
+import { badgeFor, badgeText, MIN_TOUCH, TABS, tabA11yLabel, type Tab } from './tabs';
 import { timeOptions } from './timeOptions';
 
 /**
@@ -113,39 +115,35 @@ export function SwipeNav(props: { onSwipeLeft?: () => void; onSwipeRight?: () =>
   );
 }
 
-export type Tab = 'HOME' | 'EVENTS' | 'CHATS' | 'ME';
+export type { Tab } from './tabs';
 
-/** 아래쪽 메뉴 (홈·행사·채팅·나) */
+/** 아래쪽 메뉴. 이름·순서·숫자 표시 규칙은 src/tabs.ts에서 정합니다. */
 export function TabBar(props: { current: Tab; onChange: (t: Tab) => void; chatUnread?: number }) {
-  const tabs: Array<{ key: Tab; label: string }> = [
-    { key: 'HOME', label: '홈' },
-    { key: 'EVENTS', label: '행사' },
-    { key: 'CHATS', label: '채팅' },
-    { key: 'ME', label: '나' },
-  ];
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', height: 64, borderTopWidth: 1.5, borderTopColor: colors.border, backgroundColor: colors.white }}>
-      {tabs.map((t) => {
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', height: 68, borderTopWidth: 1.5, borderTopColor: colors.border, backgroundColor: colors.white }}>
+      {TABS.map((t) => {
         const on = t.key === props.current;
-        const badge = t.key === 'CHATS' && props.chatUnread ? props.chatUnread : 0;
+        const count = badgeFor(t.key, { chatUnread: props.chatUnread });
+        const badge = badgeText(count);
+        const tint = on ? colors.primary : colors.muted;
         return (
           <Pressable
             key={t.key}
             onPress={() => props.onChange(t.key)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={badge ? `${t.label}, 안 읽은 메시지 ${badge}개` : t.label}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}
+            accessibilityLabel={tabA11yLabel(t.label, count)}
+            style={{ flex: 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', gap: 2 }}
           >
-            <View style={{ width: 22, height: 4, borderRadius: 2, backgroundColor: on ? colors.primary : 'transparent' }} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={{ fontSize: 13, fontWeight: on ? '900' : '500', color: on ? colors.primary : colors.muted }}>{t.label}</Text>
+            <View>
+              <TabIcon name={t.icon} color={tint} />
               {badge ? (
-                <View style={{ minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 11, fontWeight: '900', color: colors.white }}>{badge > 99 ? '99+' : badge}</Text>
+                <View style={{ position: 'absolute', top: -4, right: -12, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 11, fontWeight: '900', color: colors.white }}>{badge}</Text>
                 </View>
               ) : null}
             </View>
+            <Text style={{ fontSize: 14, fontWeight: on ? '900' : '500', color: tint }}>{t.label}</Text>
           </Pressable>
         );
       })}
@@ -153,15 +151,21 @@ export function TabBar(props: { current: Tab; onChange: (t: Tab) => void; chatUn
   );
 }
 
-export function TopBar({ label, onBack }: { label?: string; onBack?: () => void }) {
+/** 위쪽 바: 뒤로 가기는 늘 왼쪽 끝, 화면 이름은 가운데, 오른쪽에는 버튼 자리(선택) */
+export function TopBar({ label, onBack, right }: { label?: string; onBack?: () => void; right?: ReactNode }) {
   return (
     <View style={styles.topBar}>
-      {onBack ? (
-        <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="이전 화면" style={styles.back}>
-          <Text style={styles.backText}>‹</Text>
-        </Pressable>
-      ) : null}
-      {label ? <Text style={styles.topLabel}>{label}</Text> : null}
+      <View style={styles.topSide}>
+        {onBack ? (
+          <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="이전 화면" style={styles.back}>
+            <Text style={styles.backText}>‹</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <Text accessibilityRole="header" numberOfLines={1} style={styles.topLabel}>
+        {label ?? ''}
+      </Text>
+      <View style={[styles.topSide, { alignItems: 'flex-end' }]}>{right}</View>
     </View>
   );
 }
@@ -227,10 +231,11 @@ export const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingTop: 56, gap: 20 },
   footer: { padding: 20, paddingBottom: 36, gap: 8 },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  topBar: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  topSide: { width: 56, minHeight: 44, justifyContent: 'center' },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
   backText: { fontSize: 32, color: colors.ink, lineHeight: 34 },
-  topLabel: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  topLabel: { flex: 1, textAlign: 'center', fontSize: 14, fontWeight: '700', color: colors.muted },
   title: { fontSize: 28, lineHeight: 36, fontWeight: '900', color: colors.ink },
   body: { fontSize: 14, lineHeight: 22, color: colors.muted },
   card: {

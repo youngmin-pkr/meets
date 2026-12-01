@@ -200,19 +200,14 @@ export default function App() {
     setScreen(chatBack);
   }
 
-  /** 아래 메뉴 4개의 순서. 화면을 옆으로 밀면 이 순서대로 넘어갑니다. */
-  const tabOrder: Tab[] = ['HOME', 'EVENTS', 'CHATS', 'ME'];
-  const tabIndex = tabOrder.indexOf(screen as Tab);
-  const swipeLeft = tabIndex >= 0 && tabIndex < tabOrder.length - 1 ? () => goTab(tabOrder[tabIndex + 1]) : undefined;
+  /** 오른쪽으로 밀면 이전 화면으로 갑니다. (아래 메뉴 4개 사이는 밀어서 넘기지 않습니다) */
   const swipeRight =
     screen === 'CHAT'
       ? () => void leaveChat()
-      : tabIndex > 0
-        ? () => goTab(tabOrder[tabIndex - 1])
-        : (() => {
-            const back = swipeBackTarget(screen, { partyBack });
-            return back ? () => setScreen(back) : undefined;
-          })();
+      : (() => {
+          const back = swipeBackTarget(screen, { partyBack });
+          return back ? () => setScreen(back) : undefined;
+        })();
 
   function openChat(appointmentId: string, from: Screen) {
     setChatId(appointmentId);
@@ -334,7 +329,7 @@ export default function App() {
     <View style={{ flex: 1, backgroundColor: colors.border }}>
       <View style={[{ flex: 1, width: '100%', backgroundColor: colors.background }, webPhoneWidth]}>
         <StatusBar style="dark" />
-        <SwipeNav onSwipeLeft={swipeLeft} onSwipeRight={swipeRight}>
+        <SwipeNav onSwipeRight={swipeRight}>
         {screen === 'WELCOME' && (
           <WelcomeScreen
             onStart={() => {
