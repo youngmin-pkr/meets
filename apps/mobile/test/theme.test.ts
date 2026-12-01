@@ -1,0 +1,60 @@
+import { colors, fontSize, radius, spacing } from '../src/theme';
+
+/** 글자색과 바탕색의 밝기 차이(대비)를 계산합니다. 4.5 이상이면 읽기 편한 기준입니다. (WCAG AA) */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe('디자인 기준표', () => {
+  it('글자 크기는 5단계이고 모두 12 이상이며 커지는 순서입니다', () => {
+    const sizes = Object.values(fontSize);
+    expect(sizes).toHaveLength(5);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
+    expect([...sizes].sort((a, b) => a - b)).toEqual(sizes);
+  });
+
+  it('간격과 둥글기는 커지는 순서입니다', () => {
+    const s = Object.values(spacing);
+    const r = Object.values(radius);
+    expect([...s].sort((a, b) => a - b)).toEqual(s);
+    expect([...r].sort((a, b) => a - b)).toEqual(r);
+    expect([radius.sm, radius.md, radius.lg]).toEqual([8, 12, 16]);
+  });
+
+  it('기존 색 값은 바뀌지 않았습니다', () => {
+    expect(colors).toMatchObject({
+      background: '#FAF8F4',
+      ink: '#1B1A22',
+      primary: '#C93A22',
+      lime: '#D7F26B',
+      border: '#E3DED5',
+      muted: '#6A6670',
+      body: '#4A4650',
+      white: '#FFFFFF',
+      warnBg: '#FBE3DD',
+    });
+  });
+
+  it.each([
+    ['본문 글자 / 바탕', colors.body, colors.background],
+    ['보조 글자 / 바탕', colors.muted, colors.background],
+    ['보조 글자 / 흰 카드', colors.muted, colors.white],
+    ['흰 글자 / 빨강 버튼', colors.white, colors.primary],
+    ['흰 글자 / 검정 버튼', colors.white, colors.ink],
+    ['연두 글자 / 검정 바탕', colors.lime, colors.ink],
+    ['검정 글자 / 연두 바탕', colors.ink, colors.lime],
+    ['어두운 바탕 보조 글자', colors.onDark, colors.ink],
+    ['검정 글자 / 오류 상자', colors.ink, colors.warnBg],
+    ['오류 글자 / 바탕', colors.danger, colors.background],
+  ])('글자 대비가 4.5 이상입니다: %s', (_name, fg, bg) => {
+    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});

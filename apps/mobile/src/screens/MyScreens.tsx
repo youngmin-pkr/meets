@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { formatSeoulShort, TRUST_LEVELS, type AppointmentView, type BlockView, type TrustLevel, type TrustView } from '@meets/shared';
 import { api } from '../api';
+import { LoadingBlock } from '../components';
 import { colors } from '../theme';
 import { Body, ErrorText, keepWords, Page, PrimaryButton, styles, TabBar, TextButton, Title, TopBar, type Tab } from '../ui';
 import { Avatar } from './ProposalScreens';
@@ -114,8 +115,8 @@ export function TrustLevelScreen(props: { onBack: () => void; onEvents: () => vo
             {trust.next ? (
               <View style={{ gap: 6 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text style={{ fontSize: 12, color: '#D6D3DC' }}>{`다음 단계: ${trust.next.label}`}</Text>
-                  {trust.next.reviewsToGo !== null ? <Text style={{ fontSize: 12, color: '#D6D3DC' }}>{`후기 ${trust.next.reviewsToGo}개 더`}</Text> : null}
+                  <Text style={{ fontSize: 12, color: colors.onDark }}>{`다음 단계: ${trust.next.label}`}</Text>
+                  {trust.next.reviewsToGo !== null ? <Text style={{ fontSize: 12, color: colors.onDark }}>{`후기 ${trust.next.reviewsToGo}개 더`}</Text> : null}
                 </View>
                 {trust.next.progress !== null ? (
                   <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.body, overflow: 'hidden' }} accessibilityLabel={`다음 단계까지 ${Math.round(trust.next.progress * 100)}%`}>
@@ -124,7 +125,7 @@ export function TrustLevelScreen(props: { onBack: () => void; onEvents: () => vo
                 ) : null}
               </View>
             ) : (
-              <Text style={{ fontSize: 12, color: '#D6D3DC' }}>가장 높은 단계예요.</Text>
+              <Text style={{ fontSize: 12, color: colors.onDark }}>가장 높은 단계예요.</Text>
             )}
           </View>
 
@@ -172,7 +173,7 @@ export function TrustLevelScreen(props: { onBack: () => void; onEvents: () => vo
           <Note>점수 숫자는 보이지 않아요. 개별 후기 내용도 나나 상대에게 공개되지 않고, 단계만 보여요.</Note>
         </>
       ) : (
-        <Body>불러오는 중이에요…</Body>
+        <LoadingBlock />
       )}
       <ErrorText message={error} />
     </Page>

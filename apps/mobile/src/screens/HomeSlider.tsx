@@ -5,7 +5,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { describeEventDateRange, type EventSummary } from '@meets/shared';
 import { EventArt } from '../EventArt';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 import { keepWords, swipeGuardProps } from '../ui';
 
 const HEIGHT = 196;
@@ -57,7 +57,7 @@ export function HomeSlider(props: { events: EventSummary[]; onOpenEvent: (e: Eve
               >
                 <EventArt event={e} width={width} height={HEIGHT - 78} radius={0} showDate />
                 <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingTop: 12, backgroundColor: colors.ink, gap: 2 }}>
-                  <Text style={{ fontSize: 11, fontWeight: '900', color: colors.lime }}>곧 열리는 행사</Text>
+                  <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.lime }}>곧 열리는 행사</Text>
                   <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '900', color: colors.white }}>{e.name}</Text>
                   <Text numberOfLines={1} style={{ fontSize: 12, color: colors.white }}>{`${describeEventDateRange(e.days.map((d) => d.date))} · ${e.venue}`}</Text>
                 </View>
