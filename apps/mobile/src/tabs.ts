@@ -4,15 +4,14 @@
  * (화면 이동 자체는 App.tsx의 goTab이 맡습니다.)
  */
 
-export type Tab = 'HOME' | 'EVENTS' | 'CHATS' | 'ME';
+export type Tab = 'EVENTS' | 'CHATS' | 'ME';
 
-export type TabIconName = 'home' | 'calendar' | 'chat' | 'person';
+export type TabIconName = 'calendar' | 'chat' | 'person';
 
 export type TabDef = { key: Tab; label: string; icon: TabIconName };
 
 /** 아래 메뉴의 순서. 이 순서대로 왼쪽부터 놓입니다. */
 export const TABS: readonly TabDef[] = [
-  { key: 'HOME', label: '홈', icon: 'home' },
   { key: 'EVENTS', label: '행사', icon: 'calendar' },
   { key: 'CHATS', label: '채팅', icon: 'chat' },
   { key: 'ME', label: '나', icon: 'person' },

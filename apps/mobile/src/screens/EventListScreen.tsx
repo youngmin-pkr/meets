@@ -9,6 +9,7 @@ import {
   describeEventDateRange,
   EVENT_CATEGORY_LABELS,
   EVENT_TYPE_LABELS,
+  type AppointmentView,
   type EventCategory,
   type EventSummary,
 } from '@meets/shared';
@@ -16,6 +17,7 @@ import { api } from '../api';
 import { EventArt } from '../EventArt';
 import { colors } from '../theme';
 import { Body, ErrorText, keepWords, Page, styles, TabBar, Title, type Tab } from '../ui';
+import { GreetingBar, TodoSection, useTodoData } from './TodoSection';
 
 const CATEGORIES: Array<{ key: EventCategory | undefined; label: string }> = [
   { key: undefined, label: '전체' },
@@ -28,20 +30,23 @@ export function EventListScreen(props: {
   initialCategory?: EventCategory;
   /** 홈 검색창에서 들어오면 검색칸에 바로 커서를 둡니다 */
   focusSearch?: boolean;
+  nickname: string;
   onNext: (event: EventSummary) => void;
   onReport: () => void;
   onTab: (t: Tab) => void;
+  onNotifications: () => void;
+  onReview: (a: AppointmentView) => void;
+  onProposals: () => void;
+  onAppointment: (a: AppointmentView) => void;
+  onInstant: (eventId: string) => void;
   flowError?: string | null;
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<EventCategory | undefined>(props.initialCategory);
   const [events, setEvents] = useState<EventSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [chatUnread, setChatUnread] = useState(0);
-
-  useEffect(() => {
-    api.listChats().then((c) => setChatUnread(c.reduce((n, x) => n + x.unread, 0)), () => undefined);
-  }, []);
+  const todo = useTodoData();
+  const chatUnread = todo.appointments.reduce((n, a) => n + a.unreadMessages, 0);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +68,15 @@ export function EventListScreen(props: {
 
   return (
     <Page tabBar={<TabBar current="EVENTS" onChange={props.onTab} chatUnread={chatUnread} />}>
+      <GreetingBar nickname={props.nickname} summary={todo.summary} onNotifications={props.onNotifications} />
+      <TodoSection
+        data={todo}
+        onReview={props.onReview}
+        onProposals={props.onProposals}
+        onAppointment={props.onAppointment}
+        onInstant={props.onInstant}
+      />
+
       <Title>행사</Title>
       <Body>행사를 고르면, 같은 행사에 가는 사람들만 보여드려요.</Body>
 
@@ -98,7 +112,7 @@ export function EventListScreen(props: {
         {events?.length === 0 ? <Body>조건에 맞는 행사가 없어요.</Body> : null}
         {events?.map((e) => <EventRow key={e.id} event={e} onPress={() => props.onNext(e)} />)}
       </View>
-      <ErrorText message={error ?? props.flowError ?? null} />
+      <ErrorText message={error ?? todo.error ?? props.flowError ?? null} />
 
       <Pressable
         onPress={props.onReport}

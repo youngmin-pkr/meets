@@ -24,7 +24,7 @@ describe('본인 확인 결과에 따른 화면', () => {
       'FANDOM',
     );
     expect(screenForStep('READY')).toBe('READY');
-    expect(screenForStep('DONE')).toBe('HOME');
+    expect(screenForStep('DONE')).toBe('EVENTS');
   });
 });
 

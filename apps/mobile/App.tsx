@@ -48,7 +48,7 @@ import {
 } from './src/screens/TicketScreens';
 import type { PickedImage } from './src/ticketFlow';
 import { ProposalSentScreen, ProposalsScreen } from './src/screens/ProposalScreens';
-import { AppointmentScreen, CancelAppointmentScreen, HomeScreen, NotificationsScreen } from './src/screens/AppointmentScreens';
+import { AppointmentScreen, CancelAppointmentScreen, NotificationsScreen } from './src/screens/AppointmentScreens';
 import { EventReportedScreen, EventReportScreen } from './src/screens/EventReportScreen';
 import { ChatListScreen, ChatRulesScreen, ChatScreen } from './src/screens/ChatScreens';
 import { BlockListScreen, MyPageScreen, TrustLevelScreen } from './src/screens/MyScreens';
@@ -96,7 +96,7 @@ export default function App() {
   const [reviewNext, setReviewNext] = useState<AppointmentView | null>(null);
   const [reviewDraft, setReviewDraft] = useState<ReviewDraft>(initialReviewDraft());
   const [reviewResult, setReviewResult] = useState<{ mutual: boolean; reported: boolean }>({ mutual: false, reported: false });
-  const [reportBack, setReportBack] = useState<Screen>('HOME');
+  const [reportBack, setReportBack] = useState<Screen>('EVENTS');
   const [reportFromReview, setReportFromReview] = useState(false);
   const [chatId, setChatId] = useState<string | null>(null);
   const [chatBack, setChatBack] = useState<Screen>('CHATS');
@@ -353,45 +353,29 @@ export default function App() {
           <FandomScreen config={config} onBack={() => setScreen('PROFILE')} onDone={afterSave} />
         )}
         {screen === 'READY' && me && <ReadyScreen me={me} onDone={afterSave} />}
-        {screen === 'HOME' && (
-          <HomeScreen
-            nickname={me?.nickname ?? ''}
-            onFindEvents={(category) => {
-              setEventCategory(category);
-              setFocusSearch(false);
-              setScreen('EVENTS');
-            }}
-            onSearch={() => {
-              setEventCategory(undefined);
-              setFocusSearch(true);
-              setScreen('EVENTS');
-            }}
-            onOpenEvent={startFlow}
-            onReview={startReview}
-            onProposals={() => setScreen('PROPOSALS')}
-            onAppointment={(a) => openAppointment(a)}
-            onNotifications={() => setScreen('NOTIFICATIONS')}
-            onInstant={(id) => {
-              setInstantEventId(id);
-              setScreen('INSTANT');
-            }}
-            onTab={goTab}
-          />
-        )}
         {screen === 'EVENTS' && (
           <EventListScreen
             key={`${eventCategory ?? 'all'}-${focusSearch}`}
             initialCategory={eventCategory}
             focusSearch={focusSearch}
+            nickname={me?.nickname ?? ''}
             onNext={startFlow}
             onReport={() => setScreen('EVENT_REPORT')}
             onTab={goTab}
+            onNotifications={() => setScreen('NOTIFICATIONS')}
+            onReview={startReview}
+            onProposals={() => setScreen('PROPOSALS')}
+            onAppointment={(a) => openAppointment(a)}
+            onInstant={(id) => {
+              setInstantEventId(id);
+              setScreen('INSTANT');
+            }}
             flowError={flowError}
           />
         )}
         {screen === 'PROPOSALS' && (
           <ProposalsScreen
-            onBack={() => setScreen('HOME')}
+            onBack={() => setScreen('EVENTS')}
             onAccepted={(a) => openAppointment(a, true)}
           />
         )}
@@ -400,7 +384,7 @@ export default function App() {
             key={`${appointment.id}-${appointment.status}`}
             appointment={appointment}
             justAccepted={justAccepted}
-            onBack={() => setScreen('HOME')}
+            onBack={() => setScreen('EVENTS')}
             onCancel={(a) => {
               setAppointment(a);
               setScreen('APPOINTMENT_CANCEL');
@@ -445,7 +429,7 @@ export default function App() {
         {screen === 'INSTANT' && instantEventId && (
           <InstantScreen
             eventId={instantEventId}
-            onBack={() => setScreen('HOME')}
+            onBack={() => setScreen('EVENTS')}
             onSent={(p) => {
               setSentProposal(p);
               setSentBack('INSTANT');
@@ -494,7 +478,7 @@ export default function App() {
         {screen === 'REVIEW_START' && reviewAppt && (
           <ReviewStartScreen
             appointment={reviewAppt}
-            onLater={() => setScreen('HOME')}
+            onLater={() => setScreen('EVENTS')}
             onChoose={(overall) => {
               const r = chooseOverall(reviewDraft, overall);
               setReviewDraft(r.draft);
@@ -546,19 +530,19 @@ export default function App() {
         )}
         {screen === 'NOTIFICATIONS' && (
           <NotificationsScreen
-            onBack={() => setScreen('HOME')}
+            onBack={() => setScreen('EVENTS')}
             onProposals={() => setScreen('PROPOSALS')}
             onAppointment={async (id) => {
               try {
                 openAppointment(await api.getAppointment(id));
               } catch {
-                setScreen('HOME');
+                setScreen('EVENTS');
               }
             }}
           />
         )}
         {screen === 'PROPOSAL_SENT' && sentProposal && (
-          <ProposalSentScreen proposal={sentProposal} onDone={() => setScreen(sentBack)} onHome={() => setScreen('HOME')} />
+          <ProposalSentScreen proposal={sentProposal} onDone={() => setScreen(sentBack)} onHome={() => setScreen('EVENTS')} />
         )}
         {screen === 'SCHEDULE' && event && draft && (
           <ScheduleScreen
@@ -691,7 +675,7 @@ export default function App() {
             event={event}
             dates={event.days.filter((d) => draft.days[d.id]).map((d) => d.date)}
             onBack={() => setScreen('CANDIDATES')}
-            onDone={() => setScreen('HOME')}
+            onDone={() => setScreen('EVENTS')}
           />
         )}
         {screen === 'EVENT_REPORT' && (

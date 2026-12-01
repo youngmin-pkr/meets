@@ -1,5 +1,5 @@
 import type { AppointmentView } from '@meets/shared';
-import { appointmentHeadline, appointmentMode, todoText, upcomingAppointments } from '../src/appointmentMode';
+import { appointmentHeadline, appointmentMode, showIntroCard, todoText, upcomingAppointments } from '../src/appointmentMode';
 
 const noActions = { confirm: false, reconfirm: false, cancel: false, arrive: false, reportNoShow: false };
 
@@ -117,5 +117,14 @@ describe('여러 명이 만나는 약속의 표시', () => {
     expect(appointmentHeadline(members).title).toBe('함께하는 사람이 바뀌었어요');
     const event = withMates({ status: 'RESCHEDULING', reschedule: { ...base, reason: 'EVENT_CHANGED' } });
     expect(appointmentHeadline(event).title).toBe('행사 일정이 바뀌었어요');
+  });
+});
+
+describe('처음 쓰는 사람 안내 카드', () => {
+  it('약속도 제안도 없을 때만 보인다', () => {
+    expect(showIntroCard([], [])).toBe(true);
+    expect(showIntroCard([{}], [])).toBe(false);
+    expect(showIntroCard([], [{}])).toBe(false);
+    expect(showIntroCard([{}], [{}])).toBe(false);
   });
 });

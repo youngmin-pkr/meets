@@ -115,3 +115,8 @@ export function upcomingAppointments(list: AppointmentView[]): AppointmentView[]
     .filter((a) => ['PENDING_CONFIRM', 'CONFIRMED', 'IN_PROGRESS', 'RESCHEDULING', 'ON_HOLD'].includes(a.status))
     .sort((x, y) => x.startsAt.localeCompare(y.startsAt));
 }
+
+/** 처음 쓰는 사람에게만 서비스 안내 카드를 보여 줍니다. (약속도 제안도 아직 없을 때) */
+export function showIntroCard(proposals: readonly unknown[], appointments: readonly unknown[]): boolean {
+  return proposals.length === 0 && appointments.length === 0;
+}

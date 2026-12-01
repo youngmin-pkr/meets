@@ -7,11 +7,11 @@ import type { Screen } from './signupFlow';
 
 export function swipeBackTarget(screen: Screen, ctx: { partyBack: Screen }): Screen | null {
   const fixed: Partial<Record<Screen, Screen>> = {
-    PROPOSALS: 'HOME',
-    APPOINTMENT: 'HOME',
+    PROPOSALS: 'EVENTS',
+    APPOINTMENT: 'EVENTS',
     APPOINTMENT_CANCEL: 'APPOINTMENT',
     CHAT_RULES: 'CHAT',
-    INSTANT: 'HOME',
+    INSTANT: 'EVENTS',
     PARTY_LIST: 'ME',
     PARTY_JOIN: 'PARTY_LIST',
     PARTY_CANDIDATES: 'PARTY',
@@ -20,7 +20,7 @@ export function swipeBackTarget(screen: Screen, ctx: { partyBack: Screen }): Scr
     BLOCKS: 'ME',
     REVIEW_PICK: 'REVIEW_START',
     REVIEW_AGAIN: 'REVIEW_PICK',
-    NOTIFICATIONS: 'HOME',
+    NOTIFICATIONS: 'EVENTS',
     SCHEDULE: 'EVENTS',
     TEMPO: 'SCHEDULE',
     IMMERSION: 'TEMPO',

@@ -8,23 +8,6 @@ export function TabIcon({ name, color }: { name: TabIconName; color: string }) {
   const line = 2;
   return (
     <View style={{ width: S, height: S, alignItems: 'center', justifyContent: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {name === 'home' ? (
-        <>
-          <View
-            style={{
-              width: 0,
-              height: 0,
-              borderLeftWidth: 11,
-              borderRightWidth: 11,
-              borderBottomWidth: 9,
-              borderLeftColor: 'transparent',
-              borderRightColor: 'transparent',
-              borderBottomColor: color,
-            }}
-          />
-          <View style={{ width: 16, height: 10, backgroundColor: color, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 }} />
-        </>
-      ) : null}
       {name === 'calendar' ? (
         <View style={{ width: 20, height: 20, borderWidth: line, borderColor: color, borderRadius: 4, overflow: 'hidden' }}>
           <View style={{ height: 6, backgroundColor: color }} />
