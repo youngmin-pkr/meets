@@ -4,7 +4,7 @@
  * 행사를 누르면 같이 갈 사람 찾기(일정 입력)로 이어집니다.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import {
   describeEventDateRange,
   EVENT_CATEGORY_LABELS,
@@ -14,9 +14,9 @@ import {
 } from '@meets/shared';
 import { api } from '../api';
 import { EventArt } from '../EventArt';
-import { Badge, EmptyState, LoadingBlock } from '../components';
-import { colors, fontSize } from '../theme';
-import { Body, ErrorText, keepWords, Page, styles, TabBar, Title, type Tab } from '../ui';
+import { Badge, EmptyState, ErrorBanner, LoadingBlock, SearchInput } from '../components';
+import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
+import { Body, keepWords, Page, TabBar, Title, type Tab } from '../ui';
 
 const CATEGORIES: Array<{ key: EventCategory | undefined; label: string }> = [
   { key: undefined, label: '전체' },
@@ -39,6 +39,7 @@ export function EventListScreen(props: {
   const [events, setEvents] = useState<EventSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chatUnread, setChatUnread] = useState(0);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     api.listChats().then((c) => setChatUnread(c.reduce((n, x) => n + x.unread, 0)), () => undefined);
@@ -60,24 +61,23 @@ export function EventListScreen(props: {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, category]);
+  }, [query, category, reload]);
 
   return (
     <Page tabBar={<TabBar current="EVENTS" onChange={props.onTab} chatUnread={chatUnread} />}>
       <Title>행사</Title>
       <Body>행사를 고르면, 같은 행사에 가는 사람들만 보여드려요.</Body>
 
-      <TextInput
+      <SearchInput
         value={query}
         onChangeText={setQuery}
         autoFocus={props.focusSearch}
         placeholder="행사·장소 검색"
         accessibilityLabel="행사 또는 장소 검색"
-        style={[styles.input, { borderWidth: 1.5, borderColor: colors.border }]}
       />
 
       {/* 종류 탭 (시안 2의 위쪽 탭 모양) */}
-      <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 12, backgroundColor: colors.border }}>
+      <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: spacing.xs, padding: spacing.xs, borderRadius: radius.md, backgroundColor: colors.border }}>
         {CATEGORIES.map((c) => {
           const on = c.key === category;
           return (
@@ -86,9 +86,9 @@ export function EventListScreen(props: {
               onPress={() => setCategory(c.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              style={{ flex: c.key ? 1.4 : 0.8, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: on ? colors.ink : 'transparent' }}
+              style={{ flex: c.key ? 1.4 : 0.8, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, backgroundColor: on ? colors.ink : 'transparent' }}
             >
-              <Text style={[{ fontSize: 13, fontWeight: on ? '900' : '600', color: on ? colors.white : colors.ink, textAlign: 'center' }, keepWords]}>{c.label}</Text>
+              <Text style={[{ fontSize: fontSize.body, fontWeight: on ? fontWeight.bold : fontWeight.medium, color: on ? colors.white : colors.ink, textAlign: 'center' }, keepWords]}>{c.label}</Text>
             </Pressable>
           );
         })}
@@ -106,7 +106,7 @@ export function EventListScreen(props: {
           /> : null}
         {events?.map((e) => <EventRow key={e.id} event={e} onPress={() => props.onNext(e)} />)}
       </View>
-      <ErrorText message={error ?? props.flowError ?? null} />
+      <ErrorBanner message={error ?? props.flowError ?? null} onRetry={error ? () => setReload((n) => n + 1) : undefined} />
 
       <Pressable
         onPress={props.onReport}
@@ -123,8 +123,8 @@ export function EventListScreen(props: {
           borderColor: colors.muted,
         }}
       >
-        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>찾는 행사가 없나요?</Text>
-        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>제보하기 ›</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: fontWeight.medium, color: colors.ink }}>찾는 행사가 없나요?</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: fontWeight.medium, color: colors.primary }}>제보하기 ›</Text>
       </Pressable>
     </Page>
   );
@@ -138,24 +138,20 @@ function EventRow(props: { event: EventSummary; onPress: () => void }) {
       onPress={props.onPress}
       accessibilityRole="button"
       accessibilityLabel={`${event.name}, ${EVENT_TYPE_LABELS[event.type]}, ${range}, ${event.venue}. 같이 갈 사람 찾기`}
-      style={{ flexDirection: 'row', gap: 14, padding: 12, borderRadius: 16, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border }}
     >
       <EventArt event={event} width={92} height={92} />
       <View style={{ flex: 1, gap: 3, justifyContent: 'center' }}>
         <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{EVENT_TYPE_LABELS[event.type]}</Text>
-          {event.changed ? (
-            <Badge label="일정 변경" tone="ink" />
-          ) : null}
+          <Text style={{ fontSize: fontSize.caption, fontWeight: fontWeight.medium, color: colors.primary }}>{EVENT_TYPE_LABELS[event.type]}</Text>
+          {event.changed ? <Badge label="일정 변경" tone="ink" /> : null}
         </View>
-        <Text style={[{ fontSize: 15, fontWeight: '900', lineHeight: 20, color: colors.ink }, keepWords]} numberOfLines={2}>
+        <Text style={[{ fontSize: fontSize.emphasis, fontWeight: fontWeight.bold, lineHeight: 21, color: colors.ink }, keepWords]} numberOfLines={2}>
           {event.name}
         </Text>
-        <Text style={{ fontSize: 12, color: colors.body }} numberOfLines={1}>{`${range} · ${event.venue}`}</Text>
-        <View style={{ alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 10, height: 26, justifyContent: 'center', borderRadius: 13, backgroundColor: colors.ink }}>
-          <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.white }}>같이 갈 사람 찾기</Text>
-        </View>
+        <Text style={{ fontSize: fontSize.caption, color: colors.body }} numberOfLines={1}>{`${range} · ${event.venue}`}</Text>
       </View>
+      <Text accessibilityElementsHidden importantForAccessibility="no" style={{ fontSize: 20, color: colors.muted }}>›</Text>
     </Pressable>
   );
 }
