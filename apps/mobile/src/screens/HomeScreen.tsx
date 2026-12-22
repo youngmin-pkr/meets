@@ -194,7 +194,7 @@ export function HomeScreen(props: {
 
       <View style={{ gap: spacing.md }}>
         <SectionHeader title="곧 열리는 행사" actionLabel="전체 보기" onAction={() => props.onFindEvents()} />
-        <HomeSlider events={events.slice(0, 4)} onOpenEvent={props.onOpenEvent} onIntro={() => props.onFindEvents()} />
+        {events.length > 0 ? <HomeSlider events={events.slice(0, 4)} onOpenEvent={props.onOpenEvent} /> : null}
       </View>
     </Page>
   );

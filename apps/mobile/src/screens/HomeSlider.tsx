@@ -1,20 +1,20 @@
 /**
- * 홈 맨 위 넘기는 이미지 (첫 장은 서비스 안내, 다음부터는 곧 열리는 행사) (2026-11-09 사용자 확인)
+ * 홈의 곧 열리는 행사 넘기는 이미지 (서비스 안내 카드는 2026-12-22 사용자 요청으로 뺌)
  */
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { describeEventDateRange, type EventSummary } from '@meets/shared';
 import { EventArt } from '../EventArt';
 import { colors, fontSize } from '../theme';
-import { keepWords, swipeGuardProps } from '../ui';
+import { swipeGuardProps } from '../ui';
 
 const HEIGHT = 196;
 
-export function HomeSlider(props: { events: EventSummary[]; onOpenEvent: (e: EventSummary) => void; onIntro: () => void }) {
+export function HomeSlider(props: { events: EventSummary[]; onOpenEvent: (e: EventSummary) => void }) {
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const count = props.events.length + 1;
+  const count = props.events.length;
 
   function go(i: number) {
     setIndex(i);
@@ -33,20 +33,6 @@ export function HomeSlider(props: { events: EventSummary[]; onOpenEvent: (e: Eve
             scrollEventThrottle={32}
             onScroll={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
           >
-            <Pressable
-              onPress={props.onIntro}
-              accessibilityRole="button"
-              accessibilityLabel="연락처 없이도 만날 수 있어요. 공개된 장소에서, 약속한 구간만 함께해요. 행사 둘러보기"
-              style={{ width, height: HEIGHT, padding: 22, justifyContent: 'space-between', backgroundColor: colors.ink }}
-            >
-              <View style={{ position: 'absolute', right: -40, bottom: -50, width: 180, height: 180, borderRadius: 90, backgroundColor: colors.primary }} />
-              <View style={{ position: 'absolute', right: 34, top: 26, width: 46, height: 46, borderRadius: 23, backgroundColor: colors.lime }} />
-              <Text style={{ fontSize: 12, fontWeight: '900', color: colors.lime }}>처음이라면</Text>
-              <View style={{ gap: 6 }}>
-                <Text style={[{ fontSize: 24, lineHeight: 31, fontWeight: '900', color: colors.white }, keepWords]}>{'연락처 없이도\n만날 수 있어요'}</Text>
-                <Text style={[{ fontSize: 13, color: colors.white }, keepWords]}>공개된 장소에서, 약속한 구간만 함께해요</Text>
-              </View>
-            </Pressable>
             {props.events.map((e) => (
               <Pressable
                 key={e.id}
