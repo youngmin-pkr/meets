@@ -325,6 +325,9 @@ model AdminApproval {
   id            String         @id @default(uuid())
   kind          ApprovalKind
   targetId      String
+  /// 정책 값 변경(POLICY_CHANGE)일 때만: 제안 당시 값과 새 값. targetId는 정책 값 이름
+  oldValue      Int?
+  newValue      Int?
   reason        String
   proposedById  String
   confirmedById String?

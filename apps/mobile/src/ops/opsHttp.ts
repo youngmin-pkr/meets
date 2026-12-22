@@ -84,5 +84,9 @@ export function createOpsHttpBackend(baseUrl: string): OpsBackend {
     async declineEventCancel(approvalId, reason) {
       await call('POST', `/admin/event-cancellations/${approvalId}/decline`, { reason });
     },
+    policies: () => call('GET', '/admin/policies'),
+    proposePolicy: (key, value, reason) => call('POST', `/admin/policies/${key}/proposals`, { value, reason }),
+    confirmPolicy: (approvalId) => call('POST', `/admin/policy-changes/${approvalId}/confirm`),
+    declinePolicy: (approvalId, reason) => call('POST', `/admin/policy-changes/${approvalId}/decline`, { reason }),
   };
 }

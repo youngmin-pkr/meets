@@ -20,3 +20,4 @@ export * from './party';
 export * from './instant';
 export * from './ops';
 export * from './event-admin';
+export * from './policy-admin';

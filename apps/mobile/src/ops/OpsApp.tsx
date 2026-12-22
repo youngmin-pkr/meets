@@ -2,7 +2,8 @@
  * 운영 콘솔 (데스크톱 화면, 최대 960 폭)
  * 12-1단계: 운영자 로그인, 역할별 메뉴, 오늘 할 일, 인증 검수
  * 12-2단계: 신고 처리 (ReportsView.tsx)
- * 12-3a단계: 행사 관리 (EventsView.tsx)
+ * 12-3단계: 행사 관리 (EventsView.tsx)
+ * 12-4단계: 정책 값 (PolicyView.tsx)
  * 권한은 서버가 다시 검사합니다. 여기서 메뉴를 숨기는 것은 편의일 뿐입니다.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ import { IS_DEMO } from '../api';
 import { colors } from '../theme';
 import { keepWords } from '../ui';
 import { EventsView } from './EventsView';
+import { PolicyView } from './PolicyView';
 import { opsApi } from './opsApi';
 import { DEMO_OPS_ACCOUNTS, DEMO_OPS_PASSWORD } from './opsDemo';
 import { waitedText } from './opsFormat';
@@ -75,7 +77,7 @@ function LoginView(props: { onLoggedIn: (role: AdminRoleName) => void }) {
                   accessibilityRole="button"
                   style={{ paddingHorizontal: 12, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{ADMIN_ROLE_LABELS[a.role]}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{a.label ?? ADMIN_ROLE_LABELS[a.role]}</Text>
                 </Pressable>
               ))}
             </View>
@@ -283,6 +285,7 @@ export default function OpsApp() {
             {menu === 'REPORTS' ? <ReportsView role={role} /> : null}
             {menu === 'TICKETS' ? <TicketsView role={role} /> : null}
             {menu === 'EVENTS' ? <EventsView role={role} /> : null}
+            {menu === 'POLICY' ? <PolicyView /> : null}
           </ScrollView>
         </View>
       )}
