@@ -75,5 +75,14 @@ export function createOpsHttpBackend(baseUrl: string): OpsBackend {
     async rejectEvent(id, reason) {
       await call('POST', `/admin/events/${id}/reject`, { reason });
     },
+    async proposeEventCancel(id, reason) {
+      await call('POST', `/admin/events/${id}/cancel-proposals`, { reason });
+    },
+    async confirmEventCancel(approvalId) {
+      await call('POST', `/admin/event-cancellations/${approvalId}/confirm`);
+    },
+    async declineEventCancel(approvalId, reason) {
+      await call('POST', `/admin/event-cancellations/${approvalId}/decline`, { reason });
+    },
   };
 }

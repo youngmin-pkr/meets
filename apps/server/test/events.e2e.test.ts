@@ -370,6 +370,40 @@ describe('운영자: 행사 취소 (두 명 확인)', () => {
   });
 });
 
+describe('운영자: 행사 취소 제안 되돌리기', () => {
+  async function proposed() {
+    const manager = await adminToken(app, 'EVENT_MANAGER', 'manager');
+    const admin = await adminToken(app, 'ADMIN', 'boss');
+    const id = await createEvent(manager);
+    const p = await http(app).post(`/admin/events/${id}/cancel-proposals`).set(auth(manager)).send({ reason: '주최 측 취소 공지' }).expect(201);
+    const decline = (token: string, reason: string) =>
+      http(app).post(`/admin/event-cancellations/${p.body.id}/decline`).set(auth(token)).send({ reason });
+    return { manager, admin, id, approvalId: p.body.id as string, decline };
+  }
+
+  test('관리자는 제안과 사유를 볼 수 있고, 목록에도 표시된다', async () => {
+    const { admin, id, approvalId } = await proposed();
+    const detail = (await http(app).get(`/admin/events/${id}`).set(auth(admin)).expect(200)).body;
+    expect(detail.pendingCancel).toEqual({ approvalId, reason: '주최 측 취소 공지', proposedByMe: false });
+    const list = (await http(app).get('/admin/events').set(auth(admin)).expect(200)).body;
+    expect(list[0].cancelPending).toBe(true);
+  });
+
+  test('관리자만 되돌릴 수 있고 사유가 필요하다. 행사는 그대로이고 새로 제안할 수 있다', async () => {
+    const { manager, admin, id, approvalId, decline } = await proposed();
+    await decline(manager, '잘못 올린 제안').expect(403);
+    expect((await decline(admin, '짧음').expect(400)).body.code).toBe('REASON_REQUIRED');
+    const res = await decline(admin, '취소 공지를 확인할 수 없음').expect(200);
+    expect(res.body).toMatchObject({ status: 'REGISTERED', pendingCancel: null });
+    expect(await prisma.adminApproval.findUniqueOrThrow({ where: { id: approvalId } })).toMatchObject({ status: 'REJECTED' });
+    expect((await decline(admin, '다시 되돌리기 시도').expect(409)).body.code).toBe('APPROVAL_INVALID');
+    await http(app).post(`/admin/event-cancellations/${approvalId}/confirm`).set(auth(admin)).expect(409);
+    await http(app).post(`/admin/events/${id}/cancel-proposals`).set(auth(manager)).send({ reason: '다시 확인한 취소 공지' }).expect(201);
+    const log = await prisma.auditLog.findFirstOrThrow({ where: { action: 'EVENT_CANCEL_DECLINE' } });
+    expect(log).toMatchObject({ targetId: id, reason: '취소 공지를 확인할 수 없음' });
+  });
+});
+
 describe('운영자 기록 (AuditLog)', () => {
   test('로그인, 열람, 등록, 수정, 취소 제안·확정이 모두 남는다', async () => {
     const manager = await adminToken(app, 'EVENT_MANAGER', 'manager');

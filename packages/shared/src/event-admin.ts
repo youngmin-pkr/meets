@@ -119,6 +119,8 @@ export interface AdminEventListItem {
   venue: string | null;
   dates: string[];
   reportCount: number;
+  /** 확정을 기다리는 취소 제안이 있는지 */
+  cancelPending: boolean;
 }
 
 /** 운영 콘솔의 행사 상세 (서버 GET /admin/events/:id에서 화면이 쓰는 값) */
@@ -133,6 +135,8 @@ export interface AdminEventDetail {
   ticketRequired: boolean;
   days: EventDayInput[];
   meetingSpots: Array<{ name: string; isPublicPlace: boolean }>;
+  /** 확정을 기다리는 취소 제안. reason: 행사 담당이 적은 사유 */
+  pendingCancel: { approvalId: string; reason: string; proposedByMe: boolean } | null;
   /** 사용자 제보 내용. 제보자 정보는 들어 있지 않습니다. */
   reports: Array<{ id: string; name: string; dateText: string | null; placeText: string | null; officialUrl: string; createdAt: string }>;
 }

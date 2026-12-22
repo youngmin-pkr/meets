@@ -282,7 +282,7 @@ export default function OpsApp() {
             {menu === 'TODAY' ? <TodayView role={role} onOpenTickets={() => setMenu('TICKETS')} onOpenReports={() => setMenu('REPORTS')} /> : null}
             {menu === 'REPORTS' ? <ReportsView role={role} /> : null}
             {menu === 'TICKETS' ? <TicketsView role={role} /> : null}
-            {menu === 'EVENTS' ? <EventsView /> : null}
+            {menu === 'EVENTS' ? <EventsView role={role} /> : null}
           </ScrollView>
         </View>
       )}

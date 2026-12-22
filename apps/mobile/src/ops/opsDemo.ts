@@ -98,7 +98,7 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
 
   const reports = createDemoReports({ now, need, record, wait, me: () => actor });
 
-  const events = createDemoEvents({ now, need, record, wait });
+  const events = createDemoEvents({ now, need, record, wait, me: () => actor });
 
   return {
     ...events,

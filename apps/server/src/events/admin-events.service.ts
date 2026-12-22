@@ -3,6 +3,7 @@ import { APPROVAL } from '../admin/approval-status';
 import { AuditService } from '../admin/audit.service';
 import { AppointmentsService } from '../appointments/appointments.service';
 import { AppError } from '../common/app-error';
+import { PolicyService } from '../policy/policy.service';
 import type { EventStatus, Prisma } from '../generated/prisma/client';
 import { isUniqueViolation, PrismaService } from '../prisma/prisma.service';
 import { categoryOf, scheduleFingerprint, validateEventInput } from './event-input';
@@ -29,6 +30,7 @@ export class AdminEventsService {
     private readonly eventState: EventStateService,
     private readonly audit: AuditService,
     private readonly appointments: AppointmentsService,
+    private readonly policy: PolicyService,
   ) {}
 
   async list(adminId: string, status?: EventStatus) {
@@ -39,6 +41,8 @@ export class AdminEventsService {
       include: { days: { orderBy: { date: 'asc' }, select: { date: true } }, _count: { select: { reports: true } } },
     });
     await this.audit.record({ actorId: adminId, action: 'EVENT_LIST_VIEW', targetType: 'Event', reason: status });
+    const pending = await this.prisma.adminApproval.findMany({ where: { kind: 'EVENT_CANCEL', status: APPROVAL.PENDING }, select: { targetId: true } });
+    const cancelPending = new Set(pending.map((p) => p.targetId));
     return events.map((e) => ({
       id: e.id,
       name: e.name,
@@ -48,14 +52,19 @@ export class AdminEventsService {
       venue: e.venue,
       dates: e.days.map((d) => d.date),
       reportCount: e._count.reports,
+      cancelPending: cancelPending.has(e.id),
     }));
   }
 
   async get(adminId: string, id: string) {
     const event = await this.prisma.event.findUnique({ where: { id }, include: fullInclude });
     if (!event) throw new AppError('NOT_FOUND', '행사를 찾을 수 없어요.');
+    const pending = await this.prisma.adminApproval.findFirst({ where: { kind: 'EVENT_CANCEL', targetId: id, status: APPROVAL.PENDING } });
     await this.audit.record({ actorId: adminId, action: 'EVENT_VIEW', targetType: 'Event', targetId: id });
-    return event;
+    return {
+      ...event,
+      pendingCancel: pending ? { approvalId: pending.id, reason: pending.reason ?? '', proposedByMe: pending.proposedById === adminId } : null,
+    };
   }
 
   private nestedWrites(input: EventInputDto) {
@@ -158,7 +167,7 @@ export class AdminEventsService {
         await this.audit.record({ actorId: adminId, action: 'EVENT_CREATE', targetType: 'Event', targetId: created.id }, tx);
         return created;
       });
-      return this.prisma.event.findUniqueOrThrow({ where: { id: event.id }, include: fullInclude });
+      return this.get(adminId, event.id);
     } catch (error) {
       if (isUniqueViolation(error, 'officialUrlKey')) {
         throw new AppError('EVENT_DUPLICATE', '같은 공식 링크의 행사가 이미 있어요.');
@@ -232,7 +241,7 @@ export class AdminEventsService {
       }
       throw error;
     }
-    return this.prisma.event.findUniqueOrThrow({ where: { id }, include: fullInclude });
+    return this.get(adminId, id);
   }
 
   /** 제보 검수 시작 (제보됨 → 검수 중) */
@@ -320,5 +329,29 @@ export class AdminEventsService {
       );
     });
     return this.get(adminId, event.id);
+  }
+
+  /**
+   * 행사 취소 제안을 확정하지 않고 되돌림 (관리자, 2026-12-22 추가). 사유를 적어야 하고, 행사 상태는 바뀌지 않습니다.
+   * 되돌린 뒤에는 새로 제안할 수 있습니다.
+   */
+  async declineCancel(adminId: string, approvalId: string, reason: string) {
+    const min = await this.policy.getNumber('ADMIN_REASON_MIN_LENGTH');
+    const text = reason.trim();
+    if ([...text].length < min) throw new AppError('REASON_REQUIRED', `사유를 ${min}자 이상 적어 주세요.`, { min });
+    const approval = await this.prisma.adminApproval.findUnique({ where: { id: approvalId } });
+    if (!approval || approval.kind !== 'EVENT_CANCEL') throw new AppError('NOT_FOUND', '취소 제안을 찾을 수 없어요.');
+    await this.prisma.$transaction(async (tx) => {
+      const done = await tx.adminApproval.updateMany({
+        where: { id: approvalId, status: APPROVAL.PENDING },
+        data: { status: APPROVAL.REJECTED, confirmedById: adminId, decidedAt: new Date() },
+      });
+      if (done.count !== 1) throw new AppError('APPROVAL_INVALID', '이미 처리된 제안이에요.');
+      await this.audit.record(
+        { actorId: adminId, action: 'EVENT_CANCEL_DECLINE', targetType: 'Event', targetId: approval.targetId, reason: text },
+        tx,
+      );
+    });
+    return this.get(adminId, approval.targetId);
   }
 }

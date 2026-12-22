@@ -1,5 +1,5 @@
 /**
- * 운영 콘솔의 행사 관리 화면 (12-3a단계): 목록, 등록, 수정, 제보 검수
+ * 운영 콘솔의 행사 관리 화면 (12-3a, 12-3b단계): 목록, 등록, 수정, 제보 검수, 행사 취소(두 명 확인)
  * 권한과 내용 검사는 서버가 다시 합니다.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,8 +12,10 @@ import {
   EVENT_STATUS_STATES,
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
+  isAllowed,
   type AdminEventDetail,
   type AdminEventListItem,
+  type AdminRoleName,
   type EventInput,
   type EventStatusState,
 } from '@meets/shared';
@@ -63,13 +65,18 @@ function Choice(props: { label: string; selected: boolean; onPress: () => void; 
 
 const row = { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' } as const;
 
-export function EventsView() {
+export function EventsView(props: { role: AdminRoleName }) {
+  const canPropose = isAllowed(props.role, 'CANCEL_EVENT', 'PROPOSE');
+  const canConfirm = isAllowed(props.role, 'CANCEL_EVENT', 'CONFIRM');
   const [items, setItems] = useState<AdminEventListItem[] | null>(null);
   const [filter, setFilter] = useState<EventStatusState | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminEventDetail | null>(null);
   const [form, setForm] = useState<EventForm | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const [cancelReason, setCancelReason] = useState('');
+  /** 누르기 전에 한 번 더 확인할 취소 제안·확정 */
+  const [asking, setAsking] = useState<'PROPOSE' | 'CONFIRM' | null>(null);
   /** 일정 변경 확인을 기다리는 중이면 영향받는 약속 수 */
   const [confirming, setConfirming] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +96,8 @@ export function EventsView() {
     setDetail(null);
     setForm(id === NEW ? emptyEventForm() : null);
     setRejectReason('');
+    setCancelReason('');
+    setAsking(null);
     setConfirming(null);
     setError(null);
     setNotice(null);
@@ -162,8 +171,12 @@ export function EventsView() {
       const d = await opsApi.eventDetail(id);
       if (current.current === id) show(d);
       setRejectReason('');
+      setCancelReason('');
+      setAsking(null);
       setNotice(done);
     });
+
+  const cancellable = !!detail && (detail.status === 'REGISTERED' || detail.status === 'CHANGED');
 
   // 제보됨은 검수를 시작한 뒤에 고치고, 반려·취소된 행사는 고칠 수 없습니다.
   const editable = !detail || detail.status === 'REVIEWING' || detail.status === 'REGISTERED' || detail.status === 'CHANGED';
@@ -212,7 +225,7 @@ export function EventsView() {
               style={{ padding: 14, gap: 3, borderRadius: 12, borderWidth: 1.5, borderColor: e.id === selected ? colors.ink : colors.border, backgroundColor: colors.white }}
             >
               <Text style={{ fontSize: 12, fontWeight: '900', color: colors.muted }}>
-                {EVENT_STATUS_LABELS[e.status]}{e.reportCount ? ` · 제보 ${e.reportCount}건` : ''}
+                {EVENT_STATUS_LABELS[e.status]}{e.reportCount ? ` · 제보 ${e.reportCount}건` : ''}{e.cancelPending ? ' · 취소 제안' : ''}
               </Text>
               <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>{e.name}</Text>
               <Text style={small}>{describeEventDateRange(e.dates) || '날짜 미정'}{e.venue ? ` · ${e.venue}` : ''}</Text>
@@ -305,6 +318,58 @@ export function EventsView() {
                   </View>
                 ) : editable ? (
                   <Button label={detail ? '저장' : '등록'} kind="primary" disabled={busy || (!!detail && !dirty)} onPress={() => void save(false)} />
+                ) : null}
+
+                {cancellable && (detail.pendingCancel || canPropose) ? (
+                  <View style={{ gap: 8, paddingTop: 8, borderTopWidth: 1.5, borderTopColor: colors.border }}>
+                    <Text style={heading}>행사 취소 (두 명 확인)</Text>
+                    {dirty ? <Text style={small}>고친 내용을 먼저 저장해 주세요.</Text> : null}
+                    {detail.pendingCancel ? (
+                      <>
+                        <Text style={[{ fontSize: 13, color: colors.body }, keepWords]}>제안 사유: {detail.pendingCancel.reason}</Text>
+                        {!canConfirm || detail.pendingCancel.proposedByMe ? (
+                          <Text style={[small, keepWords]}>제안한 사람이 아닌 관리자가 확정해야 취소돼요.</Text>
+                        ) : null}
+                      </>
+                    ) : null}
+                    {asking ? (
+                      <View style={{ gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: colors.primary }}>
+                        <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>
+                          {asking === 'PROPOSE'
+                            ? '행사 취소를 제안할까요? 관리자가 확정해야 취소돼요.'
+                            : '행사를 취소할까요? 이 행사의 약속이 모두 자동 종료되고, 되돌릴 수 없어요.'}
+                        </Text>
+                        <View style={row}>
+                          <Button
+                            label="네, 진행할게요"
+                            kind="primary"
+                            disabled={busy}
+                            onPress={() =>
+                              void (asking === 'PROPOSE'
+                                ? review(() => opsApi.proposeEventCancel(detail.id, cancelReason), '행사 취소를 제안했어요.')
+                                : review(() => opsApi.confirmEventCancel(detail.pendingCancel!.approvalId), '행사를 취소했어요.'))
+                            }
+                          />
+                          <Button label="아니요" disabled={busy} onPress={() => setAsking(null)} />
+                        </View>
+                      </View>
+                    ) : !detail.pendingCancel ? (
+                      <>
+                        <Field label="취소 사유" value={cancelReason} onChange={setCancelReason} placeholder="주최 측 취소 공지 등" max={300} editable={!busy} />
+                        <Button label="행사 취소 제안" kind="danger" disabled={busy || dirty || !cancelReason.trim()} onPress={() => setAsking('PROPOSE')} />
+                      </>
+                    ) : canConfirm && !detail.pendingCancel.proposedByMe ? (
+                      <>
+                        <Button label="행사 취소 확정" kind="danger" disabled={busy || dirty} onPress={() => setAsking('CONFIRM')} />
+                        <Field label="되돌리는 사유" value={cancelReason} onChange={setCancelReason} placeholder="기록에 남아요" max={300} editable={!busy} />
+                        <Button
+                          label="취소하지 않고 되돌리기"
+                          disabled={busy || dirty || !cancelReason.trim()}
+                          onPress={() => void review(() => opsApi.declineEventCancel(detail.pendingCancel!.approvalId, cancelReason), '취소 제안을 되돌렸어요.')}
+                        />
+                      </>
+                    ) : null}
+                  </View>
                 ) : null}
 
                 {detail?.status === 'REVIEWING' ? (

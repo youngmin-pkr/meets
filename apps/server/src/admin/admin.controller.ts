@@ -172,4 +172,16 @@ export class AdminController {
   confirmCancel(@CurrentAdmin() admin: AdminPrincipal, @Param('approvalId', ParseUUIDPipe) approvalId: string) {
     return this.events.confirmCancel(admin.id, approvalId);
   }
+
+  @Post('event-cancellations/:approvalId/decline')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @RequirePermission('CANCEL_EVENT', 'CONFIRM')
+  declineCancel(
+    @CurrentAdmin() admin: AdminPrincipal,
+    @Param('approvalId', ParseUUIDPipe) approvalId: string,
+    @Body() body: ReasonDto,
+  ) {
+    return this.events.declineCancel(admin.id, approvalId, body.reason);
+  }
 }
