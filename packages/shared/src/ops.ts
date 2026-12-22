@@ -96,7 +96,7 @@ export interface OpsTodayView {
 
 // ───── 화면 왼쪽 메뉴 ─────
 
-export type OpsMenuKey = 'TODAY' | 'REPORTS' | 'TICKETS';
+export type OpsMenuKey = 'TODAY' | 'REPORTS' | 'TICKETS' | 'EVENTS';
 
 /** 이 역할에게 보여 줄 메뉴 (권한표에서 정함. 서버는 따로 한 번 더 검사합니다) */
 export function opsMenuFor(role: AdminRoleName): OpsMenuKey[] {
@@ -104,10 +104,11 @@ export function opsMenuFor(role: AdminRoleName): OpsMenuKey[] {
   if (isAllowed(role, 'VIEW_TODAY', 'USE')) menu.push('TODAY');
   if (isAllowed(role, 'HANDLE_REPORT', 'USE')) menu.push('REPORTS');
   if (isAllowed(role, 'REVIEW_TICKET', 'USE')) menu.push('TICKETS');
+  if (isAllowed(role, 'MANAGE_EVENT', 'USE')) menu.push('EVENTS');
   return menu;
 }
 
-export const OPS_MENU_LABELS: Record<OpsMenuKey, string> = { TODAY: '오늘 할 일', REPORTS: '신고 처리', TICKETS: '인증 검수' };
+export const OPS_MENU_LABELS: Record<OpsMenuKey, string> = { TODAY: '오늘 할 일', REPORTS: '신고 처리', TICKETS: '인증 검수', EVENTS: '행사 관리' };
 
 // ───── 인증 검수 화면 ─────
 

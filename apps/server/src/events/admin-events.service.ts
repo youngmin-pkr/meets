@@ -21,7 +21,6 @@ const fullInclude = {
 
 /**
  * 운영 콘솔의 행사 기능 (행사 등록·수정, 제보 검수, 행사 취소)
- * 운영 콘솔 화면은 아직 없고, 서버 기능과 규칙만 먼저 만들었습니다.
  */
 @Injectable()
 export class AdminEventsService {

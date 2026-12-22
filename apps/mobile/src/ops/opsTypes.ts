@@ -1,9 +1,12 @@
 /** 운영 콘솔이 서버와 주고받는 기능 (서버가 없는 데모에서는 opsDemo가 같은 일을 합니다) */
 import type {
+  AdminEventDetail,
+  AdminEventListItem,
   AdminReportChat,
   AdminReportDetail,
   AdminReportQueueItem,
   AdminRoleName,
+  EventInput,
   OpsTicketImage,
   OpsTicketReviewItem,
   OpsTodayView,
@@ -30,4 +33,12 @@ export interface OpsBackend {
   proposeSuspension(id: string, reason: string): Promise<void>;
   confirmSuspension(approvalId: string): Promise<void>;
   declineSuspension(approvalId: string, reason: string): Promise<void>;
+  eventList(): Promise<AdminEventListItem[]>;
+  eventDetail(id: string): Promise<AdminEventDetail>;
+  createEvent(input: EventInput): Promise<AdminEventDetail>;
+  /** 등록된 행사의 일정이 바뀌면 CONFIRM_REQUIRED 오류가 나고, confirmed=true로 다시 보내면 저장됩니다. */
+  updateEvent(id: string, input: EventInput, confirmed: boolean): Promise<AdminEventDetail>;
+  startEventReview(id: string): Promise<void>;
+  approveEvent(id: string): Promise<void>;
+  rejectEvent(id: string, reason: string): Promise<void>;
 }
