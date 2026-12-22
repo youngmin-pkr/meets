@@ -17,6 +17,7 @@ import {
   type ProposalView,
 } from '@meets/shared';
 import { api } from '../api';
+import { Badge, LoadingBlock, type BadgeTone } from '../components';
 import { colors } from '../theme';
 import { Body, Card, ErrorText, keepWords, Page, Pill, PrimaryButton, styles, TextButton, Title, TopBar } from '../ui';
 import { EventStrip } from './InputFlowScreens';
@@ -35,30 +36,8 @@ function Avatar({ initial, color, size = 40 }: { initial: string; color: string;
   );
 }
 
-function Badge({ label, tone }: { label: string; tone: 'lime' | 'line' | 'warn' | 'dark' }) {
-  const bg = { lime: colors.lime, line: colors.white, warn: colors.warnBg, dark: colors.ink }[tone];
-  return (
-    <Text
-      style={{
-        fontSize: 12,
-        fontWeight: '700',
-        paddingHorizontal: 10,
-        paddingVertical: 3,
-        borderRadius: 12,
-        overflow: 'hidden',
-        backgroundColor: bg,
-        color: tone === 'dark' ? colors.lime : colors.ink,
-        borderWidth: tone === 'line' ? 1.5 : 0,
-        borderColor: colors.ink,
-      }}
-    >
-      {label}
-    </Text>
-  );
-}
-
 function badges(c: CandidateCard, multiDay: boolean) {
-  const list: Array<{ label: string; tone: 'lime' | 'line' | 'warn' | 'dark' }> = [
+  const list: Array<{ label: string; tone: BadgeTone }> = [
     { label: c.tempoGap === 0 ? '템포 일치' : `템포 ${c.tempoGap}단계 차이`, tone: c.tempoGap === 0 ? 'lime' : 'line' },
     {
       label: c.immersionGap === 0 ? '몰입도 일치' : `몰입도 ${c.immersionGap}단계 차이`,
@@ -66,8 +45,8 @@ function badges(c: CandidateCard, multiDay: boolean) {
     },
   ];
   if (multiDay) list.push({ label: `${c.overlaps.map((o) => shortDate(o.date).split(' ')[0]).join(' · ')} 겹침`, tone: 'line' });
-  if (c.sameFan) list.push({ label: '같은 팬', tone: 'dark' });
-  if (c.trusted) list.push({ label: '쌓인 신뢰', tone: 'dark' });
+  if (c.sameFan) list.push({ label: '같은 팬', tone: 'ink' });
+  if (c.trusted) list.push({ label: '쌓인 신뢰', tone: 'ink' });
   return list;
 }
 
@@ -342,8 +321,8 @@ export function CandidateDetailScreen(props: {
           <Title>{c.nickname}</Title>
           <GradeBadge grade={c.grade} />
           {c.reunion ? <Badge label="서로 또 같이 가고 싶어 했어요" tone="lime" /> : null}
-          {c.trusted ? <Badge label="쌓인 신뢰" tone="dark" /> : null}
-          {c.sameFan ? <Badge label={detail?.publicFandoms.length ? `같은 팬 · ${detail.publicFandoms.join(', ')}` : '같은 팬'} tone="dark" /> : null}
+          {c.trusted ? <Badge label="쌓인 신뢰" tone="ink" /> : null}
+          {c.sameFan ? <Badge label={detail?.publicFandoms.length ? `같은 팬 · ${detail.publicFandoms.join(', ')}` : '같은 팬'} tone="ink" /> : null}
         </View>
       </View>
 
@@ -365,7 +344,7 @@ export function CandidateDetailScreen(props: {
           ))}
         </Card>
       ) : null}
-      {!detail && !error ? <Body>불러오는 중이에요…</Body> : null}
+      {!detail && !error ? <LoadingBlock /> : null}
       {detail && props.myGrade ? (
         <ProposalComposer event={props.event} candidate={detail} myGrade={props.myGrade} onSent={props.onSent} />
       ) : null}

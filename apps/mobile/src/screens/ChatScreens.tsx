@@ -18,7 +18,8 @@ import {
   type ChatView,
 } from '@meets/shared';
 import { api, ApiError } from '../api';
-import { colors } from '../theme';
+import { LoadingBlock } from '../components';
+import { colors, fontSize } from '../theme';
 import { Body, ErrorText, keepWords, Page, PrimaryButton, styles, TabBar, TextButton, Title, TopBar, useKeyboardInset, type Tab } from '../ui';
 import { Avatar, dateText } from './ProposalScreens';
 
@@ -65,11 +66,11 @@ function useChatMessages(appointmentId: string) {
 
 function Bubble({ m, showName }: { m: ChatMessageView; showName?: boolean }) {
   if (m.kind === 'SYSTEM') {
-    return <Text style={[{ alignSelf: 'center', textAlign: 'center', fontSize: 11, lineHeight: 16, color: colors.muted, paddingHorizontal: 12 }, keepWords]}>{m.body}</Text>;
+    return <Text style={[{ alignSelf: 'center', textAlign: 'center', fontSize: fontSize.caption, lineHeight: 17, color: colors.muted, paddingHorizontal: 12 }, keepWords]}>{m.body}</Text>;
   }
   return (
     <View style={{ alignSelf: m.mine ? 'flex-end' : 'flex-start', maxWidth: '78%', gap: 3, alignItems: m.mine ? 'flex-end' : 'flex-start' }}>
-      {showName && !m.mine && m.kind === 'TEXT' && m.senderNickname ? <Text style={{ fontSize: 11, fontWeight: '700', color: colors.body }}>{m.senderNickname}</Text> : null}
+      {showName && !m.mine && m.kind === 'TEXT' && m.senderNickname ? <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.body }}>{m.senderNickname}</Text> : null}
       <View
         style={{
           paddingVertical: 10,
@@ -84,7 +85,7 @@ function Bubble({ m, showName }: { m: ChatMessageView; showName?: boolean }) {
       >
         <Text style={[{ fontSize: 14, lineHeight: 21, color: m.mine ? colors.white : colors.ink }, keepWords]}>{m.body}</Text>
       </View>
-      <Text style={{ fontSize: 10, color: m.flagged ? colors.primary : colors.muted, fontWeight: m.flagged ? '700' : '400' }}>
+      <Text style={{ fontSize: fontSize.caption, color: m.flagged ? colors.primary : colors.muted, fontWeight: m.flagged ? '700' : '400' }}>
         {m.flagged ? `연락처가 들어 있어 기록됐어요 · ${timeOf(m.createdAt)}` : timeOf(m.createdAt)}
       </Text>
     </View>
@@ -168,7 +169,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
         {chat ? <Avatar c={chat.counterpart} size={36} /> : null}
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>{chat ? companionsLabel(chat) : ' '}</Text>
-          <Text numberOfLines={1} style={{ fontSize: 11, color: colors.muted }}>{chat ? `${chat.event.name} · ${dateText(chat.date)} 약속` : ''}</Text>
+          <Text numberOfLines={1} style={{ fontSize: fontSize.caption, color: colors.muted }}>{chat ? `${chat.event.name} · ${dateText(chat.date)} 약속` : ''}</Text>
         </View>
         <Pressable onPress={props.onRules} accessibilityRole="button" accessibilityLabel="채팅 규칙" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontSize: 20, fontWeight: '900', color: colors.ink, lineHeight: 22 }}>⋯</Text>
@@ -371,7 +372,7 @@ export function ChatListScreen(props: { onOpen: (appointmentId: string) => void;
   return (
     <Page tabBar={<TabBar current="CHATS" onChange={props.onTab} chatUnread={unread} />}>
       <Title>채팅</Title>
-      {chats === null && !error ? <Body>불러오는 중이에요…</Body> : null}
+      {chats === null && !error ? <LoadingBlock /> : null}
       {chats?.length === 0 ? <Body>제안을 수락해 약속이 생기면, 여기에서 대화할 수 있어요.</Body> : null}
       <View style={{ gap: 8 }}>
         {chats?.map((c) => (
@@ -385,7 +386,7 @@ export function ChatListScreen(props: { onOpen: (appointmentId: string) => void;
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>{companionsLabel(c)}</Text>
-                {!c.open ? <Text style={{ fontSize: 11, fontWeight: '700', color: colors.muted }}>닫힘</Text> : null}
+                {!c.open ? <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>닫힘</Text> : null}
               </View>
               <Text numberOfLines={1} style={{ fontSize: 12, color: colors.muted }}>{`${c.event.name} · ${dateText(c.date)}`}</Text>
               {c.lastMessage ? (

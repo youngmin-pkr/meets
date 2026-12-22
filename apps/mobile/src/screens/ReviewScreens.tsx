@@ -74,7 +74,7 @@ export function ReviewStartScreen(props: {
         <Avatar c={a.counterpart} size={44} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[{ fontSize: 15, fontWeight: '700', color: colors.white }, keepWords]}>{`${a.counterpart.nickname}님과 함께한 시간이 끝났어요`}</Text>
-          <Text style={[{ fontSize: 12, color: '#D6D3DC' }, keepWords]}>{a.event.name}</Text>
+          <Text style={[{ fontSize: 12, color: colors.onDark }, keepWords]}>{a.event.name}</Text>
         </View>
       </View>
       <Title>어땠어요?</Title>

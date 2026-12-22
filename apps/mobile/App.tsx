@@ -48,7 +48,8 @@ import {
 } from './src/screens/TicketScreens';
 import type { PickedImage } from './src/ticketFlow';
 import { ProposalSentScreen, ProposalsScreen } from './src/screens/ProposalScreens';
-import { AppointmentScreen, CancelAppointmentScreen, HomeScreen, NotificationsScreen } from './src/screens/AppointmentScreens';
+import { AppointmentScreen, CancelAppointmentScreen, NotificationsScreen } from './src/screens/AppointmentScreens';
+import { HomeScreen } from './src/screens/HomeScreen';
 import { EventReportedScreen, EventReportScreen } from './src/screens/EventReportScreen';
 import { ChatListScreen, ChatRulesScreen, ChatScreen } from './src/screens/ChatScreens';
 import { BlockListScreen, MyPageScreen, TrustLevelScreen } from './src/screens/MyScreens';
