@@ -19,7 +19,7 @@ export class PolicyService {
   async getNumber(key: PolicyKey): Promise<number> {
     const row = await this.prisma.policyValue.findFirst({
       where: { key, effectiveFrom: { lte: this.clock.now() } },
-      orderBy: { effectiveFrom: 'desc' },
+      orderBy: [{ effectiveFrom: 'desc' }, { createdAt: 'desc' }],
     });
     if (row && typeof row.value === 'number') return row.value;
     return POLICY_DEFAULTS[key];

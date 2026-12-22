@@ -5,7 +5,7 @@ describe('운영 콘솔 메뉴와 일감 (권한표 기준)', () => {
     expect(opsMenuFor('REVIEWER')).toEqual(['TODAY', 'TICKETS']);
     expect(opsMenuFor('REPORT_MANAGER')).toEqual(['TODAY', 'REPORTS']);
     expect(opsMenuFor('EVENT_MANAGER')).toEqual(['TODAY', 'EVENTS']);
-    expect(opsMenuFor('ADMIN')).toEqual(['TODAY', 'REPORTS', 'TICKETS', 'EVENTS']);
+    expect(opsMenuFor('ADMIN')).toEqual(['TODAY', 'REPORTS', 'TICKETS', 'EVENTS', 'POLICY']);
   });
 
   test('처리 순서는 도움 요청 > 청소년 신고 > 일반 신고 > 인증 검수', () => {

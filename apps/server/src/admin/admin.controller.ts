@@ -11,7 +11,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AdminEventsService } from '../events/admin-events.service';
-import { AdminLoginDto, EventInputDto, EventUpdateDto, ReasonDto } from '../events/events.dto';
+import { AdminLoginDto, EventInputDto, EventUpdateDto, PolicyProposalDto, ReasonDto } from '../events/events.dto';
+import { AdminPolicyService } from '../policy/admin-policy.service';
 import type { EventStatus } from '../generated/prisma/client';
 import { EVENT_STATUS_STATES } from '../events/event-transitions';
 import { AdminTodayService } from './admin-today.service';
@@ -30,6 +31,7 @@ export class AdminController {
     private readonly events: AdminEventsService,
     private readonly tickets: AdminTicketsService,
     private readonly todayTasks: AdminTodayService,
+    private readonly policies: AdminPolicyService,
   ) {}
 
   /** 오늘 할 일: 모든 운영자가 볼 수 있고, 내 역할이 처리할 수 있는 일감만 돌려줍니다. */
@@ -183,5 +185,38 @@ export class AdminController {
     @Body() body: ReasonDto,
   ) {
     return this.events.declineCancel(admin.id, approvalId, body.reason);
+  }
+
+  // ───── 정책 값 (두 명 확인) ─────
+
+  @Get('policies')
+  @UseGuards(AdminGuard)
+  @RequirePermission('CHANGE_POLICY', 'PROPOSE')
+  policyList(@CurrentAdmin() admin: AdminPrincipal) {
+    return this.policies.view(admin.id);
+  }
+
+  @Post('policies/:key/proposals')
+  @HttpCode(201)
+  @UseGuards(AdminGuard)
+  @RequirePermission('CHANGE_POLICY', 'PROPOSE')
+  proposePolicy(@CurrentAdmin() admin: AdminPrincipal, @Param('key') key: string, @Body() body: PolicyProposalDto) {
+    return this.policies.propose(admin.id, key, body.value, body.reason);
+  }
+
+  @Post('policy-changes/:approvalId/confirm')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @RequirePermission('CHANGE_POLICY', 'CONFIRM')
+  confirmPolicy(@CurrentAdmin() admin: AdminPrincipal, @Param('approvalId', ParseUUIDPipe) approvalId: string) {
+    return this.policies.confirm(admin.id, approvalId);
+  }
+
+  @Post('policy-changes/:approvalId/decline')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @RequirePermission('CHANGE_POLICY', 'CONFIRM')
+  declinePolicy(@CurrentAdmin() admin: AdminPrincipal, @Param('approvalId', ParseUUIDPipe) approvalId: string, @Body() body: ReasonDto) {
+    return this.policies.decline(admin.id, approvalId, body.reason);
   }
 }

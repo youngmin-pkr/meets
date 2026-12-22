@@ -2,6 +2,7 @@
 import type {
   AdminEventDetail,
   AdminEventListItem,
+  AdminPolicyView,
   AdminReportChat,
   AdminReportDetail,
   AdminReportQueueItem,
@@ -44,4 +45,8 @@ export interface OpsBackend {
   proposeEventCancel(id: string, reason: string): Promise<void>;
   confirmEventCancel(approvalId: string): Promise<void>;
   declineEventCancel(approvalId: string, reason: string): Promise<void>;
+  policies(): Promise<AdminPolicyView>;
+  proposePolicy(key: string, value: number, reason: string): Promise<AdminPolicyView>;
+  confirmPolicy(approvalId: string): Promise<AdminPolicyView>;
+  declinePolicy(approvalId: string, reason: string): Promise<AdminPolicyView>;
 }

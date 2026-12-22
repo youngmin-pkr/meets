@@ -38,6 +38,7 @@ import { SessionService } from './auth/session.service';
 import { CLOCK, systemClock, type Clock } from './common/clock';
 import { SERVER_CONFIG, type ServerConfig } from './config';
 import { FakeIdentityProvider, IDENTITY_PROVIDER } from './identity/identity-provider';
+import { AdminPolicyService } from './policy/admin-policy.service';
 import { PolicyService } from './policy/policy.service';
 import { PrismaService } from './prisma/prisma.service';
 import { SafetyChecksService } from './safety/safety-checks.service';
@@ -83,6 +84,7 @@ export class AppModule {
         TicketsService,
         AdminTicketsService,
         AdminTodayService,
+        AdminPolicyService,
         ProposalStateService,
         ProposalsService,
         NotificationsService,

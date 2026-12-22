@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsInt,
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
@@ -128,6 +129,11 @@ export class ReasonDto {
   @MinLength(1)
   @MaxLength(300)
   reason: string;
+}
+
+export class PolicyProposalDto extends ReasonDto {
+  @IsInt()
+  value: number;
 }
 
 export class AdminLoginDto {

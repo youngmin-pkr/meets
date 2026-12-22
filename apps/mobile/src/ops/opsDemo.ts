@@ -22,16 +22,18 @@ import {
 } from '@meets/shared';
 import { ApiError } from '../apiTypes';
 import { createDemoEvents } from './opsDemoEvents';
+import { createDemoPolicies } from './opsDemoPolicies';
 import { createDemoReports } from './opsDemoReports';
 import type { OpsBackend } from './opsTypes';
 
-/** 데모에서 쓸 수 있는 운영자 계정 (역할마다 하나씩) */
+/** 데모에서 쓸 수 있는 운영자 계정. 두 명 확인을 해 볼 수 있게 관리자는 둘입니다. */
 export const DEMO_OPS_PASSWORD = 'demo-pass';
-export const DEMO_OPS_ACCOUNTS: Array<{ loginId: string; role: AdminRoleName }> = [
+export const DEMO_OPS_ACCOUNTS: Array<{ loginId: string; role: AdminRoleName; label?: string }> = [
   { loginId: 'reviewer', role: 'REVIEWER' },
   { loginId: 'report', role: 'REPORT_MANAGER' },
   { loginId: 'event', role: 'EVENT_MANAGER' },
   { loginId: 'admin', role: 'ADMIN' },
+  { loginId: 'admin2', role: 'ADMIN', label: '관리자 2' },
 ];
 
 export interface OpsAuditRow {
@@ -100,7 +102,10 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
 
   const events = createDemoEvents({ now, need, record, wait, me: () => actor });
 
+  const policies = createDemoPolicies({ now, need, record, wait, me: () => actor });
+
   return {
+    ...policies,
     ...events,
     ...reports.api,
     async login(loginId, password) {

@@ -364,6 +364,13 @@ cd apps/server && ADMIN_LOGIN_ID=admin1 ADMIN_PASSWORD='10자-이상-비밀번�
 - 관리자는 상세에서 제안 사유를 보고, 목록에는 '취소 제안' 표시
 - 서버 주소 추가: `POST /admin/event-cancellations/:approvalId/decline` (관리자)
 
+## 12-4단계에서 만든 것: 정책 값 변경 (두 명 확인)
+
+- 관리자가 새 값과 이유를 제안 → **다른 관리자**가 확정하면 그때부터 적용, 또는 이유를 적고 되돌리기
+- 값 14개만 바꿀 수 있음. 나머지는 잠긴 이유와 함께 보여 주기만 함 (`packages/shared/src/policy-admin.ts`)
+- 실제 서버에서는 관리자 계정이 **두 개 이상** 있어야 확정할 수 있음. 데모에는 '관리자'와 '관리자 2'가 있음
+- DB 변경: `AdminApproval`에 이전 값·새 값 칸 추가
+
 ## 사용성 다듬기 (2026-11-10, 사용자 요청)
 
 - 채팅 입력 칸과 "다음" 버튼이 키보드와 함께 바로 올라옵니다. (`useKeyboardInset`)
