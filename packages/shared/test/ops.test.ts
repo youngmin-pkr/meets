@@ -3,9 +3,9 @@ import { ADMIN_FUNCTIONS, ADMIN_ROLES, canHandleTask, OPS_TASK_ORDER, opsMenuFor
 describe('운영 콘솔 메뉴와 일감 (권한표 기준)', () => {
   test('역할별 메뉴', () => {
     expect(opsMenuFor('REVIEWER')).toEqual(['TODAY', 'TICKETS']);
-    expect(opsMenuFor('REPORT_MANAGER')).toEqual(['TODAY']);
+    expect(opsMenuFor('REPORT_MANAGER')).toEqual(['TODAY', 'REPORTS']);
     expect(opsMenuFor('EVENT_MANAGER')).toEqual(['TODAY']);
-    expect(opsMenuFor('ADMIN')).toEqual(['TODAY', 'TICKETS']);
+    expect(opsMenuFor('ADMIN')).toEqual(['TODAY', 'REPORTS', 'TICKETS']);
   });
 
   test('처리 순서는 도움 요청 > 청소년 신고 > 일반 신고 > 인증 검수', () => {

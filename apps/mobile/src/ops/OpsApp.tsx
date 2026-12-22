@@ -1,6 +1,7 @@
 /**
  * 운영 콘솔 (데스크톱 화면, 최대 960 폭)
  * 12-1단계: 운영자 로그인, 역할별 메뉴, 오늘 할 일, 인증 검수
+ * 12-2단계: 신고 처리 (ReportsView.tsx)
  * 권한은 서버가 다시 검사합니다. 여기서 메뉴를 숨기는 것은 편의일 뿐입니다.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -24,26 +25,10 @@ import { keepWords } from '../ui';
 import { opsApi } from './opsApi';
 import { DEMO_OPS_ACCOUNTS, DEMO_OPS_PASSWORD } from './opsDemo';
 import { waitedText } from './opsFormat';
+import { Button, messageOf } from './opsUi';
+import { ReportsView } from './ReportsView';
 
 const FAIL_REASONS: TicketFailReason[] = ['UNREADABLE', 'WRONG_EVENT', 'DUPLICATE', 'OTHER'];
-const messageOf = (e: unknown) => (e instanceof Error ? e.message : '잠시 후 다시 시도해 주세요.');
-
-function Button(props: { label: string; onPress: () => void; kind?: 'primary' | 'plain' | 'danger'; disabled?: boolean }) {
-  const kind = props.kind ?? 'plain';
-  const bg = kind === 'primary' ? colors.primary : colors.white;
-  const fg = kind === 'primary' ? colors.white : kind === 'danger' ? colors.primary : colors.ink;
-  return (
-    <Pressable
-      onPress={props.onPress}
-      disabled={props.disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!props.disabled }}
-      style={{ height: 44, paddingHorizontal: 18, borderRadius: 10, borderWidth: 1.5, borderColor: kind === 'primary' ? colors.primary : colors.border, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: props.disabled ? 0.4 : 1 }}
-    >
-      <Text style={{ fontSize: 14, fontWeight: '700', color: fg }}>{props.label}</Text>
-    </Pressable>
-  );
-}
 
 function LoginView(props: { onLoggedIn: (role: AdminRoleName) => void }) {
   const [loginId, setLoginId] = useState('');
@@ -99,7 +84,7 @@ function LoginView(props: { onLoggedIn: (role: AdminRoleName) => void }) {
   );
 }
 
-function TodayView(props: { role: AdminRoleName; onOpenTickets: () => void }) {
+function TodayView(props: { role: AdminRoleName; onOpenTickets: () => void; onOpenReports: () => void }) {
   const [tasks, setTasks] = useState<OpsTaskItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -128,7 +113,7 @@ function TodayView(props: { role: AdminRoleName; onOpenTickets: () => void }) {
           {t.kind === 'TICKET' ? (
             <Button label="검수하러 가기" onPress={props.onOpenTickets} disabled={t.count === 0} />
           ) : (
-            <Text style={{ fontSize: 12, color: colors.muted }}>처리 화면은 곧 열려요</Text>
+            <Button label="처리하러 가기" onPress={props.onOpenReports} disabled={t.count === 0} />
           )}
         </View>
       ))}
@@ -292,7 +277,9 @@ export default function OpsApp() {
             <Button label="로그아웃" onPress={logout} />
           </View>
           <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 24 }}>
-            {menu === 'TODAY' ? <TodayView role={role} onOpenTickets={() => setMenu('TICKETS')} /> : <TicketsView role={role} />}
+            {menu === 'TODAY' ? <TodayView role={role} onOpenTickets={() => setMenu('TICKETS')} onOpenReports={() => setMenu('REPORTS')} /> : null}
+            {menu === 'REPORTS' ? <ReportsView role={role} /> : null}
+            {menu === 'TICKETS' ? <TicketsView role={role} /> : null}
           </ScrollView>
         </View>
       )}

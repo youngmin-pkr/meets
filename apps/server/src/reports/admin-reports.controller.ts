@@ -17,7 +17,6 @@ export class ResolveReportDto {
 
 /**
  * 운영 콘솔용 서버 주소: 신고 처리. 모든 주소는 서버에서 로그인과 권한표를 검사합니다.
- * (운영 콘솔 화면은 나중에 만듭니다.)
  */
 @Controller('admin')
 @UseGuards(AdminGuard)

@@ -1,5 +1,5 @@
 /** 실제 서버의 운영자 주소를 부르는 부분 */
-import type { AdminRoleName, OpsTicketImage, OpsTicketReviewItem, OpsTodayView } from '@meets/shared';
+import type { AdminReportChat, AdminReportDetail, AdminReportQueueItem, AdminRoleName, OpsTicketImage, OpsTicketReviewItem, OpsTodayView } from '@meets/shared';
 import { ApiError } from '../apiTypes';
 import type { OpsBackend } from './opsTypes';
 
@@ -43,6 +43,24 @@ export function createOpsHttpBackend(baseUrl: string): OpsBackend {
     },
     async holdTicket(id) {
       await call('POST', `/admin/ticket-reviews/${id}/hold`);
+    },
+    reportQueue: () => call<AdminReportQueueItem[]>('GET', '/admin/reports'),
+    reportDetail: (id) => call<AdminReportDetail>('GET', `/admin/reports/${id}`),
+    async claimReport(id) {
+      await call('POST', `/admin/reports/${id}/claim`);
+    },
+    reportChat: (id, reason) => call<AdminReportChat>('POST', `/admin/reports/${id}/chat`, { reason }),
+    async resolveReport(id, action, reason) {
+      await call('POST', `/admin/reports/${id}/resolve`, { action, reason });
+    },
+    async proposeSuspension(id, reason) {
+      await call('POST', `/admin/reports/${id}/suspension-proposals`, { reason });
+    },
+    async confirmSuspension(approvalId) {
+      await call('POST', `/admin/user-suspensions/${approvalId}/confirm`);
+    },
+    async declineSuspension(approvalId, reason) {
+      await call('POST', `/admin/user-suspensions/${approvalId}/decline`, { reason });
     },
   };
 }
