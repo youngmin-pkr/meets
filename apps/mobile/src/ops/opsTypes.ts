@@ -41,4 +41,7 @@ export interface OpsBackend {
   startEventReview(id: string): Promise<void>;
   approveEvent(id: string): Promise<void>;
   rejectEvent(id: string, reason: string): Promise<void>;
+  proposeEventCancel(id: string, reason: string): Promise<void>;
+  confirmEventCancel(approvalId: string): Promise<void>;
+  declineEventCancel(approvalId: string, reason: string): Promise<void>;
 }

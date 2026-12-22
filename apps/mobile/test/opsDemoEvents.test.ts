@@ -94,3 +94,32 @@ test('새 행사 칸은 유형이 비어 있고, 상세에서 옮긴 값에는 �
   const form = formFromEvent(await (await as('event')).eventDetail('e3'));
   expect(Object.keys(form).sort()).toEqual(['days', 'meetingSpots', 'name', 'officialUrl', 'ticketRequired', 'type', 'venue']);
 });
+
+test('취소는 행사 담당이 제안하고 관리자가 확정한다', async () => {
+  const ops = await as('event');
+  await ops.proposeEventCancel('e3', '주최 측 취소 공지');
+  expect(await codeOf(ops.proposeEventCancel('e3', '또 제안'))).toBe('APPROVAL_INVALID');
+  const pending = (await ops.eventDetail('e3')).pendingCancel!;
+  expect(await codeOf(ops.confirmEventCancel(pending.approvalId))).toBe('FORBIDDEN');
+
+  await ops.login('admin', DEMO_OPS_PASSWORD);
+  expect((await ops.eventList()).find((e) => e.id === 'e3')?.cancelPending).toBe(true);
+  expect(await codeOf(ops.proposeEventCancel('e3', '관리자 제안'))).toBe('FORBIDDEN');
+  await ops.confirmEventCancel(pending.approvalId);
+  expect(await ops.eventDetail('e3')).toMatchObject({ status: 'CANCELLED', pendingCancel: null });
+  expect(await codeOf(ops.confirmEventCancel(pending.approvalId))).toBe('APPROVAL_INVALID');
+});
+
+test('되돌리면 행사는 그대로이고 새로 제안할 수 있다. 사유가 필요하다', async () => {
+  const ops = await as('admin');
+  expect(await codeOf(ops.declineEventCancel('cx-e4', '짧음'))).toBe('REASON_REQUIRED');
+  await ops.declineEventCancel('cx-e4', '공지를 확인할 수 없음');
+  expect(await ops.eventDetail('e4')).toMatchObject({ status: 'CHANGED', pendingCancel: null });
+  await ops.login('event', DEMO_OPS_PASSWORD);
+  await ops.proposeEventCancel('e4', '다시 확인한 공지');
+  expect((await ops.eventDetail('e4')).pendingCancel?.proposedByMe).toBe(true);
+});
+
+test('검수 중인 행사는 취소를 제안할 수 없다', async () => {
+  expect(await codeOf((await as('event')).proposeEventCancel('e2', '취소 공지'))).toBe('INVALID_TRANSITION');
+});
