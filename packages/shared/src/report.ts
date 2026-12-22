@@ -93,7 +93,8 @@ export interface AdminReportDetail extends AdminReportQueueItem {
   target: { nickname: string; ageClass: string; arrivedAt: string | null };
   /** 상대에게 접수된 다른 신고 수 / 그중 운영팀이 사실로 확인한 수 */
   targetPastReports: { total: number; upheld: number };
-  pendingSuspension: { approvalId: string; proposedByMe: boolean } | null;
+  /** reason: 신고 담당이 적은 정지 제안 사유. 확정하는 관리자가 보고 판단합니다 */
+  pendingSuspension: { approvalId: string; proposedByMe: boolean; reason: string } | null;
   outcome: ReportOutcome | null;
 }
 

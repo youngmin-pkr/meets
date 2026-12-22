@@ -10,6 +10,7 @@ import {
   OPS_TASK_ORDER,
   TICKET_REVIEW_REASON_LABELS,
   TICKET_REVIEW_REASON_ORDER,
+  type AdminAction,
   type AdminFunction,
   type AdminRoleName,
   type OpsTaskKind,
@@ -20,6 +21,7 @@ import {
   type TicketReviewReason,
 } from '@meets/shared';
 import { ApiError } from '../apiTypes';
+import { createDemoReports } from './opsDemoReports';
 import type { OpsBackend } from './opsTypes';
 
 /** 데모에서 쓸 수 있는 운영자 계정 (역할마다 하나씩) */
@@ -79,16 +81,9 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
     createdAt: hoursAgo(ago as number),
   }));
 
-  /** 신고 쪽 일감은 신고 처리 화면(다음 조각)에서 다룹니다. 지금은 건수만 보여 줍니다. */
-  const reportTasks: Record<Exclude<OpsTaskKind, 'TICKET'>, { count: number; oldestAt: string | null }> = {
-    HELP: { count: 1, oldestAt: hoursAgo(1) },
-    TEEN: { count: 0, oldestAt: null },
-    GENERAL: { count: 3, oldestAt: hoursAgo(26) },
-  };
-
-  function need(fn: AdminFunction): AdminRoleName {
+  function need(fn: AdminFunction, action: AdminAction = 'USE'): AdminRoleName {
     if (!role) throw new ApiError('UNAUTHORIZED', '운영자 로그인이 필요해요.');
-    if (!isAllowed(role, fn, 'USE')) throw new ApiError('FORBIDDEN', '권한이 없어요.');
+    if (!isAllowed(role, fn, action)) throw new ApiError('FORBIDDEN', '권한이 없어요.');
     return role;
   }
   const record = (row: Omit<OpsAuditRow, 'actor'>) => audit.push({ actor, ...row });
@@ -100,7 +95,10 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
   const remove = (id: string) => tickets.splice(tickets.findIndex((x) => x.id === id), 1);
   const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
+  const reports = createDemoReports({ now, need, record, wait, me: () => actor });
+
   return {
+    ...reports.api,
     async login(loginId, password) {
       await wait();
       const account = DEMO_OPS_ACCOUNTS.find((a) => a.loginId === loginId);
@@ -125,7 +123,7 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
           const sorted = [...tickets].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
           return { kind, label: OPS_TASK_LABELS[kind], count: tickets.length, oldestAt: sorted[0]?.createdAt ?? null };
         }
-        return { kind, label: OPS_TASK_LABELS[kind], ...reportTasks[kind] };
+        return { kind, label: OPS_TASK_LABELS[kind], ...reports.summary(kind) };
       });
       return { role: r, tasks };
     },

@@ -463,6 +463,9 @@ describe('이용 정지 (제안 + 확정, 두 명 확인)', () => {
     expect((await post(t.rm1, `/admin/reports/${reportId}/suspension-proposals`, { reason: '짧음' }).expect(400)).body.code).toBe('REASON_REQUIRED');
     const res = await post(t.rm1, `/admin/reports/${reportId}/suspension-proposals`, { reason: GOOD }).expect(201);
     expect(res.body.status).toBe('SUSPENSION_PROPOSED');
+    // 확정할 관리자는 제안 사유를 볼 수 있다
+    const seen = (await get(t.admin, `/admin/reports/${reportId}`).expect(200)).body;
+    expect(seen.pendingSuspension).toEqual({ approvalId: res.body.approvalId, proposedByMe: false, reason: GOOD });
     // 확정은 관리자만: 신고 담당(제안한 사람 포함)·검수자·행사 담당은 불가
     for (const token of [t.rm1, t.rm2, t.reviewer, t.eventMgr]) await post(token, `/admin/user-suspensions/${res.body.approvalId}/confirm`).expect(403);
     expect((await f.prisma.user.findUniqueOrThrow({ where: { id: b.userId } })).status).toBe('ACTIVE');

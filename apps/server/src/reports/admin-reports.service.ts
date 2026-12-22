@@ -40,7 +40,6 @@ const include = {
  * - 모든 열람과 변경은 누가·언제·왜(사유) 했는지 AuditLog에 남깁니다. (CLAUDE.md 규칙 5) 기록에는 대화 내용이나 신고 내용을 넣지 않습니다.
  * - 대화 기록은 이 신고 건에서만, 담당자가 사유를 적어야 볼 수 있습니다. 관리자도 대화는 열 수 없습니다. (권한표)
  * - 이용 정지는 신고 담당이 제안하고 다른 관리자가 확정합니다. (두 명 확인, 규칙 4)
- * - 운영 콘솔 화면은 아직 없고, 서버 기능과 규칙만 먼저 만들었습니다.
  */
 @Injectable()
 export class AdminReportsService {
@@ -118,7 +117,7 @@ export class AdminReportsService {
       reporter: { nickname: r.reporter.nickname ?? '', ageClass: r.reporter.ageClass, arrivedAt: arrived(r.reporterId) },
       target: { nickname: r.target.nickname ?? '', ageClass: r.target.ageClass, arrivedAt: arrived(r.targetId) },
       targetPastReports: { total: pastTotal, upheld: pastUpheld },
-      pendingSuspension: pending ? { approvalId: pending.id, proposedByMe: pending.proposedById === adminId } : null,
+      pendingSuspension: pending ? { approvalId: pending.id, proposedByMe: pending.proposedById === adminId, reason: pending.reason ?? '' } : null,
       outcome: (r.outcome as ReportOutcome | null) ?? null,
     };
   }
