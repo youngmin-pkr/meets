@@ -2,6 +2,7 @@
  * 운영 콘솔 (데스크톱 화면, 최대 960 폭)
  * 12-1단계: 운영자 로그인, 역할별 메뉴, 오늘 할 일, 인증 검수
  * 12-2단계: 신고 처리 (ReportsView.tsx)
+ * 12-3a단계: 행사 관리 (EventsView.tsx)
  * 권한은 서버가 다시 검사합니다. 여기서 메뉴를 숨기는 것은 편의일 뿐입니다.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -22,6 +23,7 @@ import {
 import { IS_DEMO } from '../api';
 import { colors } from '../theme';
 import { keepWords } from '../ui';
+import { EventsView } from './EventsView';
 import { opsApi } from './opsApi';
 import { DEMO_OPS_ACCOUNTS, DEMO_OPS_PASSWORD } from './opsDemo';
 import { waitedText } from './opsFormat';
@@ -98,7 +100,7 @@ function TodayView(props: { role: AdminRoleName; onOpenTickets: () => void; onOp
       {error ? <Text style={{ color: colors.primary, fontWeight: '700' }}>{error}</Text> : null}
       {!tasks && !error ? <ActivityIndicator color={colors.ink} /> : null}
       {tasks && tasks.length === 0 ? (
-        <Text style={[{ fontSize: 14, color: colors.body }, keepWords]}>이 역할이 처리할 일감은 없어요. 필요한 기능은 관리자에게 요청해 주세요.</Text>
+        <Text style={[{ fontSize: 14, color: colors.body }, keepWords]}>{isAllowed(props.role, 'MANAGE_EVENT', 'USE') ? '오늘 할 일에 쌓이는 일감은 없어요. 행사는 왼쪽의 행사 관리에서 다뤄요.' : '이 역할이 처리할 일감은 없어요. 필요한 기능은 관리자에게 요청해 주세요.'}</Text>
       ) : null}
       {tasks?.map((t, i) => (
         <View key={t.kind} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 14, borderWidth: 1.5, borderColor: t.count > 0 ? colors.ink : colors.border, backgroundColor: colors.white }}>
@@ -280,6 +282,7 @@ export default function OpsApp() {
             {menu === 'TODAY' ? <TodayView role={role} onOpenTickets={() => setMenu('TICKETS')} onOpenReports={() => setMenu('REPORTS')} /> : null}
             {menu === 'REPORTS' ? <ReportsView role={role} /> : null}
             {menu === 'TICKETS' ? <TicketsView role={role} /> : null}
+            {menu === 'EVENTS' ? <EventsView /> : null}
           </ScrollView>
         </View>
       )}

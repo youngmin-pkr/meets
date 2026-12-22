@@ -21,6 +21,7 @@ import {
   type TicketReviewReason,
 } from '@meets/shared';
 import { ApiError } from '../apiTypes';
+import { createDemoEvents } from './opsDemoEvents';
 import { createDemoReports } from './opsDemoReports';
 import type { OpsBackend } from './opsTypes';
 
@@ -97,7 +98,10 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
 
   const reports = createDemoReports({ now, need, record, wait, me: () => actor });
 
+  const events = createDemoEvents({ now, need, record, wait });
+
   return {
+    ...events,
     ...reports.api,
     async login(loginId, password) {
       await wait();

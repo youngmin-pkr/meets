@@ -1,5 +1,5 @@
 /** 실제 서버의 운영자 주소를 부르는 부분 */
-import type { AdminReportChat, AdminReportDetail, AdminReportQueueItem, AdminRoleName, OpsTicketImage, OpsTicketReviewItem, OpsTodayView } from '@meets/shared';
+import type { AdminEventDetail, AdminEventListItem, AdminReportChat, AdminReportDetail, AdminReportQueueItem, AdminRoleName, OpsTicketImage, OpsTicketReviewItem, OpsTodayView } from '@meets/shared';
 import { ApiError } from '../apiTypes';
 import type { OpsBackend } from './opsTypes';
 
@@ -61,6 +61,19 @@ export function createOpsHttpBackend(baseUrl: string): OpsBackend {
     },
     async declineSuspension(approvalId, reason) {
       await call('POST', `/admin/user-suspensions/${approvalId}/decline`, { reason });
+    },
+    eventList: () => call<AdminEventListItem[]>('GET', '/admin/events'),
+    eventDetail: (id) => call<AdminEventDetail>('GET', `/admin/events/${id}`),
+    createEvent: (input) => call<AdminEventDetail>('POST', '/admin/events', input),
+    updateEvent: (id, input, confirmed) => call<AdminEventDetail>('PUT', `/admin/events/${id}`, { ...input, confirmed }),
+    async startEventReview(id) {
+      await call('POST', `/admin/events/${id}/review`);
+    },
+    async approveEvent(id) {
+      await call('POST', `/admin/events/${id}/approve`);
+    },
+    async rejectEvent(id, reason) {
+      await call('POST', `/admin/events/${id}/reject`, { reason });
     },
   };
 }
