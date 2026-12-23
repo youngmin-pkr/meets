@@ -58,3 +58,18 @@ describe('디자인 기준표', () => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// 앱 코드에는 Node 타입이 없어서, 파일을 읽는 데 필요한 것만 알려 줍니다.
+declare const require: (name: string) => { readFileSync(path: string, encoding: 'utf8'): string };
+declare const __dirname: string;
+const { readFileSync } = require('fs');
+
+describe('다듬은 화면은 글자 크기를 기준표에서만 가져옵니다', () => {
+  // 기호를 크게 그리는 곳(‹ › ⋯ →)만 숫자를 직접 씁니다.
+  const symbols = /backText:|>[›⋯→]</;
+
+  it.each(['ui.tsx', 'screens/ChatScreens.tsx', 'screens/AppointmentScreens.tsx', 'screens/SafetyScreens.tsx'])('%s', (file) => {
+    const lines = readFileSync(`${__dirname}/../src/${file}`, 'utf8').split('\n');
+    expect(lines.filter((l: string) => /fontSize: *[0-9]|fontSize: [^,}]*\? *[0-9]/.test(l) && !symbols.test(l))).toEqual([]);
+  });
+});
