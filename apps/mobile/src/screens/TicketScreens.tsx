@@ -16,7 +16,7 @@ import {
 } from '@meets/shared';
 import { api } from '../api';
 import { rectFromDrag, toPickedImage, type PickedImage } from '../ticketFlow';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 import { Body, Card, ChoiceRow, ErrorText, keepWords, Page, Pill, PrimaryButton, StepHeader, styles, TextButton, Title, TopBar } from '../ui';
 import { EventStrip } from './InputFlowScreens';
 
@@ -27,7 +27,7 @@ const shortDate = (iso: string) => {
 
 const Notice = ({ text }: { text: string }) => (
   <View style={{ padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
-    <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{text}</Text>
+    <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{text}</Text>
   </View>
 );
 
@@ -58,17 +58,17 @@ export function TicketIntroScreen(props: {
           <Text style={{ width: 28, height: 28, lineHeight: 28, borderRadius: 14, overflow: 'hidden', textAlign: 'center', backgroundColor: colors.ink, color: colors.white, fontWeight: '900' }}>
             {i + 1}
           </Text>
-          <Text style={{ fontSize: 14, color: colors.ink }}>{t}</Text>
+          <Text style={{ fontSize: fontSize.body, color: colors.ink }}>{t}</Text>
         </View>
       ))}
       <View style={{ gap: 8 }}>
-        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>내가 가는 행사는…</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>내가 가는 행사는…</Text>
         <ChoiceRow label="티켓이 있어요 (콘서트·페스티벌·유료 전시)" selected={kind === 'TICKET'} onPress={() => setKind('TICKET')} />
         <ChoiceRow label="예약제·무료예요 (팝업·박람회) — 예약 확인 화면으로 인증" selected={kind === 'RESERVATION'} onPress={() => setKind('RESERVATION')} />
       </View>
       {props.canPlan ? (
         <Card>
-          <Text style={{ fontSize: 14, fontWeight: '700' }}>티켓이 없는 행사예요</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>티켓이 없는 행사예요</Text>
           <Body>인증 없이 '참석 예정'으로 시작할 수도 있어요. 상대에게는 '참석 예정' 배지가 보이고, 인증한 사람보다 뒤에 보여요.</Body>
           <TextButton label="'참석 예정'으로 시작하기" onPress={props.onPlan} />
         </Card>
@@ -105,20 +105,20 @@ export function TicketUploadScreen(props: {
           <Image source={{ uri: props.picked.uri }} style={{ width: 160, height: (160 * props.picked.height) / props.picked.width, maxHeight: 280 }} resizeMode="contain" accessibilityLabel="고른 캡처" />
         ) : null}
         <Pressable onPress={pick} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 22, backgroundColor: colors.ink }}>
-          <Text style={{ color: colors.white, fontSize: 14, fontWeight: '700' }}>{props.picked ? '다른 사진 고르기' : '사진에서 고르기'}</Text>
+          <Text style={{ color: colors.white, fontSize: fontSize.body, fontWeight: '700' }}>{props.picked ? '다른 사진 고르기' : '사진에서 고르기'}</Text>
         </Pressable>
         <Text style={styles.small}>캡처 한 장이면 충분해요</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <View style={{ flex: 1 }}>
           <Card>
-            <Text style={{ fontSize: 13, fontWeight: '700' }}>보여야 해요</Text>
+            <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>보여야 해요</Text>
             <Body>{'✓ 행사명\n✓ 날짜\n✓ 예매번호'}</Body>
           </Card>
         </View>
         <View style={{ flex: 1 }}>
           <Card>
-            <Text style={{ fontSize: 13, fontWeight: '700' }}>가려도 돼요</Text>
+            <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>가려도 돼요</Text>
             <Body>{'✕ 이름\n✕ 전화번호\n✕ 결제 정보'}</Body>
           </Card>
         </View>
@@ -232,14 +232,14 @@ export function TicketCheckScreen(props: {
       <Title>{'캡처에 있는 내용을\n적어 주세요'}</Title>
       <Body>캡처와 다르면 인증이 안 될 수 있어요. 일부는 사람이 한 번 더 확인해요.</Body>
       <View style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>행사명</Text>
-        <Text style={[{ fontSize: 16, fontWeight: '700', color: colors.ink }, keepWords]}>{props.event.name}</Text>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>예매번호</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>행사명</Text>
+        <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }, keepWords]}>{props.event.name}</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>예매번호</Text>
         <TextInput value={number} onChangeText={setNumber} placeholder="예: T1234-5678" autoCapitalize="characters" style={styles.input} />
       </View>
       {multi ? (
         <Card>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>이 티켓으로 입장할 수 있는 날</Text>
+          <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>이 티켓으로 입장할 수 있는 날</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {props.event.days.map((d) => {
               const on = days.includes(d.id);
@@ -272,9 +272,9 @@ export function TicketResultScreen(props: {
         <Title>인증이 끝났어요</Title>
         <Body>후보 목록에 '티켓 인증' 배지가 붙고, 인증하지 않은 사람보다 먼저 보여요. 제안 보내기는 다음 단계에서 열려요.</Body>
         <Card>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>상대에게는 이렇게 보여요</Text>
-          <Text style={{ fontSize: 15, fontWeight: '700' }}>{props.nickname}</Text>
-          <Text style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.lime }}>
+          <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>상대에게는 이렇게 보여요</Text>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700' }}>{props.nickname}</Text>
+          <Text style={{ alignSelf: 'flex-start', fontSize: fontSize.caption, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.lime }}>
             {`✓ ${ATTENDANCE_GRADE_LABELS.VERIFIED} · ${props.event.name}`}
           </Text>
         </Card>
@@ -302,12 +302,12 @@ export function TicketResultScreen(props: {
       <TopBar label="티켓 인증" onBack={props.onDone} />
       <Title>{'인증이\n잘 안 됐어요'}</Title>
       <Card>
-        <Text style={{ fontSize: 14, fontWeight: '700' }}>{msg.title}</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>{msg.title}</Text>
         <Body>{msg.body}</Body>
       </Card>
       {props.canPlan ? (
         <Card>
-          <Text style={{ fontSize: 14, fontWeight: '700' }}>티켓이 없는 행사인가요?</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>티켓이 없는 행사인가요?</Text>
           <Body>인증 없이 '참석 예정'으로 시작할 수 있어요.</Body>
           <TextButton label="'참석 예정'으로 시작하기" onPress={props.onPlan} />
         </Card>

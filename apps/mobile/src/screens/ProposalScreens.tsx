@@ -18,7 +18,7 @@ import {
   type ProposalView,
 } from '@meets/shared';
 import { api } from '../api';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 import { Body, ChoiceRow, ErrorText, keepWords, Page, Pill, PrimaryButton, styles, TextButton, Title, TopBar } from '../ui';
 
 /** 구간 글자: 즉석 제안은 '지금부터 N분' */
@@ -39,8 +39,8 @@ export function Avatar({ c, size = 40 }: { c: Counterpart; size?: number }) {
 
 export const Row = ({ label, text }: { label: string; text: string }) => (
   <View style={{ flexDirection: 'row', gap: 12 }}>
-    <Text style={{ width: 56, fontSize: 12, fontWeight: '700', color: colors.muted }}>{label}</Text>
-    <Text style={[{ flex: 1, fontSize: 14, color: colors.ink }, keepWords]}>{text}</Text>
+    <Text style={{ width: 56, fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>{label}</Text>
+    <Text style={[{ flex: 1, fontSize: fontSize.body, color: colors.ink }, keepWords]}>{text}</Text>
   </View>
 );
 
@@ -84,10 +84,10 @@ export function ProposalsScreen(props: { onBack: () => void; onAccepted: (a: App
           <View style={[styles.row, { gap: 10 }]}>
             <Avatar c={p.counterpart} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[{ fontSize: 15, fontWeight: '700', color: colors.ink }, keepWords]}>
+              <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }, keepWords]}>
                 {p.direction === 'RECEIVED' && p.party ? groupName(p.party.members.map((m) => m.nickname)) : p.counterpart.nickname}
               </Text>
-              <Text style={{ fontSize: 12, color: p.status === 'SENT' || p.status === 'DRAFT' ? colors.primary : colors.muted, fontWeight: '700' }}>
+              <Text style={{ fontSize: fontSize.caption, color: p.status === 'SENT' || p.status === 'DRAFT' ? colors.primary : colors.muted, fontWeight: '700' }}>
                 {p.status === 'SENT'
                   ? `${PROPOSAL_STATUS_LABELS.SENT} · ${describeRemaining(p.expiresAt, new Date())}`
                   : p.status === 'DRAFT' && p.consent
@@ -196,7 +196,7 @@ export function ProposalComposer(props: {
     <View style={{ gap: 14 }}>
       {days.length > 1 ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 14, fontWeight: '700' }}>어느 날 만날까요?</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>어느 날 만날까요?</Text>
           <Text style={styles.small}>{`${candidate.nickname}님과 겹치는 날만 보여요. 날마다 따로 약속해요.`}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {days.map((d) => (
@@ -207,7 +207,7 @@ export function ProposalComposer(props: {
       ) : null}
       {segs.length > 0 ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 14, fontWeight: '700' }}>처음엔 짧게 시작해요</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>처음엔 짧게 시작해요</Text>
           <Text style={styles.small}>제안할 구간을 골라 주세요. 만나 보고 더 늘려도 돼요.</Text>
           {segs.map((s) => (
             <ChoiceRow key={s.id} multi label={`${s.label} · ${s.startTime}–${s.endTime}`} selected={chosen.includes(s.id)} onPress={() => toggle(s.id)} />
@@ -215,14 +215,14 @@ export function ProposalComposer(props: {
         </View>
       ) : null}
       <View style={{ gap: 8 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700' }}>어디서 만날까요?</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>어디서 만날까요?</Text>
         <Text style={styles.small}>운영팀이 정한 공개된 장소 중에서 골라요.</Text>
         {event.meetingSpots.map((m) => (
           <ChoiceRow key={m.id} label={m.name} selected={m.id === spotId} onPress={() => setSpotId(m.id)} />
         ))}
       </View>
       <PrimaryButton label={props.party ? '일행에게 동의 요청하기' : '이 구간으로 제안 보내기'} onPress={send} disabled={!ready} loading={busy} />
-      <Text style={[{ textAlign: 'center', fontSize: 12, color: colors.muted }, keepWords]}>
+      <Text style={[{ textAlign: 'center', fontSize: fontSize.body, color: colors.muted }, keepWords]}>
         {props.party
           ? `${props.party.others.join(', ')}님이 모두 동의하면 제안이 나가요. 연락처는 상대가 수락하기 전까지 공개되지 않아요.`
           : '제안은 상대가 수락하기 전까지 연락처가 공개되지 않아요.'}

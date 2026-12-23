@@ -29,7 +29,7 @@ import {
   updateDay,
   type PreferenceDraft,
 } from '../preferenceDraft';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 import { Body, ChoiceRow, ErrorText, keepWords, Page, Pill, PrimaryButton, StepHeader, styles, TimeField, Title } from '../ui';
 
 const TOTAL = 4;
@@ -38,10 +38,10 @@ const TOTAL = 4;
 export function EventStrip({ event, dates }: { event: EventDetail; dates?: string[] }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.ink }}>
-      <Text style={{ fontSize: 12, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.lime, color: colors.ink }}>
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.lime, color: colors.ink }}>
         {describeEventDateRange(dates ?? event.days.map((d) => d.date))}
       </Text>
-      <Text style={[{ flex: 1, fontSize: 14, fontWeight: '700', color: colors.white }, keepWords]} numberOfLines={2}>
+      <Text style={[{ flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.white }, keepWords]} numberOfLines={2}>
         {event.name}
       </Text>
     </View>
@@ -72,7 +72,7 @@ export function ScheduleScreen(props: {
 
       {multi ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>가고 싶은 날을 골라 주세요</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>가고 싶은 날을 골라 주세요</Text>
           <Text style={styles.small}>고른 날마다 따로 약속을 잡아요. 날짜를 누르면 그날 일정을 정할 수 있어요.</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {days.map((d) => {
@@ -105,7 +105,7 @@ export function ScheduleScreen(props: {
       {active && plan ? (
         <>
           {multi ? (
-            <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>
+            <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>
               {(() => {
                 const { month, day, weekday } = describeEventDate(active.date);
                 return `${month}월 ${day}일 (${weekday}) 일정`;
@@ -131,7 +131,7 @@ export function ScheduleScreen(props: {
 
           {active.segments.length > 0 ? (
             <View style={{ gap: 10 }}>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>구간별로 함께할지 골라 주세요</Text>
+              <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>구간별로 함께할지 골라 주세요</Text>
               {active.segments.map((s) => {
                 const together = plan.togetherSegmentIds.includes(s.id);
                 return (
@@ -139,8 +139,8 @@ export function ScheduleScreen(props: {
                     key={s.id}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }}
                   >
-                    <Text style={{ width: 52, fontSize: 14, fontWeight: '900', color: colors.primary }}>{s.startTime}</Text>
-                    <Text style={[{ flex: 1, fontSize: 14, color: colors.ink }, keepWords]}>{`${s.label}\n${s.startTime}–${s.endTime}`}</Text>
+                    <Text style={{ width: 52, fontSize: fontSize.body, fontWeight: '900', color: colors.primary }}>{s.startTime}</Text>
+                    <Text style={[{ flex: 1, fontSize: fontSize.body, color: colors.ink }, keepWords]}>{`${s.label}\n${s.startTime}–${s.endTime}`}</Text>
                     <View style={{ flexDirection: 'row', borderRadius: 10, overflow: 'hidden', borderWidth: 1.5, borderColor: colors.ink }}>
                       {[true, false].map((v) => (
                         <Text
@@ -153,7 +153,7 @@ export function ScheduleScreen(props: {
                             height: 44,
                             lineHeight: 44,
                             textAlign: 'center',
-                            fontSize: 13,
+                            fontSize: fontSize.body,
                             fontWeight: together === v ? '700' : '500',
                             backgroundColor: together === v ? colors.ink : colors.white,
                             color: together === v ? colors.white : colors.ink,
@@ -195,12 +195,12 @@ export function QuestionsScreen(props: {
   return (
     <Page footer={<PrimaryButton label={props.nextLabel ?? '다음'} onPress={props.onNext} disabled={!answersReady(props.answers)} />}>
       <StepHeader step={props.step} total={TOTAL} onBack={props.onBack} />
-      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{props.tag}</Text>
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>{props.tag}</Text>
       <Title>{props.title}</Title>
       {props.questions.map((q, i) => (
         <View key={q.id} style={{ gap: 8 }}>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>{q.label}</Text>
-          <Text style={[{ fontSize: 16, fontWeight: '700', color: colors.ink }, keepWords]}>{q.title}</Text>
+          <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>{q.label}</Text>
+          <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }, keepWords]}>{q.title}</Text>
           {q.options.map((o) => (
             <ChoiceRow
               key={o.value}
@@ -239,19 +239,19 @@ export function MustScreen(props: {
   return (
     <Page footer={<PrimaryButton label="후보 보러 가기" onPress={props.onSubmit} loading={props.saving} />}>
       <StepHeader step={4} total={TOTAL} onBack={props.onBack} />
-      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>필수 조건</Text>
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>필수 조건</Text>
       <Title>{'이것만은\n꼭 지켜주세요'}</Title>
       <Body>여기서 고른 조건이 어긋나는 사람은 후보에 나타나지 않아요.</Body>
 
       <View style={{ gap: 12 }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>Q6 · 함께할 상대의 범위</Text>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>성별</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>Q6 · 함께할 상대의 범위</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>성별</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {(Object.keys(MUST_GENDER_LABELS) as MustGender[]).map((g) => (
             <Pill key={g} label={MUST_GENDER_LABELS[g]} selected={draft.must.gender === g} onPress={() => props.onChange({ ...draft, must: { ...draft.must, gender: g } })} />
           ))}
         </View>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>나이</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>나이</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {(Object.keys(MUST_AGE_LABELS) as MustAge[]).map((a) => (
             <Pill key={a} label={MUST_AGE_LABELS[a]} selected={draft.must.age === a} onPress={() => props.onChange({ ...draft, must: { ...draft.must, age: a } })} />
@@ -261,8 +261,8 @@ export function MustScreen(props: {
       </View>
 
       <View style={{ gap: 8 }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>Q7 · 꼭 지켰으면 하는 약속</Text>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }}>해당하는 것을 모두 골라 주세요</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>Q7 · 꼭 지켰으면 하는 약속</Text>
+        <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }}>해당하는 것을 모두 골라 주세요</Text>
         {PROMISE_CODES.map((c) => (
           <ChoiceRow key={c} multi label={PROMISE_LABELS[c]} selected={draft.must.promises.includes(c)} onPress={() => props.onChange(togglePromise(draft, c))} />
         ))}
@@ -270,7 +270,7 @@ export function MustScreen(props: {
       </View>
 
       <View style={{ padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
-        <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>
+        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
           후보 목록은 티켓 인증 전에도 볼 수 있어요. 제안은 같은 행사 티켓 인증을 마친 뒤 보낼 수 있어요.
         </Text>
       </View>

@@ -18,7 +18,7 @@ import {
 } from '@meets/shared';
 import { api } from '../api';
 import { Badge, LoadingBlock, type BadgeTone } from '../components';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 import { Body, Card, ErrorText, keepWords, Page, Pill, PrimaryButton, styles, TextButton, Title, TopBar } from '../ui';
 import { EventStrip } from './InputFlowScreens';
 import { ProposalComposer } from './ProposalScreens';
@@ -71,11 +71,11 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
       <View style={[styles.row, { gap: 10 }]}>
         <Avatar initial={c.avatarInitial} color={c.avatarColor} />
         <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
-          <Text style={{ fontSize: 15, fontWeight: '700', color: colors.ink }}>{c.nickname}</Text>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }}>{c.nickname}</Text>
           {showGrade ? <GradeBadge grade={c.grade} /> : null}
           {c.reunion ? <Badge label="서로 또 같이 가고 싶어 했어요" tone="lime" /> : null}
         </View>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>자세히 ›</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>자세히 ›</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {badges(c, multiDay).map((b) => (
@@ -85,15 +85,15 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
       {best ? (
         <View style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 12, color: colors.body }}>{`겹치는 시간 ${formatMinutes(best.minutes)}${multiDay ? ` (${shortDate(best.date)})` : ''}`}</Text>
-            <Text style={{ fontSize: 12, color: colors.body }}>{`${best.from}–${best.to}`}</Text>
+            <Text style={{ fontSize: fontSize.body, color: colors.body }}>{`겹치는 시간 ${formatMinutes(best.minutes)}${multiDay ? ` (${shortDate(best.date)})` : ''}`}</Text>
+            <Text style={{ fontSize: fontSize.body, color: colors.body }}>{`${best.from}–${best.to}`}</Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}>
             <View style={{ width: `${Math.min(100, Math.round((best.minutes / 480) * 100))}%`, height: 8, backgroundColor: colors.primary }} />
           </View>
         </View>
       ) : null}
-      <Text style={[{ fontSize: 13, lineHeight: 20, color: colors.ink }, keepWords]}>{c.summary}</Text>
+      <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>{c.summary}</Text>
     </Pressable>
   );
 }
@@ -157,7 +157,7 @@ export function CandidatesScreen(props: {
       {props.onParty ? (
         <Pressable onPress={props.onParty} accessibilityRole="button" style={[styles.row, { padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }]}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 13, fontWeight: '900', color: colors.ink }}>친구와 같이 가나요?</Text>
+            <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }}>친구와 같이 가나요?</Text>
             <Text style={[styles.small, keepWords]}>일행을 만들면 전원이 겹치는 시간으로 후보를 찾아요.</Text>
           </View>
           <Text style={{ fontSize: 18, color: colors.ink }}>›</Text>
@@ -179,7 +179,7 @@ export function CandidatesScreen(props: {
 
       {widened ? (
         <Pressable onPress={() => setOptions({ sort: options.sort, dayId: options.dayId })} accessibilityRole="button">
-          <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>조건을 넓혀서 보는 중이에요 · 원래 조건으로 보기 ›</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>조건을 넓혀서 보는 중이에요 · 원래 조건으로 보기 ›</Text>
         </Pressable>
       ) : null}
       {data?.immersionRelaxed && !widened ? (
@@ -207,10 +207,10 @@ function VerifyBanner({ grade, pending, onVerify }: { grade: AttendanceGrade | n
       : '티켓 인증을 하면 제안을 보낼 수 있고, 후보 목록에서도 먼저 보여요.';
   return (
     <View style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: colors.warnBg }}>
-      <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.ink }, keepWords]}>{text}</Text>
+      <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>{text}</Text>
       {!pending ? (
         <Pressable onPress={onVerify} accessibilityRole="button" style={{ minHeight: 36, justifyContent: 'center' }}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>티켓 인증하기 ›</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>티켓 인증하기 ›</Text>
         </Pressable>
       ) : null}
     </View>
@@ -239,7 +239,7 @@ function NoCandidatesView(props: {
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, opacity: count === 0 ? 0.5 : 1 }}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>{title}</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{title}</Text>
         <Text style={[styles.small, keepWords]}>{sub}</Text>
       </View>
       <Text style={{ fontSize: 16, color: colors.ink }}>›</Text>
@@ -255,7 +255,7 @@ function NoCandidatesView(props: {
 
       {w ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>이렇게 넓혀 볼 수 있어요</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>이렇게 넓혀 볼 수 있어요</Text>
           {option('함께할 시간을 줄이기', `짧게 겹치는 사람도 보기 · 후보 ${w.shortTime}명 예상`, w.shortTime, () => props.onApply({ shortTime: true }))}
           {option(
             '몰입도 차이 한 단계 더 허용',
@@ -271,7 +271,7 @@ function NoCandidatesView(props: {
       {props.widened ? <TextButton label="원래 조건으로 돌아가기" onPress={props.onReset} /> : null}
 
       <View style={{ padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
-        <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>
+        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
           안전과 관련된 필수 조건(연령 범위, 공개된 장소에서만 만나기 등)은 넓힐 수 없어요.
         </Text>
       </View>
@@ -296,8 +296,8 @@ export function CandidateDetailScreen(props: {
   const c = detail ?? props.candidate;
   const row = (label: string, text: string) => (
     <View key={label} style={{ flexDirection: 'row', gap: 10 }}>
-      <Text style={{ width: 76, fontSize: 13, fontWeight: '700', color: colors.primary }}>{label}</Text>
-      <Text style={[{ flex: 1, fontSize: 13, lineHeight: 20, color: colors.ink }, keepWords]}>{text}</Text>
+      <Text style={{ width: 76, fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>{label}</Text>
+      <Text style={[{ flex: 1, fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>{text}</Text>
     </View>
   );
 
@@ -307,7 +307,7 @@ export function CandidateDetailScreen(props: {
         props.myGrade ? undefined : (
           <>
             <PrimaryButton label="티켓 인증하고 제안하기" onPress={props.onVerify} />
-            <Text style={[{ textAlign: 'center', fontSize: 12, color: colors.muted }, keepWords]}>
+            <Text style={[{ textAlign: 'center', fontSize: fontSize.body, color: colors.muted }, keepWords]}>
               제안은 같은 행사 티켓 인증을 마친 뒤 보낼 수 있어요.
             </Text>
           </>
@@ -328,7 +328,7 @@ export function CandidateDetailScreen(props: {
 
       {detail ? (
         <Card>
-          <Text style={{ fontSize: 14, fontWeight: '700' }}>왜 잘 맞나요?</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>왜 잘 맞나요?</Text>
           {row('템포', detail.reasons.tempo)}
           {row('몰입도', detail.reasons.immersion)}
           {row('겹치는 시간', detail.reasons.time)}
@@ -338,7 +338,7 @@ export function CandidateDetailScreen(props: {
 
       {c.overlaps.length > 1 ? (
         <Card>
-          <Text style={{ fontSize: 14, fontWeight: '700' }}>{`${c.nickname}님과 겹치는 날`}</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>{`${c.nickname}님과 겹치는 날`}</Text>
           {c.overlaps.map((o) => (
             <Body key={o.eventDayId}>{`${shortDate(o.date)} · ${o.from}–${o.to} (${formatMinutes(o.minutes)})`}</Body>
           ))}
@@ -390,7 +390,7 @@ export function WaitScreen(props: { event: EventDetail; dates: string[]; onBack:
       <Title>{'후보가 생기면\n알려 드릴게요'}</Title>
       <Body>지금 조건 그대로 기다려요. 알림은 후보가 생겼을 때만 보내요.</Body>
       <View style={{ gap: 10, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>알림을 받을 조건</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>알림을 받을 조건</Text>
         <Body>{`행사 · ${props.event.name}`}</Body>
         <Body>{`날짜 · ${props.dates.map(shortDate).join(', ')}`}</Body>
         <Body>스타일 · 내가 고른 템포·몰입도 그대로</Body>
@@ -398,7 +398,7 @@ export function WaitScreen(props: { event: EventDetail; dates: string[]; onBack:
       <Card>
         <View style={styles.row}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700' }}>몰입도 한 단계 차이도 알려 주기</Text>
+            <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>몰입도 한 단계 차이도 알려 주기</Text>
             <Text style={styles.small}>후보가 더 빨리 생겨요</Text>
           </View>
           <Switch value={includePlus} onValueChange={setIncludePlus} accessibilityLabel="몰입도 한 단계 차이도 알려 주기" />
