@@ -36,7 +36,7 @@ export const PERMISSION_TABLE: Record<AdminFunction, Record<AdminRoleName, Acces
   MANAGE_EVENT: { REVIEWER: 'NONE', REPORT_MANAGER: 'NONE', EVENT_MANAGER: 'ALLOW', ADMIN: 'ALLOW' },
   CANCEL_EVENT: { REVIEWER: 'NONE', REPORT_MANAGER: 'NONE', EVENT_MANAGER: 'PROPOSE', ADMIN: 'CONFIRM' },
   CHANGE_POLICY: { REVIEWER: 'NONE', REPORT_MANAGER: 'NONE', EVENT_MANAGER: 'NONE', ADMIN: 'PROPOSE_AND_CONFIRM' },
-  MANAGE_ADMINS: { REVIEWER: 'NONE', REPORT_MANAGER: 'NONE', EVENT_MANAGER: 'NONE', ADMIN: 'ALLOW' },
+  MANAGE_ADMINS: { REVIEWER: 'NONE', REPORT_MANAGER: 'NONE', EVENT_MANAGER: 'NONE', ADMIN: 'PROPOSE_AND_CONFIRM' },
 };
 
 export const ADMIN_FUNCTIONS = Object.keys(PERMISSION_TABLE) as AdminFunction[];
@@ -96,7 +96,7 @@ export interface OpsTodayView {
 
 // ───── 화면 왼쪽 메뉴 ─────
 
-export type OpsMenuKey = 'TODAY' | 'REPORTS' | 'TICKETS' | 'EVENTS' | 'POLICY';
+export type OpsMenuKey = 'TODAY' | 'REPORTS' | 'TICKETS' | 'EVENTS' | 'POLICY' | 'ADMINS';
 
 /** 이 역할에게 보여 줄 메뉴 (권한표에서 정함. 서버는 따로 한 번 더 검사합니다) */
 export function opsMenuFor(role: AdminRoleName): OpsMenuKey[] {
@@ -106,10 +106,11 @@ export function opsMenuFor(role: AdminRoleName): OpsMenuKey[] {
   if (isAllowed(role, 'REVIEW_TICKET', 'USE')) menu.push('TICKETS');
   if (isAllowed(role, 'MANAGE_EVENT', 'USE')) menu.push('EVENTS');
   if (isAllowed(role, 'CHANGE_POLICY', 'PROPOSE')) menu.push('POLICY');
+  if (isAllowed(role, 'MANAGE_ADMINS', 'PROPOSE')) menu.push('ADMINS');
   return menu;
 }
 
-export const OPS_MENU_LABELS: Record<OpsMenuKey, string> = { TODAY: '오늘 할 일', REPORTS: '신고 처리', TICKETS: '인증 검수', EVENTS: '행사 관리', POLICY: '정책 값' };
+export const OPS_MENU_LABELS: Record<OpsMenuKey, string> = { TODAY: '오늘 할 일', REPORTS: '신고 처리', TICKETS: '인증 검수', EVENTS: '행사 관리', POLICY: '정책 값', ADMINS: '운영자 권한' };
 
 // ───── 인증 검수 화면 ─────
 

@@ -11,12 +11,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AdminEventsService } from '../events/admin-events.service';
-import { AdminLoginDto, EventInputDto, EventUpdateDto, PolicyProposalDto, ReasonDto } from '../events/events.dto';
+import { AdminGrantDto, AdminLoginDto, AdminPasswordDto, EventInputDto, EventUpdateDto, PolicyProposalDto, ReasonDto } from '../events/events.dto';
 import { AdminPolicyService } from '../policy/admin-policy.service';
 import type { EventStatus } from '../generated/prisma/client';
 import { EVENT_STATUS_STATES } from '../events/event-transitions';
 import { AdminTodayService } from './admin-today.service';
-import { AdminAuthService, AdminGuard, CurrentAdmin, RequirePermission, type AdminPrincipal } from './admin-auth';
+import { AdminAccountsService } from './admin-accounts.service';
+import { AdminAuthService, AdminGuard, AllowBeforePasswordChange, CurrentAdmin, RequirePermission, type AdminPrincipal } from './admin-auth';
 import { AdminTicketsService } from '../tickets/admin-tickets.service';
 import { RejectTicketDto, ReverifyDto, ViewImageQuery } from '../tickets/tickets.dto';
 
@@ -32,6 +33,7 @@ export class AdminController {
     private readonly tickets: AdminTicketsService,
     private readonly todayTasks: AdminTodayService,
     private readonly policies: AdminPolicyService,
+    private readonly accounts: AdminAccountsService,
   ) {}
 
   /** 오늘 할 일: 모든 운영자가 볼 수 있고, 내 역할이 처리할 수 있는 일감만 돌려줍니다. */
@@ -218,5 +220,57 @@ export class AdminController {
   @RequirePermission('CHANGE_POLICY', 'CONFIRM')
   declinePolicy(@CurrentAdmin() admin: AdminPrincipal, @Param('approvalId', ParseUUIDPipe) approvalId: string, @Body() body: ReasonDto) {
     return this.policies.decline(admin.id, approvalId, body.reason);
+  }
+
+  // ───── 운영자 권한 (주는 일은 두 명 확인, 거두는 일은 한 명) ─────
+
+  @Get('admins')
+  @UseGuards(AdminGuard)
+  @RequirePermission('MANAGE_ADMINS', 'PROPOSE')
+  adminList(@CurrentAdmin() admin: AdminPrincipal) {
+    return this.accounts.view(admin.id);
+  }
+
+  @Post('admins/grants')
+  @HttpCode(201)
+  @UseGuards(AdminGuard)
+  @RequirePermission('MANAGE_ADMINS', 'PROPOSE')
+  proposeGrant(@CurrentAdmin() admin: AdminPrincipal, @Body() body: AdminGrantDto) {
+    return this.accounts.propose(admin.id, body);
+  }
+
+  @Post('admin-grants/:approvalId/confirm')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @RequirePermission('MANAGE_ADMINS', 'CONFIRM')
+  confirmGrant(@CurrentAdmin() admin: AdminPrincipal, @Param('approvalId', ParseUUIDPipe) approvalId: string) {
+    return this.accounts.confirm(admin.id, approvalId);
+  }
+
+  @Post('admin-grants/:approvalId/decline')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @RequirePermission('MANAGE_ADMINS', 'CONFIRM')
+  declineGrant(@CurrentAdmin() admin: AdminPrincipal, @Param('approvalId', ParseUUIDPipe) approvalId: string, @Body() body: ReasonDto) {
+    return this.accounts.decline(admin.id, approvalId, body.reason);
+  }
+
+  @Post('admins/:id/deactivate')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @RequirePermission('MANAGE_ADMINS', 'PROPOSE')
+  deactivateAdmin(@CurrentAdmin() admin: AdminPrincipal, @Param('id', ParseUUIDPipe) id: string, @Body() body: ReasonDto) {
+    return this.accounts.deactivate(admin.id, id, body.reason);
+  }
+
+  /** 모든 운영자가 자기 비밀번호를 바꿀 수 있습니다. */
+  @Post('password')
+  @HttpCode(200)
+  @UseGuards(AdminGuard)
+  @AllowBeforePasswordChange()
+  @RequirePermission('VIEW_TODAY', 'USE')
+  async changePassword(@CurrentAdmin() admin: AdminPrincipal, @Body() body: AdminPasswordDto) {
+    await this.accounts.changePassword(admin, body.currentPassword, body.newPassword);
+    return { changed: true };
   }
 }

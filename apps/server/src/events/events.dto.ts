@@ -1,18 +1,6 @@
+import { ADMIN_GRANT_ACTIONS, ADMIN_PASSWORD_MAX_LENGTH, ADMIN_ROLES, type AdminGrantAction, type AdminRoleName } from '@meets/shared';
 import { Type } from 'class-transformer';
-import {
-  IsInt,
-  ArrayMaxSize,
-  ArrayMinSize,
-  IsArray,
-  IsBoolean,
-  IsIn,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-  MinLength,
-  ValidateNested,
-} from 'class-validator';
+import { IsInt, ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateNested } from 'class-validator';
 import { EVENT_CATEGORIES, EVENT_TYPES, type EventCategory, type EventType } from '@meets/shared';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -134,6 +122,34 @@ export class ReasonDto {
 export class PolicyProposalDto extends ReasonDto {
   @IsInt()
   value: number;
+}
+
+export class AdminGrantDto extends ReasonDto {
+  @IsIn(ADMIN_GRANT_ACTIONS)
+  action: AdminGrantAction;
+
+  @IsString()
+  @MaxLength(40)
+  loginId: string;
+
+  @IsOptional()
+  @IsIn(ADMIN_ROLES)
+  role?: AdminRoleName;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(ADMIN_PASSWORD_MAX_LENGTH)
+  password?: string;
+}
+
+export class AdminPasswordDto {
+  @IsString()
+  @MaxLength(ADMIN_PASSWORD_MAX_LENGTH)
+  currentPassword: string;
+
+  @IsString()
+  @MaxLength(ADMIN_PASSWORD_MAX_LENGTH)
+  newPassword: string;
 }
 
 export class AdminLoginDto {

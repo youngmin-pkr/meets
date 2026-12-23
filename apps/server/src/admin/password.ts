@@ -23,4 +23,4 @@ export async function verifyPassword(password: string, stored: string): Promise<
 }
 
 /** 운영자 비밀번호 최소 조건 */
-export const ADMIN_PASSWORD_MIN_LENGTH = 10;
+export { ADMIN_PASSWORD_MIN_LENGTH } from '@meets/shared';

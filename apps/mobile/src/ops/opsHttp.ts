@@ -25,10 +25,18 @@ export function createOpsHttpBackend(baseUrl: string): OpsBackend {
 
   return {
     async login(loginId, password) {
-      const r = await call<{ token: string; role: AdminRoleName }>('POST', '/admin/auth/login', { loginId, password });
+      const r = await call<{ token: string; role: AdminRoleName; mustChangePassword: boolean }>('POST', '/admin/auth/login', { loginId, password });
       token = r.token;
-      return { role: r.role };
+      return { role: r.role, mustChangePassword: r.mustChangePassword };
     },
+    async changePassword(currentPassword, newPassword) {
+      await call('POST', '/admin/password', { currentPassword, newPassword });
+    },
+    adminAccounts: () => call('GET', '/admin/admins'),
+    proposeAdminGrant: (input) => call('POST', '/admin/admins/grants', input),
+    confirmAdminGrant: (approvalId) => call('POST', `/admin/admin-grants/${approvalId}/confirm`),
+    declineAdminGrant: (approvalId, reason) => call('POST', `/admin/admin-grants/${approvalId}/decline`, { reason }),
+    deactivateAdmin: (id, reason) => call('POST', `/admin/admins/${id}/deactivate`, { reason }),
     logout() {
       token = null;
     },

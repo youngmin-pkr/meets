@@ -21,3 +21,4 @@ export * from './instant';
 export * from './ops';
 export * from './event-admin';
 export * from './policy-admin';
+export * from './admin-accounts';
