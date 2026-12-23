@@ -4,6 +4,7 @@
  * - 열람과 처리는 기록에 남깁니다. (기록에는 사유만 있고 이미지나 개인정보는 없습니다)
  */
 import {
+  ADMIN_PASSWORD_MIN_LENGTH,
   canHandleTask,
   isAllowed,
   OPS_TASK_LABELS,
@@ -21,6 +22,7 @@ import {
   type TicketReviewReason,
 } from '@meets/shared';
 import { ApiError } from '../apiTypes';
+import { createDemoAccounts, type DemoAccount } from './opsDemoAccounts';
 import { createDemoEvents } from './opsDemoEvents';
 import { createDemoPolicies } from './opsDemoPolicies';
 import { createDemoReports } from './opsDemoReports';
@@ -65,6 +67,8 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
 
   let role: AdminRoleName | null = null;
   let actor = '';
+  const accounts: DemoAccount[] = DEMO_OPS_ACCOUNTS.map((a) => ({ loginId: a.loginId, role: a.role, password: DEMO_OPS_PASSWORD, active: true, mustChangePassword: false }));
+  const current = () => accounts.find((a) => a.loginId === actor);
   const audit: OpsAuditRow[] = [];
 
   const tickets: DemoTicket[] = [
@@ -86,6 +90,7 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
 
   function need(fn: AdminFunction, action: AdminAction = 'USE'): AdminRoleName {
     if (!role) throw new ApiError('UNAUTHORIZED', '운영자 로그인이 필요해요.');
+    if (current()?.mustChangePassword) throw new ApiError('PASSWORD_CHANGE_REQUIRED', '임시 비밀번호를 먼저 바꿔 주세요.');
     if (!isAllowed(role, fn, action)) throw new ApiError('FORBIDDEN', '권한이 없어요.');
     return role;
   }
@@ -104,21 +109,35 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
 
   const policies = createDemoPolicies({ now, need, record, wait, me: () => actor });
 
+  const admins = createDemoAccounts({ accounts, need, record, wait, me: () => actor, openReports: reports.openCount });
+
   return {
+    ...admins,
     ...policies,
     ...events,
     ...reports.api,
     async login(loginId, password) {
       await wait();
-      const account = DEMO_OPS_ACCOUNTS.find((a) => a.loginId === loginId);
+      const account = accounts.find((a) => a.loginId === loginId);
       // 아이디가 없을 때와 비밀번호가 틀릴 때 같은 안내를 보여 줍니다.
-      if (!account || password !== DEMO_OPS_PASSWORD) {
+      if (!account || !account.active || password !== account.password) {
         throw new ApiError('ADMIN_LOGIN_FAILED', '아이디 또는 비밀번호가 틀렸어요.');
       }
       role = account.role;
       actor = account.loginId;
       record({ action: 'ADMIN_LOGIN' });
-      return { role: account.role };
+      return { role: account.role, mustChangePassword: account.mustChangePassword };
+    },
+    async changePassword(currentPassword, newPassword) {
+      await wait();
+      const account = current();
+      if (!role || !account) throw new ApiError('UNAUTHORIZED', '운영자 로그인이 필요해요.');
+      if (currentPassword !== account.password) throw new ApiError('PASSWORD_INVALID', '지금 비밀번호가 틀렸어요.');
+      if (newPassword.length < ADMIN_PASSWORD_MIN_LENGTH) throw new ApiError('PASSWORD_INVALID', `새 비밀번호는 ${ADMIN_PASSWORD_MIN_LENGTH}자 이상이어야 해요.`);
+      if (newPassword === currentPassword) throw new ApiError('PASSWORD_INVALID', '지금과 다른 비밀번호를 정해 주세요.');
+      account.password = newPassword;
+      account.mustChangePassword = false;
+      record({ action: 'ADMIN_PASSWORD_CHANGE' });
     },
     logout() {
       role = null;

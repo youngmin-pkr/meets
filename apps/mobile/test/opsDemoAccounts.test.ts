@@ -1,0 +1,28 @@
+import { ApiError } from '../src/apiTypes';
+import { createDemoOpsBackend, DEMO_OPS_PASSWORD } from '../src/ops/opsDemo';
+
+const codeOf = (p: Promise<unknown>) => p.then(() => 'OK', (e: unknown) => (e as ApiError).code);
+const create = { action: 'CREATE', loginId: 'newbie', role: 'REVIEWER', password: 'temp-password-1', reason: '새 담당자 합류' } as const;
+
+test('두 명 확인으로 만들고, 처음에는 비밀번호를 바꿔야 한다', async () => {
+  const ops = createDemoOpsBackend();
+  await ops.login('admin', DEMO_OPS_PASSWORD);
+  const id = (await ops.proposeAdminGrant(create)).pending[0].approvalId;
+  expect(await codeOf(ops.confirmAdminGrant(id))).toBe('APPROVAL_INVALID');
+  await ops.login('admin2', DEMO_OPS_PASSWORD);
+  await ops.confirmAdminGrant(id);
+  expect((await ops.login('newbie', 'temp-password-1')).mustChangePassword).toBe(true);
+  expect(await codeOf(ops.today())).toBe('PASSWORD_CHANGE_REQUIRED');
+  await ops.changePassword('temp-password-1', 'my-own-password-1');
+  expect(await codeOf(ops.today())).toBe('OK');
+  expect(await codeOf(ops.adminAccounts())).toBe('FORBIDDEN');
+});
+
+test('끄기는 바로, 관리자 2명은 지킨다', async () => {
+  const ops = createDemoOpsBackend();
+  await ops.login('admin', DEMO_OPS_PASSWORD);
+  expect(await codeOf(ops.deactivateAdmin('admin2', '담당 업무 종료'))).toBe('ADMIN_ACCOUNT_INVALID');
+  expect(await codeOf(ops.deactivateAdmin('admin', '담당 업무 종료'))).toBe('ADMIN_ACCOUNT_INVALID');
+  await ops.deactivateAdmin('reviewer', '담당 업무 종료');
+  expect(await codeOf(ops.login('reviewer', DEMO_OPS_PASSWORD))).toBe('ADMIN_LOGIN_FAILED');
+});

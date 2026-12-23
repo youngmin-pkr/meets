@@ -4,11 +4,13 @@
  * 12-2단계: 신고 처리 (ReportsView.tsx)
  * 12-3단계: 행사 관리 (EventsView.tsx)
  * 12-4단계: 정책 값 (PolicyView.tsx)
+ * 12-5단계: 운영자 권한 (AdminsView.tsx)
  * 권한은 서버가 다시 검사합니다. 여기서 메뉴를 숨기는 것은 편의일 뿐입니다.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import {
+  ADMIN_PASSWORD_MIN_LENGTH,
   ADMIN_ROLE_LABELS,
   isAllowed,
   OPS_MENU_LABELS,
@@ -24,6 +26,7 @@ import {
 import { IS_DEMO } from '../api';
 import { colors } from '../theme';
 import { keepWords } from '../ui';
+import { AdminsView } from './AdminsView';
 import { EventsView } from './EventsView';
 import { PolicyView } from './PolicyView';
 import { opsApi } from './opsApi';
@@ -34,7 +37,47 @@ import { ReportsView } from './ReportsView';
 
 const FAIL_REASONS: TicketFailReason[] = ['UNREADABLE', 'WRONG_EVENT', 'DUPLICATE', 'OTHER'];
 
-function LoginView(props: { onLoggedIn: (role: AdminRoleName) => void }) {
+const inputStyle = { height: 48, paddingHorizontal: 14, borderWidth: 1.5, borderColor: colors.border, borderRadius: 10, backgroundColor: colors.white, fontSize: 15, color: colors.ink } as const;
+
+/** 임시 비밀번호로 처음 로그인하면, 바꾸기 전에는 다른 화면을 열 수 없습니다. */
+function PasswordChangeView(props: { onDone: () => void; onCancel: () => void }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [again, setAgain] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit() {
+    setError(null);
+    if (next !== again) return setError('새 비밀번호 두 칸이 서로 달라요.');
+    setBusy(true);
+    try {
+      await opsApi.changePassword(current, next);
+      props.onDone();
+    } catch (e) {
+      setError(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <View style={{ width: '100%', maxWidth: 380, gap: 14 }}>
+        <Text style={{ fontSize: 22, fontWeight: '900', color: colors.ink }}>비밀번호 바꾸기</Text>
+        <Text style={[{ fontSize: 13, color: colors.muted }, keepWords]}>임시 비밀번호는 만든 사람도 알아요. 나만 아는 비밀번호({ADMIN_PASSWORD_MIN_LENGTH}자 이상)로 바꿔 주세요.</Text>
+        <TextInput value={current} onChangeText={setCurrent} placeholder="임시 비밀번호" accessibilityLabel="지금 비밀번호" secureTextEntry style={inputStyle} />
+        <TextInput value={next} onChangeText={setNext} placeholder="새 비밀번호" accessibilityLabel="새 비밀번호" secureTextEntry autoComplete="new-password" style={inputStyle} />
+        <TextInput value={again} onChangeText={setAgain} placeholder="새 비밀번호 한 번 더" accessibilityLabel="새 비밀번호 확인" secureTextEntry autoComplete="new-password" style={inputStyle} />
+        {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+        <Button label="바꾸기" kind="primary" onPress={() => void submit()} disabled={busy || !current || !next || !again} />
+        <Button label="로그아웃" onPress={props.onCancel} />
+      </View>
+    </View>
+  );
+}
+
+function LoginView(props: { onLoggedIn: (role: AdminRoleName, mustChangePassword: boolean) => void }) {
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +88,7 @@ function LoginView(props: { onLoggedIn: (role: AdminRoleName) => void }) {
     setBusy(true);
     try {
       const r = await opsApi.login(loginId.trim(), password);
-      props.onLoggedIn(r.role);
+      props.onLoggedIn(r.role, r.mustChangePassword);
     } catch (e) {
       setError(messageOf(e));
     } finally {
@@ -53,7 +96,7 @@ function LoginView(props: { onLoggedIn: (role: AdminRoleName) => void }) {
     }
   }
 
-  const input = { height: 48, paddingHorizontal: 14, borderWidth: 1.5, borderColor: colors.border, borderRadius: 10, backgroundColor: colors.white, fontSize: 15, color: colors.ink } as const;
+  const input = inputStyle;
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <View style={{ width: '100%', maxWidth: 380, gap: 14 }}>
@@ -249,8 +292,10 @@ function TicketsView(props: { role: AdminRoleName }) {
 export default function OpsApp() {
   const [role, setRole] = useState<AdminRoleName | null>(null);
   const [menu, setMenu] = useState<OpsMenuKey>('TODAY');
+  const [changing, setChanging] = useState(false);
 
   function logout() {
+    setChanging(false);
     opsApi.logout();
     setRole(null);
     setMenu('TODAY');
@@ -260,7 +305,14 @@ export default function OpsApp() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar barStyle="dark-content" />
       {!role ? (
-        <LoginView onLoggedIn={setRole} />
+        <LoginView
+          onLoggedIn={(r, mustChange) => {
+            setChanging(mustChange);
+            setRole(r);
+          }}
+        />
+      ) : changing ? (
+        <PasswordChangeView onDone={() => setChanging(false)} onCancel={logout} />
       ) : (
         <View style={{ flex: 1, flexDirection: 'row', width: '100%', maxWidth: 960, minHeight: 720, alignSelf: 'center' }}>
           <View style={{ width: 200, padding: 16, gap: 8, borderRightWidth: 1.5, borderRightColor: colors.border, backgroundColor: colors.white }}>
@@ -286,6 +338,7 @@ export default function OpsApp() {
             {menu === 'TICKETS' ? <TicketsView role={role} /> : null}
             {menu === 'EVENTS' ? <EventsView role={role} /> : null}
             {menu === 'POLICY' ? <PolicyView /> : null}
+            {menu === 'ADMINS' ? <AdminsView /> : null}
           </ScrollView>
         </View>
       )}

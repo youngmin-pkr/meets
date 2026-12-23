@@ -293,6 +293,8 @@ model AdminUser {
   passwordHash String
   role         AdminRole
   active       Boolean        @default(true)
+  /// 남이 정해 준 임시 비밀번호라서 처음 로그인할 때 바꿔야 함
+  mustChangePassword Boolean  @default(false)
   createdAt    DateTime       @default(now())
   sessions     AdminSession[]
   reports      Report[]
@@ -311,6 +313,7 @@ enum ApprovalKind {
   EVENT_CANCEL
   USER_SUSPEND
   POLICY_CHANGE
+  ADMIN_GRANT
 }
 
 enum ApprovalStatus {
@@ -328,6 +331,8 @@ model AdminApproval {
   /// 정책 값 변경(POLICY_CHANGE)일 때만: 제안 당시 값과 새 값. targetId는 정책 값 이름
   oldValue      Int?
   newValue      Int?
+  /// 운영자 권한(ADMIN_GRANT)일 때만: 할 일과 역할. 비밀번호 해시는 처리되면 지움
+  payload       Json?
   reason        String
   proposedById  String
   confirmedById String?

@@ -1,7 +1,9 @@
 /** 운영 콘솔이 서버와 주고받는 기능 (서버가 없는 데모에서는 opsDemo가 같은 일을 합니다) */
 import type {
   AdminEventDetail,
+  AdminAccountsView,
   AdminEventListItem,
+  AdminGrantInput,
   AdminPolicyView,
   AdminReportChat,
   AdminReportDetail,
@@ -16,7 +18,13 @@ import type {
 } from '@meets/shared';
 
 export interface OpsBackend {
-  login(loginId: string, password: string): Promise<{ role: AdminRoleName }>;
+  login(loginId: string, password: string): Promise<{ role: AdminRoleName; mustChangePassword: boolean }>;
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  adminAccounts(): Promise<AdminAccountsView>;
+  proposeAdminGrant(input: AdminGrantInput): Promise<AdminAccountsView>;
+  confirmAdminGrant(approvalId: string): Promise<AdminAccountsView>;
+  declineAdminGrant(approvalId: string, reason: string): Promise<AdminAccountsView>;
+  deactivateAdmin(id: string, reason: string): Promise<AdminAccountsView>;
   logout(): void;
   today(): Promise<OpsTodayView>;
   ticketQueue(): Promise<OpsTicketReviewItem[]>;
