@@ -4,7 +4,7 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { formatSeoulShort, TRUST_LEVELS, type AppointmentView, type BlockView, type TrustLevel, type TrustView } from '@meets/shared';
+import { formatSeoulShort, TRUST_LEVELS, type AppointmentView, type BlockView, type TrustLevel, type TrustView, type WithdrawalPreview } from '@meets/shared';
 import { api } from '../api';
 import { LoadingBlock } from '../components';
 import { colors } from '../theme';
@@ -45,6 +45,7 @@ export function MyPageScreen(props: {
   onNotifications: () => void;
   onSafety: () => void;
   onParties: () => void;
+  onAccount: () => void;
 }) {
   const [trust, setTrust] = useState<TrustView | null>(null);
   const [blocks, setBlocks] = useState<BlockView[] | null>(null);
@@ -87,7 +88,8 @@ export function MyPageScreen(props: {
       </View>
 
       <View style={{ borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }}>
-        <MenuRow label="차단한 사람" value={blocks ? `${blocks.length}명` : undefined} onPress={props.onBlocks} last />
+        <MenuRow label="차단한 사람" value={blocks ? `${blocks.length}명` : undefined} onPress={props.onBlocks} />
+        <MenuRow label="계정 관리" onPress={props.onAccount} last />
       </View>
       <ErrorText message={error} />
     </Page>
@@ -246,6 +248,69 @@ export function BlockListScreen(props: { onBack: () => void; onReport: (a: Appoi
       <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.warnBg }}>
         <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.ink }, keepWords]}>차단과 신고는 별개예요. 차단을 풀어도 이미 접수한 신고는 운영팀이 계속 확인해요.</Text>
       </View>
+      <ErrorText message={error} />
+    </Page>
+  );
+}
+
+// ───────────────────────── 계정 관리 ─────────────────────────
+
+/** 0건인 항목은 빼고 말해 줍니다. */
+function withdrawalSummary(p: WithdrawalPreview) {
+  const parts = [
+    p.appointments ? `약속 ${p.appointments}건 취소` : '',
+    p.parties ? `일행 ${p.parties}개에서 빠짐` : '',
+    p.proposals ? `답을 기다리는 제안 ${p.proposals}건 취소` : '',
+  ].filter(Boolean);
+  return parts.length ? `탈퇴하면 ${parts.join(', ')}. 상대에게 이유는 알리지 않아요.` : '지금 정리할 약속·일행·제안은 없어요.';
+}
+
+export function AccountScreen(props: { onBack: () => void; onWithdrawn: () => void }) {
+  const [preview, setPreview] = useState<WithdrawalPreview | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function open() {
+    setError(null);
+    try {
+      setPreview(await api.previewWithdrawal());
+      setAsking(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '다시 시도해 주세요.');
+    }
+  }
+
+  async function withdraw() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.withdraw();
+      props.onWithdrawn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '다시 시도해 주세요.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Page footer={asking ? <PrimaryButton label="탈퇴하기 (되돌릴 수 없어요)" loading={busy} disabled={busy} onPress={withdraw} /> : undefined}>
+      <TopBar label="계정 관리" onBack={props.onBack} />
+      {!asking || !preview ? (
+        <View style={{ borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }}>
+          <MenuRow label="계정 탈퇴" tone="danger" onPress={open} last />
+        </View>
+      ) : (
+        <>
+          <Title>탈퇴하기 전에 확인해 주세요</Title>
+          <Body>
+            {withdrawalSummary(preview)}
+          </Body>
+          <Body>별명·팬덤·입력한 일정과 스타일·생년월일·성별은 지워져요. 신고·제재 기록, 채팅, 티켓 중복 확인용 값은 남아요.</Body>
+          <Note>다른 사람에게 신고나 차단을 받은 적이 있으면 다시 가입할 수 없어요.</Note>
+          <TextButton label="그만두기" onPress={() => setAsking(false)} />
+        </>
+      )}
       <ErrorText message={error} />
     </Page>
   );

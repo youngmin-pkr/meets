@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { WithdrawalService } from '../account-state/withdrawal.service';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard';
 import {
   IdentityRequestDto,
@@ -10,7 +11,10 @@ import { SignupService } from './signup.service';
 
 @Controller()
 export class SignupController {
-  constructor(private readonly signup: SignupService) {}
+  constructor(
+    private readonly signup: SignupService,
+    private readonly withdrawal: WithdrawalService,
+  ) {}
 
   /** 가입 화면에 필요한 값 (약관, 별명 글자 수, 팬덤 최대 개수 등) */
   @Get('signup/config')
@@ -29,6 +33,21 @@ export class SignupController {
   @UseGuards(AuthGuard)
   getMe(@CurrentUserId() userId: string) {
     return this.signup.getMe(userId);
+  }
+
+  /** 탈퇴하면 정리될 것 */
+  @Get('me/withdrawal')
+  @UseGuards(AuthGuard)
+  previewWithdrawal(@CurrentUserId() userId: string) {
+    return this.withdrawal.preview(userId);
+  }
+
+  /** 계정 탈퇴 (되돌릴 수 없음) */
+  @Post('me/withdrawal')
+  @UseGuards(AuthGuard)
+  @HttpCode(200)
+  withdraw(@CurrentUserId() userId: string) {
+    return this.withdrawal.withdraw(userId);
   }
 
   @Put('me/profile')

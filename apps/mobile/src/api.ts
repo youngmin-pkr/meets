@@ -34,6 +34,7 @@ import type {
   EventSummary,
   IdentityResult,
   PreferenceView,
+  WithdrawalPreview,
 } from '@meets/shared';
 import { ApiError, type Backend, type HomeSummary, type Me, type SignupConfig } from './apiTypes';
 import { createDemoBackend } from './demoBackend';
@@ -74,6 +75,8 @@ function createHttpBackend(baseUrl: string): Backend {
     verifyIdentity: (verificationToken: string, agreedTerms: AgreedTerm[]) =>
       call<IdentityResult>('POST', '/auth/identity', { verificationToken, agreedTerms }),
     getMe: () => call<Me>('GET', '/me'),
+    previewWithdrawal: () => call<WithdrawalPreview>('GET', '/me/withdrawal'),
+    withdraw: () => call<{ withdrawn: true }>('POST', '/me/withdrawal'),
     updateProfile: (nickname, avatarColor) => call<Me>('PUT', '/me/profile', { nickname, avatarColor }),
     searchFandoms: (q) =>
       call<Array<{ id: string; name: string }>>('GET', `/fandoms?q=${encodeURIComponent(q)}`),

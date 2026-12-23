@@ -37,6 +37,8 @@ export type Screen =
   | 'ME'
   | 'TRUST'
   | 'BLOCKS'
+  | 'ACCOUNT'
+  | 'WITHDRAWN'
   /** 후기와 신고 */
   | 'REVIEW_START'
   | 'REVIEW_PICK'

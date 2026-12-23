@@ -582,7 +582,7 @@ export class AppointmentsService {
     tx: Prisma.TransactionClient,
     a: Row,
     userId: string,
-    why: { reason: 'CANCEL' | 'SAFETY' | 'BLOCK' | 'SUSPENDED'; cancelReason?: CancelReason | null; late?: boolean; notifyEnded: (others: Row['participants']) => Promise<void> },
+    why: { reason: 'CANCEL' | 'SAFETY' | 'BLOCK' | 'SUSPENDED' | 'WITHDRAWN'; cancelReason?: CancelReason | null; late?: boolean; notifyEnded: (others: Row['participants']) => Promise<void> },
   ): Promise<{ ended: boolean }> {
     const now = this.clock.now();
     const status = a.status as AppointmentStatus;
@@ -869,11 +869,21 @@ export class AppointmentsService {
     return this.endEach(tx, userId, 'SUSPENDED', { participants: { some: { userId, leftAt: null } } });
   }
 
+  /** 탈퇴하면 진행 중인 약속을 모두 끝냅니다. 이용 정지와 같이 상대에게는 이유 없이 취소로만 보입니다. */
+  async endForWithdrawal(tx: Prisma.TransactionClient, userId: string) {
+    return this.endEach(tx, userId, 'WITHDRAWN', { participants: { some: { userId, leftAt: null } } });
+  }
+
+  /** 끝낼 약속의 수 (탈퇴 전 안내) */
+  async countEndable(userId: string) {
+    return this.prisma.appointment.count({ where: { status: { in: ENDABLE }, participants: { some: { userId, leftAt: null } } } });
+  }
+
   /**
-   * 차단하거나 이용 정지된 사람이 진행 중인 약속에서 빠집니다. (여러 명이 만나는 약속이면 남은 사람끼리 계속,
+   * 차단하거나 이용 정지되거나 탈퇴한 사람이 진행 중인 약속에서 빠집니다. (여러 명이 만나는 약속이면 남은 사람끼리 계속,
    * 그 사람의 쪽이 비면 약속이 끝남) 임박 취소 기록은 남기지 않습니다.
    */
-  private async endEach(tx: Prisma.TransactionClient, byUserId: string, reason: 'BLOCK' | 'SUSPENDED', where: Prisma.AppointmentWhereInput) {
+  private async endEach(tx: Prisma.TransactionClient, byUserId: string, reason: 'BLOCK' | 'SUSPENDED' | 'WITHDRAWN', where: Prisma.AppointmentWhereInput) {
     const rows = await tx.appointment.findMany({ where: { ...where, status: { in: ENDABLE } }, include });
     for (const a of rows) {
       await this.leaveInternal(tx, a, byUserId, {

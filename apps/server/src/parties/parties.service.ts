@@ -364,6 +364,19 @@ export class PartiesService {
     return { left: true as const };
   }
 
+  /** 이용 정지·탈퇴: 참여 중인 모든 일행에서 뺍니다. */
+  async leaveAll(userId: string) {
+    for (const partyId of await this.activePartyIds(userId)) await this.leave(userId, partyId);
+  }
+
+  async activePartyIds(userId: string) {
+    const rows = await this.prisma.partyMember.findMany({
+      where: { userId, active: true, party: { status: { not: { equals: 'DISBANDED' } } } },
+      select: { partyId: true },
+    });
+    return rows.map((r) => r.partyId);
+  }
+
   async disband(userId: string, partyId: string) {
     const p = await this.loadMine(userId, partyId);
     if (p.leaderId !== userId) throw new AppError('FORBIDDEN', '대표만 일행을 풀 수 있어요.');

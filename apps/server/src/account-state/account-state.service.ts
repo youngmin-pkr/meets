@@ -25,4 +25,11 @@ export class AccountStateService {
     assertAccountStatusTransition(user.status, 'SUSPENDED', approval);
     await tx.user.update({ where: { id: userId }, data: { status: 'SUSPENDED' } });
   }
+
+  /** 탈퇴 (활성 → 탈퇴). 정지되었거나 이미 탈퇴한 계정은 표에 없는 전이라 거절합니다. */
+  async withdraw(tx: Prisma.TransactionClient, userId: string) {
+    const user = await tx.user.findUniqueOrThrow({ where: { id: userId }, select: { status: true } });
+    assertAccountStatusTransition(user.status, 'WITHDRAWN');
+    await tx.user.update({ where: { id: userId }, data: { status: 'WITHDRAWN' } });
+  }
 }

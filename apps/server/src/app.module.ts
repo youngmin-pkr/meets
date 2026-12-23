@@ -1,5 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { AccountStateService } from './account-state/account-state.service';
+import { WithdrawalService } from './account-state/withdrawal.service';
 import { AppointmentStateService } from './appointments/appointment-state.service';
 import { AppointmentsController } from './appointments/appointments.controller';
 import { AppointmentsService } from './appointments/appointments.service';
@@ -68,6 +69,7 @@ export class AppModule {
         PrismaService,
         PolicyService,
         AccountStateService,
+        WithdrawalService,
         SessionService,
         AuthGuard,
         SignupService,
