@@ -83,7 +83,7 @@ function Bubble({ m, showName }: { m: ChatMessageView; showName?: boolean }) {
           borderColor: colors.border,
         }}
       >
-        <Text style={[{ fontSize: 14, lineHeight: 21, color: m.mine ? colors.white : colors.ink }, keepWords]}>{m.body}</Text>
+        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: m.mine ? colors.white : colors.ink }, keepWords]}>{m.body}</Text>
       </View>
       <Text style={{ fontSize: fontSize.caption, color: m.flagged ? colors.primary : colors.muted, fontWeight: m.flagged ? '700' : '400' }}>
         {m.flagged ? `연락처가 들어 있어 기록됐어요 · ${timeOf(m.createdAt)}` : timeOf(m.createdAt)}
@@ -99,7 +99,7 @@ function Chip({ label, onPress, strong }: { label: string; onPress: () => void; 
       accessibilityRole="button"
       style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 18, borderWidth: 1.5, borderColor: strong ? colors.ink : colors.border, backgroundColor: colors.white }}
     >
-      <Text style={{ fontSize: 13, fontWeight: strong ? '700' : '500', color: colors.ink }}>{label}</Text>
+      <Text style={{ fontSize: fontSize.body, fontWeight: strong ? '700' : '500', color: colors.ink }}>{label}</Text>
     </Pressable>
   );
 }
@@ -168,7 +168,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
         </Pressable>
         {chat ? <Avatar c={chat.counterpart} size={36} /> : null}
         <View style={{ flex: 1, gap: 1 }}>
-          <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>{chat ? companionsLabel(chat) : ' '}</Text>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{chat ? companionsLabel(chat) : ' '}</Text>
           <Text numberOfLines={1} style={{ fontSize: fontSize.caption, color: colors.muted }}>{chat ? `${chat.event.name} · ${dateText(chat.date)} 약속` : ''}</Text>
         </View>
         <Pressable onPress={props.onRules} accessibilityRole="button" accessibilityLabel="채팅 규칙" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
@@ -177,7 +177,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.warnBg }}>
-        <Text style={[{ flex: 1, fontSize: 12, lineHeight: 18, color: colors.ink }, keepWords]}>연락처·SNS는 서로 알려 주지 않아도 만날 수 있어요.</Text>
+        <Text style={[{ flex: 1, fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>연락처·SNS는 서로 알려 주지 않아도 만날 수 있어요.</Text>
       </View>
 
       <ScrollView
@@ -188,7 +188,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
         keyboardShouldPersistTaps="handled"
       >
         {chat ? (
-          <Text style={[{ fontSize: 12, textAlign: 'center', color: colors.muted }, keepWords]}>{`${chat.retentionDays}일이 지난 대화는 지워져요.`}</Text>
+          <Text style={[{ fontSize: fontSize.caption, textAlign: 'center', color: colors.muted }, keepWords]}>{`${chat.retentionDays}일이 지난 대화는 지워져요.`}</Text>
         ) : null}
         {messages.map((m) => (
           <Bubble key={m.id} m={m} showName={(chat?.companions.length ?? 0) > 1} />
@@ -198,8 +198,8 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
 
       {warn ? (
         <View style={{ margin: 16, gap: 12, padding: 20, borderRadius: 20, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }} accessibilityLiveRegion="polite">
-          <Text style={{ fontSize: 16, fontWeight: '900', color: colors.ink }}>⚠ 번호나 SNS가 들어 있어요</Text>
-          <Text style={[{ fontSize: 13, lineHeight: 20, color: colors.body }, keepWords]}>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>⚠ 번호나 SNS가 들어 있어요</Text>
+          <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
             처음 만나기 전에는 연락처를 주고받지 않는 게 안전해요. 약속 당일에는 앱 안 채팅과 '도착했어요' 버튼으로 충분히 만날 수 있어요.
           </Text>
           <PrimaryButton
@@ -227,7 +227,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
               accessibilityLabel="메시지 입력"
               maxLength={max}
               multiline
-              style={{ flex: 1, minHeight: 48, maxHeight: 120, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background, fontSize: 14, color: colors.ink }}
+              style={{ flex: 1, minHeight: 48, maxHeight: 120, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 24, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.background, fontSize: fontSize.body, color: colors.ink }}
             />
             <Pressable
               onPress={trySend}
@@ -242,7 +242,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
         </View>
       ) : (
         <View style={{ padding: 20, paddingBottom: 32, borderTopWidth: 1.5, borderTopColor: colors.border, backgroundColor: colors.white }}>
-          <Text style={[{ textAlign: 'center', fontSize: 13, color: colors.body }, keepWords]}>채팅이 닫혔어요. 지난 대화는 읽을 수 있어요.</Text>
+          <Text style={[{ textAlign: 'center', fontSize: fontSize.body, color: colors.body }, keepWords]}>채팅이 닫혔어요. 지난 대화는 읽을 수 있어요.</Text>
         </View>
       )}
     </View>
@@ -294,7 +294,7 @@ export function ChatRulesScreen(props: {
       footer={
         confirming ? (
           <>
-            <Text style={[{ textAlign: 'center', fontSize: 13, lineHeight: 20, color: colors.ink }, keepWords]}>
+            <Text style={[{ textAlign: 'center', fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>
               {group
                 ? `${nick}을 차단하면 내가 이 약속에서 빠지고 서로 보이지 않아요. 다른 사람들은 약속을 계속하고, 차단했다는 알림은 가지 않아요.`
                 : `${nick}을 차단하면 약속이 취소되고 서로 보이지 않아요. ${nick}에게는 차단했다는 알림이 가지 않아요.`}
@@ -313,11 +313,11 @@ export function ChatRulesScreen(props: {
         {rules.map(([title, text], i) => (
           <View key={title} style={{ flexDirection: 'row', gap: 12, padding: 16, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
             <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 12, fontWeight: '900', color: colors.ink }}>{i + 1}</Text>
+              <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.ink }}>{i + 1}</Text>
             </View>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>{title}</Text>
-              <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.muted }, keepWords]}>{text}</Text>
+              <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{title}</Text>
+              <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.muted }, keepWords]}>{text}</Text>
             </View>
           </View>
         ))}
@@ -329,11 +329,11 @@ export function ChatRulesScreen(props: {
             accessibilityRole="button"
             style={{ minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.warnBg }}
           >
-            <Text style={{ fontSize: 15, fontWeight: '700', color: colors.ink }}>이 대화 신고하기</Text>
+            <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }}>이 대화 신고하기</Text>
           </Pressable>
           {group && !confirming ? (
             <View style={{ gap: 8 }}>
-              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>차단할 사람</Text>
+              <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>차단할 사람</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {appointment.companions.map((c) => (
                   <Chip key={c.userId} label={`${c.nickname}님`} strong={c.userId === targetId} onPress={() => setTargetId(c.userId)} />
@@ -348,12 +348,12 @@ export function ChatRulesScreen(props: {
               accessibilityRole="button"
               style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 14, borderWidth: 2, borderColor: colors.ink, opacity: group && !targetId ? 0.4 : 1 }}
             >
-              <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>{group ? '차단하고 이 약속에서 빠지기' : '상대 차단하고 약속 취소'}</Text>
+              <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{group ? '차단하고 이 약속에서 빠지기' : '상대 차단하고 약속 취소'}</Text>
             </Pressable>
           ) : null}
         </View>
       ) : null}
-      <Text style={[{ textAlign: 'center', fontSize: 13, fontWeight: '700', color: colors.primary }, keepWords]}>위험하다고 느끼면 먼저 112에 연락하세요.</Text>
+      <Text style={[{ textAlign: 'center', fontSize: fontSize.body, fontWeight: '700', color: colors.primary }, keepWords]}>위험하다고 느끼면 먼저 112에 연락하세요.</Text>
       <ErrorText message={error} />
     </Page>
   );
@@ -388,17 +388,17 @@ export function ChatListScreen(props: { onOpen: (appointmentId: string) => void;
             <Avatar c={c.counterpart} />
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>{companionsLabel(c)}</Text>
+                <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{companionsLabel(c)}</Text>
                 {!c.open ? <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>닫힘</Text> : null}
               </View>
-              <Text numberOfLines={1} style={{ fontSize: 12, color: colors.muted }}>{`${c.event.name} · ${dateText(c.date)}`}</Text>
+              <Text numberOfLines={1} style={{ fontSize: fontSize.caption, color: colors.muted }}>{`${c.event.name} · ${dateText(c.date)}`}</Text>
               {c.lastMessage ? (
-                <Text numberOfLines={1} style={{ fontSize: 13, color: colors.body }}>{`${c.lastMessage.mine ? '나: ' : ''}${c.lastMessage.body}`}</Text>
+                <Text numberOfLines={1} style={{ fontSize: fontSize.body, color: colors.body }}>{`${c.lastMessage.mine ? '나: ' : ''}${c.lastMessage.body}`}</Text>
               ) : null}
             </View>
             {c.unread ? (
               <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: 12, fontWeight: '900', color: colors.white }}>{c.unread}</Text>
+                <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.white }}>{c.unread}</Text>
               </View>
             ) : null}
           </Pressable>

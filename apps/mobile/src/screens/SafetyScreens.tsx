@@ -13,13 +13,13 @@ import {
   type ShareLinkView,
 } from '@meets/shared';
 import { api } from '../api';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 import { Body, Card, ErrorText, keepWords, Page, PrimaryButton, styles, TextButton, Title, TopBar } from '../ui';
 
 function Note({ children }: { children: string }) {
   return (
     <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
-      <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{children}</Text>
+      <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{children}</Text>
     </View>
   );
 }
@@ -29,12 +29,12 @@ function SharedPreview({ link }: { link: ShareLinkView }) {
   const p = link.preview;
   return (
     <View style={{ padding: 14, borderRadius: 14, backgroundColor: colors.lime, gap: 4 }}>
-      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.ink }}>받는 사람에게는 이렇게 보여요</Text>
-      <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.ink }, keepWords]}>{p.eventName}</Text>
-      <Text style={[{ fontSize: 13, color: colors.ink }, keepWords]}>{`${p.when} · ${p.spotName}`}</Text>
-      <Text style={[{ fontSize: 13, color: colors.ink }, keepWords]}>{`함께하는 사람: ${p.companion}님`}</Text>
-      {p.status ? <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{SHARED_STATUS_LABELS[p.status]}</Text> : null}
-      {p.alert ? <Text style={{ fontSize: 13, fontWeight: '900', color: colors.primary }}>{SHARED_ALERT_LABELS[p.alert.kind]}</Text> : null}
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.ink }}>받는 사람에게는 이렇게 보여요</Text>
+      <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }, keepWords]}>{p.eventName}</Text>
+      <Text style={[{ fontSize: fontSize.body, color: colors.ink }, keepWords]}>{`${p.when} · ${p.spotName}`}</Text>
+      <Text style={[{ fontSize: fontSize.body, color: colors.ink }, keepWords]}>{`함께하는 사람: ${p.companion}님`}</Text>
+      {p.status ? <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{SHARED_STATUS_LABELS[p.status]}</Text> : null}
+      {p.alert ? <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.primary }}>{SHARED_ALERT_LABELS[p.alert.kind]}</Text> : null}
     </View>
   );
 }
@@ -79,7 +79,7 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
   if (props.helped) {
     return (
       <Card>
-        <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>도움 요청을 받았어요</Text>
+        <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>도움 요청을 받았어요</Text>
         <Body>만남을 끝냈고 운영팀에 가장 먼저 알렸어요. 상대에게는 이유 없이 약속이 취소됐다고만 보여요. 지금 위험하다면 112에 바로 연락하세요.</Body>
       </Card>
     );
@@ -92,13 +92,13 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
     <View style={{ gap: 12 }}>
       {check ? (
         <View style={{ padding: 16, borderRadius: 14, backgroundColor: colors.ink, gap: 10 }}>
-          <Text style={{ fontSize: 16, fontWeight: '900', color: colors.white }}>잘 만나고 계세요?</Text>
-          <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.white }, keepWords]}>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.white }}>잘 만나고 계세요?</Text>
+          <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.white }, keepWords]}>
             {`만남이 시작되고 ${check.minutesSinceStart}분이 지났어요. 상대에게는 보이지 않아요. 답하지 않아도 괜찮아요.`}
           </Text>
           {askHelpFromCheck ? (
             <>
-              <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.lime }, keepWords]}>
+              <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.lime }, keepWords]}>
                 만남을 바로 끝내고 운영팀에 알려요. 상대에게는 이유 없이 약속이 취소됐다고만 보여요.
               </Text>
               <PrimaryButton label="네, 만남을 끝낼게요" loading={busy} onPress={sendHelp} />
@@ -119,7 +119,7 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
 
       {a.safety.canRequestHelp && !check ? (
         <Card>
-          <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>불편하거나 위험하게 느껴지나요?</Text>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>불편하거나 위험하게 느껴지나요?</Text>
           {askHelp ? (
             <>
               <Body>
@@ -139,19 +139,19 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
 
       {canShare ? (
         <Card>
-          <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>믿는 사람에게 알리기</Text>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>믿는 사람에게 알리기</Text>
           <Body>링크 하나로 행사·시간·장소·함께하는 사람의 별명만 알려 줘요. 연락처는 받지 않고, 약속이 끝나고 몇 시간 뒤 링크가 사라져요.</Body>
           {links.map((l) => (
             <View key={l.id} style={{ gap: 8 }}>
               <SharedPreview link={l} />
-              <Text selectable style={[{ fontSize: 12, color: colors.body }, keepWords]}>{l.url}</Text>
+              <Text selectable style={[{ fontSize: fontSize.caption, color: colors.body }, keepWords]}>{l.url}</Text>
               <TextButton label="이 링크 끄기" onPress={() => run(async () => { await api.revokeShareLink(l.id); loadLinks(); })} />
             </View>
           ))}
           {links.length === 0 ? (
             <>
               <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                <Text style={[{ flex: 1, fontSize: 14, color: colors.ink }, keepWords]}>도착·종료 상태도 보여 주기</Text>
+                <Text style={[{ flex: 1, fontSize: fontSize.body, color: colors.ink }, keepWords]}>도착·종료 상태도 보여 주기</Text>
                 <Switch value={showStatus} onValueChange={setShowStatus} accessibilityLabel="도착·종료 상태도 보여 주기" />
               </View>
               <PrimaryButton label="링크 만들기" loading={busy} onPress={() => run(async () => { await api.createShareLink(a.id, showStatus); loadLinks(); })} />
@@ -184,7 +184,7 @@ export function SafetySettingsScreen(props: { onBack: () => void }) {
       <Card>
         <View style={[styles.row, { justifyContent: 'space-between', gap: 12 }]}>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>안전 확인 받기</Text>
+            <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>안전 확인 받기</Text>
             <Body>만남이 시작되고 1시간쯤 뒤 '잘 만나고 계세요?' 하고 짧게 물어봐요. 상대에게는 보이지 않아요.</Body>
           </View>
           <Switch value={s?.checkEnabled ?? true} onValueChange={(v) => change({ checkEnabled: v })} accessibilityLabel="안전 확인 받기" />
@@ -193,7 +193,7 @@ export function SafetySettingsScreen(props: { onBack: () => void }) {
       <Card>
         <View style={[styles.row, { justifyContent: 'space-between', gap: 12 }]}>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={{ fontSize: 15, fontWeight: '900', color: colors.ink }}>믿는 사람에게도 알리기</Text>
+            <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>믿는 사람에게도 알리기</Text>
             <Body>
               도움 요청을 하거나 안전 확인에 답이 없을 때, 내가 만든 링크 화면에 '연락해 보세요' 안내가 떠요. 링크를 만들어 둔 약속에서만 쓰여요.
             </Body>

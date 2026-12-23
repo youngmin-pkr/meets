@@ -139,7 +139,7 @@ export function TabBar(props: { current: Tab; onChange: (t: Tab) => void; chatUn
           >
             <View style={{ width: 22, height: 4, borderRadius: 2, backgroundColor: on ? colors.primary : 'transparent' }} />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={{ fontSize: 13, fontWeight: on ? '900' : '500', color: on ? colors.primary : colors.muted }}>{t.label}</Text>
+              <Text style={{ fontSize: fontSize.body, fontWeight: on ? '900' : '500', color: on ? colors.primary : colors.muted }}>{t.label}</Text>
               {badge ? (
                 <View style={{ minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
                   <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.white }}>{badge > 99 ? '99+' : badge}</Text>
@@ -230,9 +230,9 @@ export const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
   backText: { fontSize: 32, color: colors.ink, lineHeight: 34 },
-  topLabel: { fontSize: 12, fontWeight: '700', color: colors.muted },
-  title: { fontSize: 28, lineHeight: 36, fontWeight: '900', color: colors.ink },
-  body: { fontSize: 14, lineHeight: 22, color: colors.muted },
+  topLabel: { fontSize: fontSize.body, fontWeight: '700', color: colors.muted },
+  title: { fontSize: fontSize.display, lineHeight: 36, fontWeight: '900', color: colors.ink },
+  body: { fontSize: fontSize.body, lineHeight: 22, color: colors.muted },
   card: {
     gap: 10,
     padding: 16,
@@ -248,11 +248,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryText: { color: colors.white, fontSize: 16, fontWeight: '700' },
+  primaryText: { color: colors.white, fontSize: fontSize.emphasis, fontWeight: '700' },
   disabled: { opacity: 0.4 },
   textButton: { height: 44, alignItems: 'center', justifyContent: 'center' },
-  textButtonText: { fontSize: 13, fontWeight: '700', color: colors.body },
-  error: { fontSize: 13, lineHeight: 20, color: colors.primary, fontWeight: '700' },
+  textButtonText: { fontSize: fontSize.body, fontWeight: '700', color: colors.body },
+  error: { fontSize: fontSize.body, lineHeight: 21, color: colors.primary, fontWeight: '700' },
   input: {
     height: 52,
     paddingHorizontal: 16,
@@ -260,11 +260,11 @@ export const styles = StyleSheet.create({
     borderColor: colors.ink,
     borderRadius: 12,
     backgroundColor: colors.white,
-    fontSize: 16,
+    fontSize: fontSize.emphasis,
     color: colors.ink,
   },
-  label: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  small: { fontSize: 12, color: colors.muted },
+  label: { fontSize: fontSize.body, fontWeight: '700', color: colors.ink },
+  small: { fontSize: fontSize.caption, color: colors.muted },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });
 
@@ -282,7 +282,7 @@ export function StepHeader({ step, total, onBack }: { step: number; total: numbe
           <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < step ? colors.primary : colors.border }} />
         ))}
       </View>
-      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>{`${step} / ${total}`}</Text>
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>{`${step} / ${total}`}</Text>
     </View>
   );
 }
@@ -317,7 +317,7 @@ export function ChoiceRow(props: { label: string; selected: boolean; onPress: ()
           backgroundColor: props.selected ? colors.primary : colors.white,
         }}
       />
-      <Text style={[{ flex: 1, fontSize: 14, fontWeight: props.selected ? '700' : '400', color: colors.ink }, keepWords]}>
+      <Text style={[{ flex: 1, fontSize: fontSize.body, fontWeight: props.selected ? '700' : '400', color: colors.ink }, keepWords]}>
         {props.label}
       </Text>
     </Pressable>
@@ -343,7 +343,7 @@ export function Pill(props: { label: string; selected: boolean; onPress: () => v
         opacity: props.disabled ? 0.4 : 1,
       }}
     >
-      <Text style={{ fontSize: 14, fontWeight: props.selected ? '700' : '500', color: colors.ink }}>{props.label}</Text>
+      <Text style={{ fontSize: fontSize.body, fontWeight: props.selected ? '700' : '500', color: colors.ink }}>{props.label}</Text>
     </Pressable>
   );
 }
@@ -373,22 +373,22 @@ export function TimeField(props: { label: string; value: string; min: string; ma
 
   return (
     <View style={{ flex: 1, gap: 6 }}>
-      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.body }}>{props.label}</Text>
+      <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.body }}>{props.label}</Text>
       <Pressable
         onPress={show}
         accessibilityRole="button"
         accessibilityLabel={`${props.label} ${props.value}, 눌러서 바꾸기`}
         style={{ height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 }}
       >
-        <Text style={{ fontSize: 15, fontWeight: '700', color: colors.ink }}>{props.value}</Text>
-        <Text style={{ fontSize: 12, color: colors.muted }}>▾</Text>
+        <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }}>{props.value}</Text>
+        <Text style={{ fontSize: fontSize.caption, color: colors.muted }}>▾</Text>
       </Pressable>
 
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }}>
           <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} accessibilityLabel="닫기" />
           <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: colors.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 16, paddingBottom: 28, gap: 12 }}>
-            <Text style={{ textAlign: 'center', fontSize: 15, fontWeight: '900', color: colors.ink }}>{props.label}</Text>
+            <Text style={{ textAlign: 'center', fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{props.label}</Text>
             <View style={{ height: ROW * ROWS_SHOWN }}>
               {/* 가운데 선택 띠 */}
               <View pointerEvents="none" style={{ position: 'absolute', left: 20, right: 20, top: ROW * 2, height: ROW, borderRadius: 12, backgroundColor: colors.background }} />
@@ -417,7 +417,7 @@ export function TimeField(props: { label: string; value: string; min: string; ma
                     accessibilityState={{ selected: t === picked }}
                     style={{ height: ROW, alignItems: 'center', justifyContent: 'center' }}
                   >
-                    <Text style={{ fontSize: t === picked ? 22 : 17, fontWeight: t === picked ? '900' : '500', color: t === picked ? colors.ink : colors.muted }}>{t}</Text>
+                    <Text style={{ fontSize: t === picked ? fontSize.title : fontSize.emphasis, fontWeight: t === picked ? '900' : '500', color: t === picked ? colors.ink : colors.muted }}>{t}</Text>
                   </Pressable>
                 ))}
               </ScrollView>

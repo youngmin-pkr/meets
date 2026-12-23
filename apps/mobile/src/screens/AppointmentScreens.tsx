@@ -44,11 +44,11 @@ function StatusRow(props: { c?: AppointmentView['counterpart']; label: string; d
         <Avatar c={props.c} size={36} />
       ) : (
         <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 14, fontWeight: '900', color: colors.lime }}>나</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.lime }}>나</Text>
         </View>
       )}
-      <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: colors.ink }}>{props.label}</Text>
-      {props.done ? <Badge label={`✓ ${props.doneText}`} tone="lime" /> : <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>{props.waitText}</Text>}
+      <Text style={{ flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{props.label}</Text>
+      {props.done ? <Badge label={`✓ ${props.doneText}`} tone="lime" /> : <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>{props.waitText}</Text>}
     </View>
   );
 }
@@ -56,7 +56,7 @@ function StatusRow(props: { c?: AppointmentView['counterpart']; label: string; d
 function Note({ children }: { children: ReactNode }) {
   return (
     <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
-      <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{children}</Text>
+      <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{children}</Text>
     </View>
   );
 }
@@ -77,13 +77,13 @@ function Step(props: { n: string; title: string; text: string; done?: boolean; l
             borderColor: props.n === '2' ? colors.primary : colors.border,
           }}
         >
-          <Text style={{ fontSize: 12, fontWeight: '900', color: props.done ? colors.lime : props.n === '2' ? colors.primary : colors.muted }}>{props.done ? '✓' : props.n}</Text>
+          <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: props.done ? colors.lime : props.n === '2' ? colors.primary : colors.muted }}>{props.done ? '✓' : props.n}</Text>
         </View>
         {props.last ? null : <View style={{ width: 2, flex: 1, minHeight: 20, backgroundColor: props.done ? colors.ink : colors.border }} />}
       </View>
       <View style={{ flex: 1, gap: 2, paddingBottom: 10 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>{props.title}</Text>
-        <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{props.text}</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{props.title}</Text>
+        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{props.text}</Text>
       </View>
     </View>
   );
@@ -209,8 +209,8 @@ export function AppointmentScreen(props: {
         <View style={[styles.row, { padding: 14, borderRadius: 14, backgroundColor: closed ? colors.warnBg : colors.lime }]}>
           <Avatar c={a.counterpart} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[{ fontSize: 16, fontWeight: '900', color: colors.ink }, keepWords]}>{head.title}</Text>
-            {head.body ? <Text style={[{ fontSize: 12, color: colors.ink }, keepWords]}>{head.body}</Text> : null}
+            <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }, keepWords]}>{head.title}</Text>
+            {head.body ? <Text style={[{ fontSize: fontSize.body, color: colors.ink }, keepWords]}>{head.body}</Text> : null}
           </View>
         </View>
       )}
@@ -229,8 +229,8 @@ export function AppointmentScreen(props: {
         style={[styles.row, { padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: a.unreadMessages ? colors.ink : colors.border, backgroundColor: colors.white }]}
       >
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: 14, fontWeight: '900', color: colors.ink }}>{`${nick}과 대화하기`}</Text>
-          <Text style={[{ fontSize: 12, color: colors.muted }, keepWords]}>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }}>{`${nick}과 대화하기`}</Text>
+          <Text style={[{ fontSize: fontSize.body, color: colors.muted }, keepWords]}>
             {a.unreadMessages ? `안 읽은 메시지 ${a.unreadMessages}개` : closed ? '지난 대화를 볼 수 있어요' : '연락처 없이 앱 안에서 대화해요'}
           </Text>
         </View>
@@ -239,7 +239,7 @@ export function AppointmentScreen(props: {
 
       {mode === 'WAITING_DAY_BEFORE' ? (
         <View>
-          <Text style={{ fontSize: 13, fontWeight: '700', marginBottom: 10 }}>앞으로 이렇게 진행돼요</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700', marginBottom: 10 }}>앞으로 이렇게 진행돼요</Text>
           <Step n="1" title="수락됨" text="지금 여기예요" done />
           <Step n="2" title="전날 확정" text={`${formatSeoulShort(a.confirm.opensAt)}에 알림이 가요. 둘 다 '갈 수 있어요'를 누르면 확정돼요.`} />
           <Step n="3" title="당일 만남" text={`약속 ${POLICY_DEFAULTS.APPOINTMENT_SOON_MINUTES / 60}시간 전에 한 번 더 알려드려요.`} last />
@@ -248,7 +248,7 @@ export function AppointmentScreen(props: {
 
       {mode === 'CONFIRM_NOW' || mode === 'WAITING_PARTNER' ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700' }}>지금 상태</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>지금 상태</Text>
           <StatusRow label="내 확인" done={a.confirm.mine} doneText="갈 수 있어요" waitText="기다리는 중" />
           {a.companions.length > 1 ? (
             a.companions.map((c) => <StatusRow key={c.userId} c={c} label={`${c.nickname}님`} done={c.confirmed} doneText="갈 수 있어요" waitText="아직이에요" />)
@@ -256,7 +256,7 @@ export function AppointmentScreen(props: {
             <StatusRow c={a.counterpart} label={nick} done={a.confirm.theirs} doneText="갈 수 있어요" waitText="아직이에요" />
           )}
           <Card>
-            <Text style={{ fontSize: 14, fontWeight: '900' }}>{`확인 마감 ${formatSeoulShort(a.confirm.deadline)}`}</Text>
+            <Text style={{ fontSize: fontSize.body, fontWeight: '900' }}>{`확인 마감 ${formatSeoulShort(a.confirm.deadline)}`}</Text>
             <Body>
               {a.companions.length > 1
                 ? '마감까지 확인하지 않은 사람은 약속에서 빠지고, 확인한 사람들끼리 계속해요. 한 쪽에 확인한 사람이 없으면 약속이 취소돼요.'
@@ -269,7 +269,7 @@ export function AppointmentScreen(props: {
 
       {mode === 'CONFIRMED' || mode === 'MEETING' ? (
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700' }}>도착 기록</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>도착 기록</Text>
           <StatusRow label="내 도착" done={!!a.arrival.mine} doneText={a.arrival.mine ? `${timeOf(a.arrival.mine)} 도착` : ''} waitText="아직이에요" />
           {a.companions.length > 1 ? (
             a.companions.map((c) => (
@@ -291,7 +291,7 @@ export function AppointmentScreen(props: {
         <View style={{ gap: 8 }}>
           {a.reschedule.newSchedule ? (
             <Card>
-              <Text style={{ fontSize: 13, fontWeight: '700' }}>바뀐 일정</Text>
+              <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>바뀐 일정</Text>
               <Row label="원래" text={`${dateText(a.day.date)} ${timeOf(a.startsAt)}–${timeOf(a.endsAt)}`} />
               <Row label="바뀐 뒤" text={`${dateText(a.reschedule.newSchedule.date)} ${a.reschedule.newSchedule.startTime}–${a.reschedule.newSchedule.endTime}`} />
             </Card>
@@ -346,7 +346,7 @@ export function CancelAppointmentScreen(props: { appointment: AppointmentView; o
       <Title>{'무슨 일이\n생겼어요?'}</Title>
       <Body>{`사유는 ${companionsLabel(a)}께 간단히 전달돼요. 고르지 않아도 돼요.`}</Body>
       <View style={{ gap: 8 }}>
-        <Text style={{ fontSize: 13, fontWeight: '700' }}>사유 (선택)</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>사유 (선택)</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {CANCEL_REASON_CODES.map((code) => (
             <Pill key={code} label={CANCEL_REASONS[code]} selected={reason === code} onPress={() => setReason(reason === code ? null : code)} />
@@ -354,8 +354,8 @@ export function CancelAppointmentScreen(props: { appointment: AppointmentView; o
         </View>
       </View>
       <View style={{ gap: 6, padding: 14, borderRadius: 12, backgroundColor: late ? colors.warnBg : colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
-        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>신뢰 단계에 미치는 영향</Text>
-        <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>신뢰 단계에 미치는 영향</Text>
+        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
           {late
             ? `약속 ${POLICY_DEFAULTS.APPOINTMENT_FREE_CANCEL_HOURS}시간 안이라 지금 취소하면 '임박 취소'로 기록돼요.`
             : `${formatSeoulShort(a.freeCancelUntil)}까지는 취소해도 영향이 없어요. 지금 취소하면 괜찮아요.`}
@@ -405,8 +405,8 @@ export function NotificationsScreen(props: {
           >
             <View style={{ width: 8, height: 8, marginTop: 6, borderRadius: 4, backgroundColor: n.read ? 'transparent' : colors.primary }} />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>{n.title}</Text>
-              <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.body }, keepWords]}>{n.body}</Text>
+              <Text style={[{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }, keepWords]}>{n.title}</Text>
+              <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{n.body}</Text>
               <Text style={{ fontSize: fontSize.caption, color: colors.muted }}>{formatSeoulShort(n.createdAt)}</Text>
             </View>
           </Pressable>
