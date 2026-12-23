@@ -5,6 +5,7 @@ import { AppointmentStateService } from './appointments/appointment-state.servic
 import { AppointmentsController } from './appointments/appointments.controller';
 import { AppointmentsService } from './appointments/appointments.service';
 import { NotificationsService } from './notifications/notifications.service';
+import { DailyAlertsService } from './notifications/daily-alerts.service';
 import { BlocksController } from './blocks/blocks.controller';
 import { BlocksService } from './blocks/blocks.service';
 import { AdminReportsController } from './reports/admin-reports.controller';
@@ -92,6 +93,7 @@ export class AppModule {
         ProposalStateService,
         ProposalsService,
         NotificationsService,
+        DailyAlertsService,
         AppointmentStateService,
         AppointmentsService,
         ChatService,

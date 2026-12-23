@@ -1,11 +1,12 @@
 import { createApp } from './app.factory';
 import { AppointmentsService } from './appointments/appointments.service';
 import { loadConfig } from './config';
+import { DailyAlertsService } from './notifications/daily-alerts.service';
 import { InstantService } from './instant/instant.service';
 import { PartiesService } from './parties/parties.service';
 import { ProposalsService } from './proposals/proposals.service';
 
-/** 1분마다: 만료된 제안 정리, 전날 확인 요청·마감, 약속 시작·끝, 다시 정하기 기한 */
+/** 1분마다: 만료된 제안 정리, 전날 확인 요청·마감, 약속 시작·끝, 다시 정하기 기한, 하루 한 번 알림 */
 const TICK_MS = 60 * 1000;
 
 async function main() {
@@ -18,11 +19,12 @@ async function main() {
   const proposals = app.get(ProposalsService);
   const parties = app.get(PartiesService);
   const instant = app.get(InstantService);
+  const alerts = app.get(DailyAlertsService);
   let running = false;
   setInterval(() => {
     if (running) return;
     running = true;
-    Promise.all([proposals.expireDue(), appointments.settle(), parties.settleAll(), instant.settleAll()])
+    Promise.all([proposals.expireDue(), appointments.settle(), parties.settleAll(), instant.settleAll(), alerts.run()])
       // 오류 메시지에는 개인정보가 들어가지 않습니다. (이름·종류만 남김)
       .catch((error: Error) => console.error(`시간 작업 실패: ${error.name}`))
       .finally(() => (running = false));

@@ -564,6 +564,7 @@ export default function App() {
         )}
         {screen === 'NOTIFICATIONS' && (
           <NotificationsScreen
+            onEvent={openCandidates}
             onBack={() => setScreen('HOME')}
             onProposals={() => setScreen('PROPOSALS')}
             onAppointment={async (id) => {

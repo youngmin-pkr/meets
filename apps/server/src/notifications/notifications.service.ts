@@ -28,7 +28,7 @@ export class NotificationsService {
     userId: string,
     kind: NotificationKind,
     params: NotificationParams,
-    target: { appointmentId?: string; proposalId?: string } = {},
+    target: { appointmentId?: string; proposalId?: string; eventId?: string } = {},
     /** 안전 확인처럼 방해 금지 시간에도 바로 보내야 하는 알림 */
     options: { urgent?: boolean } = {},
   ) {
@@ -43,6 +43,7 @@ export class NotificationsService {
         body,
         appointmentId: target.appointmentId ?? null,
         proposalId: target.proposalId ?? null,
+        eventId: target.eventId ?? null,
         pushAt: options.urgent ? now : pushAvailableAt(now, q.NOTIFY_QUIET_START_HOUR, q.NOTIFY_QUIET_END_HOUR),
       },
     });
@@ -63,6 +64,7 @@ export class NotificationsService {
         read: !!n.readAt,
         appointmentId: n.appointmentId,
         proposalId: n.proposalId,
+        eventId: n.eventId,
       })),
       unread,
     };

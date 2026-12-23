@@ -73,6 +73,8 @@ export const POLICY_DEFAULTS = {
   NOTIFY_QUIET_START_HOUR: 22,
   /** 방해 금지 끝 시각(아침 몇 시, 한국 시간) */
   NOTIFY_QUIET_END_HOUR: 8,
+  /** 후보 도착·행사 등록 안내를 하루 한 번 보내는 시각(몇 시, 한국 시간) (2026-12-23 사용자 확인) */
+  WAIT_ALERT_HOUR: 18,
   /** 채팅 닫힘: 만남이 끝나고 몇 시간 뒤 (정리문서 정책 값 8) */
   CHAT_CLOSE_HOURS_AFTER_END: 24,
   /** 채팅 메시지 한 번에 보낼 수 있는 글자 수 (2026-11-09 사용자 확인) */

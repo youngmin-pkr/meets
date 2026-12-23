@@ -375,7 +375,7 @@ export class MatchingService {
       update: { conditions, endsOn },
       create: { userId, eventId, conditions, endsOn },
     });
-    // TODO(4단계): 하루 한 번 모아서, 방해금지 시간을 지켜 '후보 도착' 알림을 보냅니다.
+    // '후보 도착' 알림은 DailyAlertsService가 하루 한 번 보냅니다.
     return { endsOn, includeImmersionPlus };
   }
 }

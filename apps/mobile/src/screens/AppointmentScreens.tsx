@@ -372,6 +372,7 @@ export function NotificationsScreen(props: {
   onBack: () => void;
   onAppointment: (id: string) => void;
   onProposals: () => void;
+  onEvent: (eventId: string) => void;
 }) {
   const [items, setItems] = useState<NotificationView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -398,7 +399,7 @@ export function NotificationsScreen(props: {
         {items?.map((n) => (
           <Pressable
             key={n.id}
-            onPress={() => (n.appointmentId ? props.onAppointment(n.appointmentId) : props.onProposals())}
+            onPress={() => (n.appointmentId ? props.onAppointment(n.appointmentId) : n.eventId ? props.onEvent(n.eventId) : props.onProposals())}
             accessibilityRole="button"
             style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: n.read ? 1.5 : 2, borderColor: n.read ? colors.border : colors.ink }}
           >

@@ -188,8 +188,8 @@ describe('데모: 행사 선택과 제보', () => {
 });
 
 describe('데모: 입력 흐름과 후보', () => {
-  async function ready(person = 'viewer', gender: 'M' | 'F' = 'F') {
-    const backend = createDemoBackend({ now: NOW });
+  async function ready(person = 'viewer', gender: 'M' | 'F' = 'F', now = NOW) {
+    const backend = createDemoBackend({ now });
     const r = await backend.verifyIdentity(`fake:${person}:2000-01-01:${gender}`, ALL_TERMS);
     if (r.outcome !== 'SIGNED_UP') throw new Error();
     backend.setSessionToken(r.sessionToken);
@@ -242,6 +242,17 @@ describe('데모: 입력 흐름과 후보', () => {
     const r = await backend.registerWait(event.id, true);
     expect(r.includeImmersionPlus).toBe(true);
     expect(r.endsOn < event.days[0].date).toBe(true);
+  });
+
+  test('알림을 신청하면 잠시 뒤 후보 도착 예시 알림이 온다', async () => {
+    let at = NOW().getTime();
+    const { backend, event } = await ready('waiter', 'F', () => new Date(at));
+    await backend.savePreference(event.id, input(event));
+    await backend.registerWait(event.id, true);
+    at += 11 * 1000;
+    await backend.listAppointments(); // 데모는 무언가를 열 때 시간이 반영됩니다.
+    const { items } = await backend.listNotifications();
+    expect(items.find((n) => n.kind === 'CANDIDATES_ARRIVED')).toMatchObject({ eventId: event.id });
   });
 });
 
