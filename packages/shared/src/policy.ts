@@ -81,7 +81,7 @@ export const POLICY_DEFAULTS = {
   CHAT_MESSAGE_MAX_LENGTH: 500,
   /**
    * 대화 기록 보관 기간(일). 신고 처리에 쓰려고 보관합니다.
-   * TODO(법률 검토): 신고·제재 기록 보관(180일)과 같게 임시로 두었습니다. 실제 삭제는 7단계 신고 기능과 함께 만듭니다.
+   * TODO(법률 검토): 신고·제재 기록 보관(180일)과 같게 임시로 두었습니다. 지난 대화는 ChatRetentionService가 지웁니다.
    */
   CHAT_RETENTION_DAYS: 180,
   /** 후기를 남길 수 있는 기간: 만남이 끝나고 며칠 (2026-11-09 사용자 확인) */

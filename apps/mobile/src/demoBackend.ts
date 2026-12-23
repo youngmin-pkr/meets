@@ -2648,6 +2648,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
         appointmentStatus: a.status,
         closesAt: closesAt?.toISOString() ?? null,
         open: isChatOpen(closesAt, now()),
+        retentionDays: POLICY_DEFAULTS.CHAT_RETENTION_DAYS,
         messages: messages.map((m) => messageView(m, user.id)),
       };
       return delay(view);
