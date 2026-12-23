@@ -251,7 +251,7 @@ export function createDemoReports(deps: Deps) {
   };
 
   return {
-    openCount: (loginId: string) => reports.filter((r) => r.assignee === loginId && r.status === 'IN_REVIEW').length,
+    openCount: (loginId: string) => reports.filter((r) => r.assignee === loginId && (r.status === 'IN_REVIEW' || r.status === 'SUSPENSION_PROPOSED')).length,
     api,
     /** '오늘 할 일'에 보여 줄 건수와 가장 오래 기다린 시각 */
     summary(priority: ReportPriority) {

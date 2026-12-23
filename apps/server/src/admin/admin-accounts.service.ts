@@ -7,6 +7,7 @@ import {
   type AdminGrantAction,
   type AdminGrantInput,
   type AdminRoleName,
+  type ReportStatus,
 } from '@meets/shared';
 import { AppError } from '../common/app-error';
 import { CLOCK, type Clock } from '../common/clock';
@@ -24,6 +25,9 @@ interface GrantPayload {
   /** 새 계정만. 확정·되돌림 뒤에는 지웁니다. */
   passwordHash?: string;
 }
+
+/** 담당자가 아직 끝내지 않은 신고 (정지 제안은 되돌리면 다시 '처리 중'이 됨) */
+const HELD: ReportStatus[] = ['IN_REVIEW', 'SUSPENSION_PROPOSED'];
 
 const invalid = (message: string) => new AppError('ADMIN_ACCOUNT_INVALID', message);
 
@@ -46,7 +50,7 @@ export class AdminAccountsService {
     const [users, approvals, open] = await Promise.all([
       this.prisma.adminUser.findMany({ orderBy: [{ active: 'desc' }, { createdAt: 'asc' }] }),
       this.prisma.adminApproval.findMany({ where: { kind: 'ADMIN_GRANT', status: APPROVAL.PENDING }, orderBy: { createdAt: 'asc' } }),
-      this.prisma.report.groupBy({ by: ['assigneeId'], where: { status: { in: ['IN_REVIEW'] } }, _count: true }),
+      this.prisma.report.groupBy({ by: ['assigneeId'], where: { status: { in: HELD } }, _count: true }),
     ]);
     const openBy = new Map(open.map((o) => [o.assigneeId, o._count]));
     return {
@@ -103,6 +107,10 @@ export class AdminAccountsService {
       if (!target.active) throw invalid('꺼진 계정이에요. 먼저 다시 켜 주세요.');
       if (target.role === p.role) throw invalid('지금 역할과 같아요.');
       await this.keepEnoughAdmins(tx, target);
+      // 신고를 든 채 역할이 바뀌면 대화를 못 보는데 넘겨받을 수도 없는 신고가 생길 수 있어서 막습니다.
+      if (target.role === 'REPORT_MANAGER' && (await tx.report.count({ where: { assigneeId: target.id, status: { in: HELD } } })) > 0) {
+        throw invalid('처리 중인 신고가 있는 신고 담당은 역할을 바꿀 수 없어요. 신고를 먼저 끝내 주세요.');
+      }
     }
     return target;
   }

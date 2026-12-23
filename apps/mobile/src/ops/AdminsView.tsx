@@ -98,18 +98,19 @@ export function AdminsView() {
   function detail(a: AdminAccountItem) {
     if (a.isMe) return <Text style={[small, keepWords]}>내 계정의 권한은 다른 관리자가 바꿔야 해요.</Text>;
     if (view?.pending.some((p) => p.loginId === a.loginId)) return <Text style={small}>위의 제안을 먼저 처리해 주세요.</Text>;
+    const roleLocked = a.role === 'REPORT_MANAGER' && a.openReports > 0;
     return (
       <View style={{ gap: 8, paddingTop: 10, borderTopWidth: 1.5, borderTopColor: colors.border }}>
         {a.openReports > 0 ? (
           <Text style={[{ fontSize: 13, fontWeight: '700', color: colors.primary }, keepWords]}>
-            처리 중인 신고 {a.openReports}건을 맡고 있어요. 끄거나 신고 처리 권한이 없는 역할로 바꾸면, 다른 담당자가 '신고 처리'에서 넘겨받아야 해요.
+            처리 중인 신고 {a.openReports}건을 맡고 있어요. {roleLocked ? '역할은 신고를 끝낸 뒤에 바꿀 수 있고, ' : ''}계정을 끄면 다른 담당자가 '신고 처리'에서 넘겨받아야 해요.
           </Text>
         ) : null}
         {a.active ? (
           <>
-            <Roles value={role ?? a.role} onChange={setRole} disabled={busy} />
+            <Roles value={role ?? a.role} onChange={setRole} disabled={busy || roleLocked} />
             {reasonField('사유 (기록에 남아요)')}
-            <Button label="역할 변경 제안" disabled={busy || !role || role === a.role || !reason.trim()} onPress={() => void run(() => opsApi.proposeAdminGrant({ action: 'ROLE', loginId: a.loginId, role: role!, reason }), proposed)} />
+            <Button label="역할 변경 제안" disabled={busy || roleLocked || !role || role === a.role || !reason.trim()} onPress={() => void run(() => opsApi.proposeAdminGrant({ action: 'ROLE', loginId: a.loginId, role: role!, reason }), proposed)} />
             {askingOff ? (
               <>
                 <Text style={[heading, keepWords]}>{a.loginId}의 권한을 지금 바로 거둘까요?</Text>

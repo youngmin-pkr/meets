@@ -79,6 +79,9 @@ export function createDemoAccounts(deps: {
       if (!target.active) throw invalid('꺼진 계정이에요. 먼저 다시 켜 주세요.');
       if (target.role === p.role) throw invalid('지금 역할과 같아요.');
       keepEnoughAdmins(target);
+      if (target.role === 'REPORT_MANAGER' && openReports(target.loginId) > 0) {
+        throw invalid('처리 중인 신고가 있는 신고 담당은 역할을 바꿀 수 없어요. 신고를 먼저 끝내 주세요.');
+      }
     }
   };
   const load = (approvalId: string) => {
