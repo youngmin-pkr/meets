@@ -103,7 +103,11 @@ export function createDemoOpsBackend(options: { now?: () => Date } = {}): OpsDem
   const remove = (id: string) => tickets.splice(tickets.findIndex((x) => x.id === id), 1);
   const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-  const reports = createDemoReports({ now, need, record, wait, me: () => actor });
+  const canHandle = (loginId: string) => {
+    const a = accounts.find((x) => x.loginId === loginId);
+    return !!a && a.active && isAllowed(a.role, 'HANDLE_REPORT', 'USE');
+  };
+  const reports = createDemoReports({ now, need, record, wait, me: () => actor, canHandle });
 
   const events = createDemoEvents({ now, need, record, wait, me: () => actor });
 

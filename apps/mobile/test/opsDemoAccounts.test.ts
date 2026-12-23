@@ -26,3 +26,18 @@ test('끄기는 바로, 관리자 2명은 지킨다', async () => {
   await ops.deactivateAdmin('reviewer', '담당 업무 종료');
   expect(await codeOf(ops.login('reviewer', DEMO_OPS_PASSWORD))).toBe('ADMIN_LOGIN_FAILED');
 });
+
+test('담당자 계정이 꺼진 신고만 넘겨받는다', async () => {
+  const ops = createDemoOpsBackend();
+  await ops.login('report', DEMO_OPS_PASSWORD);
+  const target = (await ops.reportQueue()).find((r) => r.status === 'QUEUED')!;
+  await ops.claimReport(target.id);
+  await ops.login('admin', DEMO_OPS_PASSWORD);
+  const held = (await ops.reportQueue()).find((r) => r.id === target.id)!;
+  expect(held.orphaned).toBe(false);
+  expect(await codeOf(ops.takeoverReport(held.id, '담당자 부재 확인'))).toBe('REPORT_STATE');
+  await ops.deactivateAdmin('report', '담당 업무 종료');
+  expect((await ops.reportQueue()).find((r) => r.id === held.id)!.orphaned).toBe(true);
+  await ops.takeoverReport(held.id, '담당자 부재 확인');
+  expect(await ops.reportDetail(held.id)).toMatchObject({ assignedToMe: true, orphaned: false, status: 'IN_REVIEW' });
+});

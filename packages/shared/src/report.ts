@@ -83,6 +83,8 @@ export interface AdminReportQueueItem {
   createdAt: string;
   assigned: boolean;
   assignedToMe: boolean;
+  /** 처리 중인데 담당자의 계정이 꺼졌거나 신고 처리 권한이 없어진 신고. 넘겨받을 수 있음 */
+  orphaned: boolean;
 }
 
 /** 운영 콘솔의 신고 상세 (대화 내용은 들어 있지 않음. 대화는 사유를 적고 따로 엽니다) */

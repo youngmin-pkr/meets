@@ -24,7 +24,7 @@ import type { OpsBackend } from './opsTypes';
 
 type ReportApi = Pick<
   OpsBackend,
-  'reportQueue' | 'reportDetail' | 'claimReport' | 'reportChat' | 'resolveReport' | 'proposeSuspension' | 'confirmSuspension' | 'declineSuspension'
+  'reportQueue' | 'reportDetail' | 'claimReport' | 'takeoverReport' | 'reportChat' | 'resolveReport' | 'proposeSuspension' | 'confirmSuspension' | 'declineSuspension'
 >;
 
 interface Deps {
@@ -33,6 +33,8 @@ interface Deps {
   record: (row: { action: string; targetId?: string; reason?: string }) => void;
   wait: () => Promise<void>;
   me: () => string;
+  /** 그 계정이 지금 신고를 처리할 수 있는지 */
+  canHandle: (loginId: string) => boolean;
 }
 
 interface DemoReport {
@@ -53,7 +55,7 @@ interface DemoReport {
 }
 
 export function createDemoReports(deps: Deps) {
-  const { now, need, record, wait, me } = deps;
+  const { now, need, record, wait, me, canHandle } = deps;
   const hoursAgo = (h: number) => new Date(now().getTime() - h * 3600_000).toISOString();
   /** 한국 시간의 날짜와 시각 */
   const seoul = (h: number) => new Date(now().getTime() - (h - 9) * 3600_000).toISOString();
@@ -130,6 +132,8 @@ export function createDemoReports(deps: Deps) {
     return r;
   };
 
+  const orphaned = (r: DemoReport) => r.status === 'IN_REVIEW' && r.assignee !== null && !canHandle(r.assignee);
+
   const item = (r: DemoReport): AdminReportQueueItem => ({
     id: r.id,
     status: r.status,
@@ -140,6 +144,7 @@ export function createDemoReports(deps: Deps) {
     createdAt: r.createdAt,
     assigned: r.assignee !== null,
     assignedToMe: r.assignee === me(),
+    orphaned: orphaned(r),
   });
   const open = () => reports.filter((r) => r.status !== 'CLOSED').sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
@@ -177,6 +182,15 @@ export function createDemoReports(deps: Deps) {
       move(r, 'QUEUED', 'IN_REVIEW');
       r.assignee = me();
       record({ action: 'REPORT_CLAIM', targetId: id });
+    },
+    async takeoverReport(id, reason) {
+      await wait();
+      need('HANDLE_REPORT');
+      const text = requireReason(reason);
+      const r = load(id);
+      if (!orphaned(r)) throw new ApiError('REPORT_STATE', '담당자가 없어 멈춘 신고만 넘겨받을 수 있어요.');
+      record({ action: 'REPORT_TAKEOVER', targetId: id, reason: `이전 담당자 ${r.assignee}: ${text}` });
+      r.assignee = me();
     },
     async reportChat(id, reason) {
       await wait();

@@ -57,6 +57,9 @@ export function createOpsHttpBackend(baseUrl: string): OpsBackend {
     async claimReport(id) {
       await call('POST', `/admin/reports/${id}/claim`);
     },
+    async takeoverReport(id, reason) {
+      await call('POST', `/admin/reports/${id}/takeover`, { reason });
+    },
     reportChat: (id, reason) => call<AdminReportChat>('POST', `/admin/reports/${id}/chat`, { reason }),
     async resolveReport(id, action, reason) {
       await call('POST', `/admin/reports/${id}/resolve`, { action, reason });

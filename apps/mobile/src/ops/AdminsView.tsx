@@ -102,7 +102,7 @@ export function AdminsView() {
       <View style={{ gap: 8, paddingTop: 10, borderTopWidth: 1.5, borderTopColor: colors.border }}>
         {a.openReports > 0 ? (
           <Text style={[{ fontSize: 13, fontWeight: '700', color: colors.primary }, keepWords]}>
-            처리 중인 신고 {a.openReports}건을 맡고 있어요. 끄거나 역할을 바꾸면 그 신고는 멈춰요.
+            처리 중인 신고 {a.openReports}건을 맡고 있어요. 끄거나 신고 처리 권한이 없는 역할로 바꾸면, 다른 담당자가 '신고 처리'에서 넘겨받아야 해요.
           </Text>
         ) : null}
         {a.active ? (

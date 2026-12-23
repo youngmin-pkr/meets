@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   formatSeoulShort,
+  isAllowed,
   REPORT_CATEGORY_LABELS,
   REPORT_PRIORITY_ORDER,
   REPORT_RESOLVE_ACTIONS,
@@ -33,7 +34,11 @@ const include = {
   appointment: { include: { event: { select: { name: true } }, participants: true } },
   reporter: { select: { id: true, nickname: true, ageClass: true } },
   target: { select: { id: true, nickname: true, ageClass: true } },
+  assignee: { select: { loginId: true, role: true, active: true } },
 } as const;
+
+/** 담당자가 더는 신고를 처리할 수 없는지 (계정이 꺼졌거나 권한이 없는 역할) */
+const cannotHandle = (a: { role: Parameters<typeof isAllowed>[0]; active: boolean }) => !a.active || !isAllowed(a.role, 'HANDLE_REPORT', 'USE');
 
 /**
  * 운영 콘솔의 신고 처리 (정리문서 5장 "신고", 7장 권한표)
@@ -87,6 +92,7 @@ export class AdminReportsService {
       createdAt: r.createdAt.toISOString(),
       assigned: !!r.assigneeId,
       assignedToMe: r.assigneeId === adminId,
+      orphaned: r.status === 'IN_REVIEW' && !!r.assignee && cannotHandle(r.assignee),
     };
   }
 
@@ -128,6 +134,29 @@ export class AdminReportsService {
     await this.prisma.$transaction(async (tx) => {
       await this.state.transition(tx, id, 'QUEUED', 'IN_REVIEW', { assigneeId: adminId });
       await this.audit.record({ actorId: adminId, action: 'REPORT_CLAIM', targetType: 'Report', targetId: id }, tx);
+    });
+    return { id, status: 'IN_REVIEW' as const };
+  }
+
+  /**
+   * 담당자가 사라져 멈춘 신고 넘겨받기 (2026-12-23 추가). 담당자만 바뀌고 신고 상태는 그대로입니다.
+   * 일하고 있는 담당자의 신고는 가져올 수 없습니다.
+   */
+  async takeover(adminId: string, id: string, reason: string) {
+    const text = await this.requireReason(reason);
+    await this.load(id);
+    await this.prisma.$transaction(async (tx) => {
+      // 계정을 켜고 끄는 작업과 겹치지 않게 같은 잠금을 씁니다.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('admin-accounts'))`;
+      const r = await tx.report.findUniqueOrThrow({ where: { id }, include });
+      if (r.status !== 'IN_REVIEW' || !r.assignee || !cannotHandle(r.assignee)) {
+        throw new AppError('REPORT_STATE', '담당자가 없어 멈춘 신고만 넘겨받을 수 있어요.', { status: r.status });
+      }
+      await tx.report.update({ where: { id }, data: { assigneeId: adminId } });
+      await this.audit.record(
+        { actorId: adminId, action: 'REPORT_TAKEOVER', targetType: 'Report', targetId: id, reason: `이전 담당자 ${r.assignee.loginId}: ${text}` },
+        tx,
+      );
     });
     return { id, status: 'IN_REVIEW' as const };
   }
