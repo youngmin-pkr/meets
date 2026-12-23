@@ -118,7 +118,7 @@ describe('대기열과 권한 (서버에서 권한표로 검사)', () => {
     const list = (await get(t.rm1, '/admin/reports').expect(200)).body as Array<{ id: string; priority: string }>;
     expect(list.map((x) => x.id)).toEqual([third, first, second]);
     expect(list.map((x) => x.priority)).toEqual(['TEEN', 'GENERAL', 'GENERAL']);
-    expect(Object.keys(list[0]).sort()).toEqual(['assigned', 'assignedToMe', 'category', 'categoryLabel', 'createdAt', 'eventName', 'id', 'priority', 'status']);
+    expect(Object.keys(list[0]).sort()).toEqual(['assigned', 'assignedToMe', 'category', 'categoryLabel', 'createdAt', 'eventName', 'id', 'orphaned', 'priority', 'status']);
     expect(JSON.stringify(list)).not.toMatch(/테스트[abcd]|계속 연락했어요/);
   });
 
@@ -552,5 +552,47 @@ describe('이용 정지 (제안 + 확정, 두 명 확인)', () => {
       ['USER_SUSPEND_PROPOSE', await adminId('rm1'), '반복적인 위협이 확인됨'],
       ['USER_SUSPEND_CONFIRM', await adminId('adm1'), '반복적인 위협이 확인됨'],
     ]);
+  });
+});
+
+describe('담당자가 사라진 신고 넘겨받기', () => {
+  async function claimed() {
+    const t = await admins();
+    const { ev, a, b } = await four();
+    const { reportId } = await reported(a, b, ev);
+    await post(t.rm1, `/admin/reports/${reportId}/claim`).expect(200);
+    const takeover = (token: string, reason = GOOD) => post(token, `/admin/reports/${reportId}/takeover`, { reason });
+    const orphaned = async () => (await get(t.rm2, '/admin/reports').expect(200)).body[0].orphaned as boolean;
+    const update = async (data: { active?: boolean; role?: 'REVIEWER' }) =>
+      f.prisma.adminUser.update({ where: { loginId: 'rm1' }, data });
+    return { ...t, reportId, takeover, orphaned, update };
+  }
+
+  test('일하고 있는 담당자의 신고는 가져올 수 없다', async () => {
+    const t = await claimed();
+    expect(await t.orphaned()).toBe(false);
+    expect((await t.takeover(t.rm2).expect(409)).body.code).toBe('REPORT_STATE');
+    await t.takeover(t.admin).expect(409);
+  });
+
+  test('담당자 계정이 꺼지면 넘겨받아 이어서 처리하고, 기록이 남는다', async () => {
+    const t = await claimed();
+    await post(t.admin, `/admin/admins/${await adminId('rm1')}/deactivate`, { reason: GOOD }).expect(200);
+    expect(await t.orphaned()).toBe(true);
+    await t.takeover(t.rm2, '짧음').expect(400);
+    await t.takeover(t.reviewer).expect(403);
+    await t.takeover(t.rm2).expect(200);
+    expect(await f.prisma.report.findUniqueOrThrow({ where: { id: t.reportId } })).toMatchObject({ status: 'IN_REVIEW', assigneeId: await adminId('rm2') });
+    expect(await t.orphaned()).toBe(false);
+    await post(t.rm2, `/admin/reports/${t.reportId}/chat`, { reason: GOOD }).expect(200);
+    const log = await f.prisma.auditLog.findFirstOrThrow({ where: { action: 'REPORT_TAKEOVER' } });
+    expect(log.reason).toBe(`이전 담당자 rm1: ${GOOD}`);
+  });
+
+  test('역할이 바뀌어 권한이 없어져도 넘겨받는다. 관리자는 넘겨받아도 대화를 못 본다', async () => {
+    const t = await claimed();
+    await t.update({ role: 'REVIEWER' });
+    await t.takeover(t.admin).expect(200);
+    await post(t.admin, `/admin/reports/${t.reportId}/chat`, { reason: GOOD }).expect(403);
   });
 });

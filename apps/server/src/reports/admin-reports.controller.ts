@@ -43,6 +43,13 @@ export class AdminReportsController {
   }
 
   /** 대화 기록 열람: 권한표상 신고 담당만 (관리자도 불가). 사유를 적어야 하고 열 때마다 기록됩니다. */
+  @Post('reports/:id/takeover')
+  @HttpCode(200)
+  @RequirePermission('HANDLE_REPORT', 'USE')
+  takeover(@CurrentAdmin() admin: AdminPrincipal, @Param('id', ParseUUIDPipe) id: string, @Body() body: ReasonDto) {
+    return this.reports.takeover(admin.id, id, body.reason);
+  }
+
   @Post('reports/:id/chat')
   @HttpCode(200)
   @RequirePermission('VIEW_REPORT_CHAT', 'USE')

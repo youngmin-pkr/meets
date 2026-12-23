@@ -36,6 +36,7 @@ export interface OpsBackend {
   reportQueue(): Promise<AdminReportQueueItem[]>;
   reportDetail(id: string): Promise<AdminReportDetail>;
   claimReport(id: string): Promise<void>;
+  takeoverReport(id: string, reason: string): Promise<void>;
   /** 대화 기록 열람 (담당자인 신고 담당만, 사유 필요. 열 때마다 기록됩니다) */
   reportChat(id: string, reason: string): Promise<AdminReportChat>;
   resolveReport(id: string, action: ReportResolveAction, reason: string): Promise<void>;

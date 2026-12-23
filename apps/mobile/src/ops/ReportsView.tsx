@@ -153,6 +153,7 @@ export function ReportsView(props: { role: AdminRoleName }) {
               <Text style={{ fontSize: 12, fontWeight: '900', color: r.priority === 'GENERAL' ? colors.muted : colors.primary }}>
                 {REPORT_PRIORITY_LABELS[r.priority]} · {REPORT_STATUS_LABELS[r.status]}
                 {r.assignedToMe ? ' · 내 담당' : ''}
+                {r.orphaned ? ' · 담당자 없음' : ''}
               </Text>
               <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>{r.categoryLabel}</Text>
               <Text style={{ fontSize: 12, color: colors.muted }}>{r.eventName} · {waitedText(r.createdAt, now)} 기다림</Text>
@@ -163,7 +164,7 @@ export function ReportsView(props: { role: AdminRoleName }) {
         {d ? (
           <View style={{ width: 340, flexGrow: 2, gap: 10, padding: 16, borderRadius: 14, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
             <Text style={[{ fontSize: 16, fontWeight: '900', color: colors.ink }, keepWords]}>{d.categoryLabel}</Text>
-            <Text style={line}>상태: {REPORT_STATUS_LABELS[d.status]}{d.assigned && !d.assignedToMe ? ' · 다른 담당자' : ''}</Text>
+            <Text style={line}>상태: {REPORT_STATUS_LABELS[d.status]}{d.orphaned ? ' · 담당자 없음' : d.assigned && !d.assignedToMe ? ' · 다른 담당자' : ''}</Text>
             <Text style={[line, keepWords]}>{d.detail ?? '적은 내용이 없어요.'}</Text>
 
             <Text style={heading}>약속</Text>
@@ -177,6 +178,14 @@ export function ReportsView(props: { role: AdminRoleName }) {
 
             {d.status === 'QUEUED' ? (
               <Button label="내가 담당하기" kind="primary" disabled={busy} onPress={() => void run(d.id, () => opsApi.claimReport(d.id), '담당자로 지정됐어요.')} />
+            ) : null}
+
+            {d.orphaned ? (
+              <View style={{ gap: 8 }}>
+                <Text style={[line, keepWords]}>담당자의 계정이 꺼졌거나 신고 처리 권한이 없어졌어요. 넘겨받아야 이어서 처리할 수 있어요.</Text>
+                {reasonInput}
+                <Button label="넘겨받기" kind="primary" disabled={busy || !reason.trim()} onPress={() => void run(d.id, () => opsApi.takeoverReport(d.id, reason), '내 담당으로 넘겨받았어요.')} />
+              </View>
             ) : null}
 
             {mine && canChat ? (
