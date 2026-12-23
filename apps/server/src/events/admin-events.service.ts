@@ -264,7 +264,7 @@ export class AdminEventsService {
       await this.eventState.transition(tx, id, event.status, 'REGISTERED');
       await this.audit.record({ actorId: adminId, action: 'EVENT_APPROVE', targetType: 'Event', targetId: id }, tx);
     });
-    // TODO(4단계): 제보한 사람들에게 '행사 등록 안내'를 모아서 보냅니다. (정리문서 8장)
+    // 제보한 사람들에게는 DailyAlertsService가 '행사 등록 안내'를 모아서 보냅니다.
     return this.get(adminId, id);
   }
 

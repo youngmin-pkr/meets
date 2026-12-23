@@ -359,6 +359,8 @@ const emptyPart = (): DemoParticipant => ({
   noShowReportedAt: null,
 });
 
+const DEMO_WAIT_ALERT_MS = 10 * 1000;
+
 export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs?: number } = {}): Backend {
   const now = options.now ?? (() => new Date());
   const autoAcceptDelayMs = options.autoAcceptDelayMs ?? 3000;
@@ -416,6 +418,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
     string,
     { userId: string; eventId: string; kind: TicketKind; status: TicketStatus; hash: string | null; admissibleDayIds: string[]; failReason: TicketFailReason | null; createdAt: number }
   >();
+  const waitAlerts = new Map<string, { userId: string; eventId: string; at: number }>();
   const plans = new Set<string>();
   let ticketSeq = 0;
   const proposals: DemoProposal[] = [];
@@ -482,6 +485,12 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
   /** 만료, 약속 시간 규칙, (데모 전용) 예시 사용자의 자동 수락·자동 확인 */
   function settle() {
     const t = now().getTime();
+    // 데모 전용: 알림을 신청하면 잠시 뒤 '후보 도착' 예시 알림이 옵니다. (실제 서버는 하루 한 번 새 후보가 있을 때만)
+    for (const [key, w] of waitAlerts) {
+      if (w.at > t) continue;
+      waitAlerts.delete(key);
+      notify(w.userId, 'CANDIDATES_ARRIVED', { eventName: eventName(w.eventId), count: 1 }, { eventId: w.eventId });
+    }
     for (const p of proposals) {
       if (p.status === 'DRAFT') {
         settleDraft(p, t);
@@ -942,7 +951,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
   }
 
   /** 알림함 (예시 사용자에게는 쌓지 않습니다) */
-  function notify(userId: string, kind: NotificationKind, params: NotificationParams, target: { appointmentId?: string; proposalId?: string } = {}) {
+  function notify(userId: string, kind: NotificationKind, params: NotificationParams, target: { appointmentId?: string; proposalId?: string; eventId?: string } = {}) {
     if (isSample(userId)) return;
     const { title, body } = notificationText(kind, params);
     notifications.push({
@@ -955,6 +964,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
       read: false,
       appointmentId: target.appointmentId ?? null,
       proposalId: target.proposalId ?? null,
+      eventId: target.eventId ?? null,
     });
   }
 
@@ -1742,7 +1752,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
           notify(other, 'APPOINTMENT_CANCELLED', { nickname: nicknameOf(user.id), eventName: eventName(a.eventId), reason: null }, { appointmentId: a.id });
         }
       }
-      for (const map of [preferences, waits, instantOn] as Array<Map<string, unknown>>) {
+      for (const map of [preferences, waits, waitAlerts, instantOn] as Array<Map<string, unknown>>) {
         for (const key of [...map.keys()]) if (key.startsWith(`${user.id}|`)) map.delete(key);
       }
       for (const key of [...plans]) if (key.startsWith(`${user.id}|`)) plans.delete(key);
@@ -1952,6 +1962,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
       }
       const result = { endsOn, includeImmersionPlus };
       waits.set(`${user.id}|${eventId}`, result);
+      waitAlerts.set(`${user.id}|${eventId}`, { userId: user.id, eventId, at: now().getTime() + DEMO_WAIT_ALERT_MS });
       return delay(result);
     },
 

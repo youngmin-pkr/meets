@@ -37,6 +37,7 @@ export const POLICY_META: Record<PolicyKey, PolicyMeta> = {
   PROPOSAL_EVENT_CUTOFF_HOURS: open('제안: 행사 몇 시간 전까지 유효', '시간', 1, 72),
   NOTIFY_QUIET_START_HOUR: open('방해 금지 시작 시각', '시', 20, 23),
   NOTIFY_QUIET_END_HOUR: open('방해 금지 끝 시각', '시', 6, 10),
+  WAIT_ALERT_HOUR: open('후보 도착·행사 등록 알림 시각', '시', 8, 21),
   REPORT_RESTRICT_DAYS: open('신고 조치: 기능 제한 기간', '일', 1, 90),
   PARTY_INVITE_EXPIRE_HOURS: open('일행 초대 링크 유효 시간', '시간', 1, 168),
   PARTY_INPUT_REMIND_HOURS: open('일행 입력 재촉: 합류 몇 시간 뒤', '시간', 1, 72),

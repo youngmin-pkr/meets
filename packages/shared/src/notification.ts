@@ -38,7 +38,11 @@ export type NotificationKind =
   | 'PARTY_PROPOSAL_ASK'
   | 'PARTY_PROPOSAL_SENT'
   | 'PARTY_PROPOSAL_DECLINED'
-  | 'INSTANT_READY';
+  | 'INSTANT_READY'
+  | 'CANDIDATES_ARRIVED'
+  | 'EVENT_REGISTERED'
+  | 'TICKET_VERIFIED'
+  | 'TICKET_FAILED';
 
 export interface NotificationParams {
   nickname?: string;
@@ -57,6 +61,8 @@ export interface NotificationParams {
   dropped?: boolean;
   /** 서로 '또 같이 가고 싶어요'일 때 채팅이 계속 열려 있는지 (둘이 만난 약속만) */
   chatOpen?: boolean;
+  /** 새 후보 수, 또는 한 번에 알리는 행사 수 */
+  count?: number;
 }
 
 /** 알림 (앱이 받는 모양) */
@@ -69,6 +75,8 @@ export interface NotificationView {
   read: boolean;
   appointmentId: string | null;
   proposalId: string | null;
+  /** 누르면 이 행사로 이동 (후보 도착·행사 등록·티켓 검수 결과) */
+  eventId: string | null;
 }
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -159,6 +167,17 @@ export function notificationText(kind: NotificationKind, p: NotificationParams):
       return { title: '일행 제안이 취소됐어요', body: `${nick}이 동의하지 않아 ${ev} 일행 제안이 취소됐어요. 다시 만들 수 있어요.` };
     case 'INSTANT_READY':
       return { title: '같이 갈 사람을 볼 수 있어요', body: `${ev}에서 지금 만날 수 있는 사람이 모였어요. 후보를 확인해 보세요.` };
+    case 'CANDIDATES_ARRIVED':
+      return { title: '새 후보가 왔어요', body: `${ev}에 같이 갈 만한 사람이 ${p.count}명 새로 생겼어요.` };
+    case 'EVENT_REGISTERED':
+      return {
+        title: '제보한 행사가 등록됐어요',
+        body: (p.count ?? 1) > 1 ? `${ev} 외 ${(p.count ?? 1) - 1}개 행사가 등록됐어요.` : `${ev} 행사가 등록됐어요. 같이 갈 사람을 찾아볼까요?`,
+      };
+    case 'TICKET_VERIFIED':
+      return { title: '티켓 인증이 끝났어요', body: `${ev} 티켓을 확인했어요. 이제 제안을 보낼 수 있어요.` };
+    case 'TICKET_FAILED':
+      return { title: '티켓을 확인하지 못했어요', body: `${ev} · ${p.reason}` };
     case 'PARTY_DISBANDED':
       return { title: '일행이 풀렸어요', body: `${ev} 일행이 풀렸어요. 개인으로 같이 갈 사람을 찾아볼 수 있어요.` };
     case 'ADMIN_WARNING':

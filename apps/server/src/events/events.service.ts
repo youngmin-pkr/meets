@@ -134,7 +134,8 @@ export class EventsService {
         await this.prisma.eventReport.upsert({
           where: { reporterId_eventId: { reporterId: userId, eventId: existing.id } },
           update: {},
-          create: { ...reportData, eventId: existing.id },
+          // 이미 등록된 행사를 제보하면 화면에서 바로 알 수 있으므로 '등록 안내'를 보내지 않습니다.
+          create: { ...reportData, eventId: existing.id, notifiedAt: ['REGISTERED', 'CHANGED'].includes(existing.status) ? new Date() : null },
         });
         return { merged: true, progress: reportProgress(existing.status) };
       }

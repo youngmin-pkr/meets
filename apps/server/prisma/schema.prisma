@@ -394,8 +394,12 @@ model WaitRegistration {
   endsOn     String
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
-  /// 마지막으로 알림을 보낸 시각 (알림은 4단계에서 연결)
+  /// 마지막으로 알림을 보낸 시각
   notifiedAt DateTime?
+  /// 마지막으로 새 후보를 확인한 날 ("YYYY-MM-DD", 하루 한 번)
+  checkedOn  String?
+  /// 이미 알려 준 후보 (같은 사람 때문에 다시 알리지 않음)
+  notifiedUserIds String[] @default([])
   user       User      @relation(fields: [userId], references: [id])
   event      Event     @relation(fields: [eventId], references: [id])
 
@@ -676,6 +680,10 @@ enum NotificationKind {
   PARTY_PROPOSAL_SENT
   PARTY_PROPOSAL_DECLINED
   INSTANT_READY
+  CANDIDATES_ARRIVED
+  EVENT_REGISTERED
+  TICKET_VERIFIED
+  TICKET_FAILED
 }
 
 /// 앱 안 알림함 (정리문서 8장). 푸시 업체가 정해지면 pushAt 이후에 같은 내용을 푸시로 보냅니다.
@@ -687,6 +695,8 @@ model Notification {
   body          String
   appointmentId String?
   proposalId    String?
+  /// 눌렀을 때 이동할 행사
+  eventId       String?
   /// 방해 금지 시간을 피한 푸시 가능 시각
   pushAt        DateTime
   readAt        DateTime?

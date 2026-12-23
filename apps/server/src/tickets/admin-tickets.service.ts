@@ -1,3 +1,6 @@
+import { TICKET_FAIL_MESSAGES } from '@meets/shared';
+import type { Prisma } from '../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
 import { Injectable } from '@nestjs/common';
 import {
   TICKET_REVIEW_REASON_LABELS,
@@ -25,6 +28,7 @@ export class AdminTicketsService {
     private readonly prisma: PrismaService,
     private readonly state: TicketStateService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
     private readonly trust: TrustService,
   ) {}
 
@@ -95,10 +99,15 @@ export class AdminTicketsService {
       await this.state.transition(tx, id, v.status, 'VERIFIED', { reviewerId: adminId });
       await tx.ticketHash.upsert({ where: { hash }, update: { verificationId: id }, create: { hash, verificationId: id } });
       await this.audit.record({ actorId: adminId, action: 'TICKET_APPROVE', targetType: 'TicketVerification', targetId: id }, tx);
+      await this.notifyResult(tx, v, 'TICKET_VERIFIED');
     });
-    // TODO(4단계): 결과를 알림으로 알려 줍니다.
     await this.trust.recompute(v.userId); // 승인되면 신뢰 단계(3단계)에 반영됩니다.
     return { id, status: 'VERIFIED' as const };
+  }
+
+  private async notifyResult(tx: Prisma.TransactionClient, v: { userId: string; eventId: string }, kind: 'TICKET_VERIFIED' | 'TICKET_FAILED', reason?: string) {
+    const event = await tx.event.findUniqueOrThrow({ where: { id: v.eventId }, select: { name: true } });
+    await this.notifications.notify(tx, v.userId, kind, { eventName: event.name, reason }, { eventId: v.eventId });
   }
 
   async reject(adminId: string, id: string, reason: TicketFailReason) {
@@ -110,6 +119,8 @@ export class AdminTicketsService {
       await this.state.transition(tx, id, v.status, 'FAILED', { failReason: reason, reviewerId: adminId });
       // 실패한 인증은 예매번호의 주인이 될 수 없습니다.
       await tx.ticketHash.deleteMany({ where: { verificationId: id } });
+      const fail = TICKET_FAIL_MESSAGES[reason];
+      await this.notifyResult(tx, v, 'TICKET_FAILED', `${fail.title}. ${fail.body}`);
       await this.audit.record(
         { actorId: adminId, action: 'TICKET_REJECT', targetType: 'TicketVerification', targetId: id, reason },
         tx,
