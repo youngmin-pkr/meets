@@ -187,6 +187,9 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
         keyboardShouldPersistTaps="handled"
       >
+        {chat ? (
+          <Text style={[{ fontSize: 12, textAlign: 'center', color: colors.muted }, keepWords]}>{`${chat.retentionDays}일이 지난 대화는 지워져요.`}</Text>
+        ) : null}
         {messages.map((m) => (
           <Bubble key={m.id} m={m} showName={(chat?.companions.length ?? 0) > 1} />
         ))}

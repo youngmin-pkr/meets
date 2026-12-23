@@ -119,6 +119,7 @@ export class ChatService {
       appointmentStatus: a.status as AppointmentStatus,
       closesAt: closesAt?.toISOString() ?? null,
       open,
+      retentionDays: await this.policy.getNumber('CHAT_RETENTION_DAYS'),
       messages: messages.map((m) => this.toMessage(m, userId, names)),
     };
   }

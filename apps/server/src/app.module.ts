@@ -17,6 +17,7 @@ import { ReviewsService } from './reviews/reviews.service';
 import { TrustService } from './trust/trust.service';
 import { ChatController } from './chat/chat.controller';
 import { ChatService } from './chat/chat.service';
+import { ChatRetentionService } from './chat/chat-retention.service';
 import { AdminAuthService, AdminGuard } from './admin/admin-auth';
 import { AdminController } from './admin/admin.controller';
 import { AdminTodayService } from './admin/admin-today.service';
@@ -97,6 +98,7 @@ export class AppModule {
         AppointmentStateService,
         AppointmentsService,
         ChatService,
+        ChatRetentionService,
         TrustService,
         BlocksService,
         ReviewsService,

@@ -88,6 +88,8 @@ export interface ChatView {
   /** 닫히는 시각 (아직 정해지지 않았으면 null) */
   closesAt: string | null;
   open: boolean;
+  /** 이 기간(일)이 지난 대화는 지워집니다 (정책 값) */
+  retentionDays: number;
   messages: ChatMessageView[];
 }
 
