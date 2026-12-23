@@ -132,6 +132,8 @@ export class AdminReportsService {
   async claim(adminId: string, id: string) {
     await this.load(id);
     await this.prisma.$transaction(async (tx) => {
+      // 담당자의 역할을 바꾸는 작업과 겹치지 않게 같은 잠금을 씁니다.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('admin-accounts'))`;
       await this.state.transition(tx, id, 'QUEUED', 'IN_REVIEW', { assigneeId: adminId });
       await this.audit.record({ actorId: adminId, action: 'REPORT_CLAIM', targetType: 'Report', targetId: id }, tx);
     });

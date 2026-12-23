@@ -596,3 +596,36 @@ describe('담당자가 사라진 신고 넘겨받기', () => {
     await post(t.admin, `/admin/reports/${t.reportId}/chat`, { reason: GOOD }).expect(403);
   });
 });
+
+describe('신고를 든 신고 담당의 역할 바꾸기', () => {
+  test('처리 중이거나 정지를 제안한 신고가 있으면 막고, 끝내면 바꿀 수 있다', async () => {
+    const t = await admins();
+    await adminToken(app, 'ADMIN', 'adm2');
+    const { ev, a, b } = await four();
+    const { reportId } = await reported(a, b, ev);
+    await post(t.rm1, `/admin/reports/${reportId}/claim`).expect(200);
+    const change = () => post(t.admin, '/admin/admins/grants', { action: 'ROLE', loginId: 'rm1', role: 'ADMIN', reason: GOOD });
+
+    expect((await change().expect(409)).body.code).toBe('ADMIN_ACCOUNT_INVALID');
+    await post(t.rm1, `/admin/reports/${reportId}/suspension-proposals`, { reason: GOOD }).expect(201);
+    await change().expect(409);
+
+    // 제안이 되돌려져 종결하면 바꿀 수 있습니다.
+    const approvalId = (await get(t.admin, `/admin/reports/${reportId}`).expect(200)).body.pendingSuspension.approvalId;
+    await post(t.admin, `/admin/user-suspensions/${approvalId}/decline`, { reason: GOOD }).expect(200);
+    await change().expect(409);
+    await post(t.rm1, `/admin/reports/${reportId}/resolve`, { action: 'WARN', reason: GOOD }).expect(200);
+    await change().expect(201);
+  });
+
+  test('제안한 뒤에 신고를 맡으면 확정할 때 막는다', async () => {
+    const t = await admins();
+    const adm2 = await adminToken(app, 'ADMIN', 'adm2');
+    const { ev, a, b } = await four();
+    const { reportId } = await reported(a, b, ev);
+    const res = await post(t.admin, '/admin/admins/grants', { action: 'ROLE', loginId: 'rm1', role: 'REVIEWER', reason: GOOD }).expect(201);
+    await post(t.rm1, `/admin/reports/${reportId}/claim`).expect(200);
+    await post(adm2, `/admin/admin-grants/${res.body.pending[0].approvalId}/confirm`).expect(409);
+    expect((await f.prisma.adminUser.findUniqueOrThrow({ where: { loginId: 'rm1' } })).role).toBe('REPORT_MANAGER');
+  });
+});

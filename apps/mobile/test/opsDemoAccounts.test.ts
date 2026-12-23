@@ -41,3 +41,10 @@ test('담당자 계정이 꺼진 신고만 넘겨받는다', async () => {
   await ops.takeoverReport(held.id, '담당자 부재 확인');
   expect(await ops.reportDetail(held.id)).toMatchObject({ assignedToMe: true, orphaned: false, status: 'IN_REVIEW' });
 });
+
+test('신고를 든 신고 담당은 역할을 바꿀 수 없다', async () => {
+  const ops = createDemoOpsBackend();
+  await ops.login('admin', DEMO_OPS_PASSWORD);
+  // 데모에는 report가 정지를 제안한 신고가 하나 있습니다.
+  expect(await codeOf(ops.proposeAdminGrant({ action: 'ROLE', loginId: 'report', role: 'ADMIN', reason: '관리자로 옮겨요' }))).toBe('ADMIN_ACCOUNT_INVALID');
+});

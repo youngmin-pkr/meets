@@ -34,7 +34,7 @@ export interface AdminAccountItem {
   /** 임시 비밀번호를 아직 안 바꿈 */
   mustChangePassword: boolean;
   isMe: boolean;
-  /** 이 계정이 맡아 처리 중인 신고 수 (끄거나 역할을 바꾸면 멈춤) */
+  /** 이 계정이 맡아 아직 끝내지 않은 신고 수 (있으면 신고 담당은 역할을 바꿀 수 없음) */
   openReports: number;
 }
 
