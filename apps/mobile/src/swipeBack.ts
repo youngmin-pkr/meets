@@ -16,6 +16,7 @@ export function swipeBackTarget(screen: Screen, ctx: { partyBack: Screen }): Scr
     PARTY_JOIN: 'PARTY_LIST',
     PARTY_CANDIDATES: 'PARTY',
     SAFETY_SETTINGS: 'ME',
+    ACCOUNT: 'ME',
     TRUST: 'ME',
     BLOCKS: 'ME',
     REVIEW_PICK: 'REVIEW_START',

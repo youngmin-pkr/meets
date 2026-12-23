@@ -295,6 +295,16 @@ export const CANCEL_REASON_CODES = Object.keys(CANCEL_REASONS) as CancelReason[]
 export type AppointmentEndReason = 'CANCELLED' | 'NO_CONFIRM' | 'NO_SHOW' | 'EVENT_CANCELLED';
 
 /** 다시 정하기 사유 */
+/** 계정 탈퇴 전에 보여 주는, 정리될 것의 수 */
+export interface WithdrawalPreview {
+  appointments: number;
+  parties: number;
+  proposals: number;
+}
+
+/** 탈퇴한 사람은 채팅·약속 기록에서 이 이름으로 보입니다. */
+export const WITHDRAWN_NICKNAME = '탈퇴한 사용자';
+
 export type RescheduleReason = 'EVENT_CHANGED' | 'MEMBERS_CHANGED';
 
 /** '하늘님' / '하늘님 외 2명': 화면에서 함께하는 사람들을 부르는 말 (1:1이면 상대 한 명) */

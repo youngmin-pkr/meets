@@ -133,6 +133,8 @@ export class SignupService {
       include: { user: true },
     });
     if (!found) return null;
+    // 탈퇴한 적이 있어도 신고나 차단을 받은 적이 없으면 새로 가입합니다.
+    if (found.user.status === 'WITHDRAWN' && (await this.releaseWithdrawn(found.userId))) return null;
     if (found.user.status !== 'ACTIVE') return { outcome: 'ACCOUNT_UNAVAILABLE' };
     if (!found.birthDate || !found.gender) {
       // 생년월일·성별을 저장하기 전에 가입한 사람: 이번 본인 확인 결과로 채웁니다.
@@ -143,6 +145,24 @@ export class SignupService {
     }
     const sessionToken = await this.sessions.create(found.userId);
     return { outcome: 'LOGGED_IN', sessionToken, nextStep: stepOf(found.user) };
+  }
+
+  /**
+   * 탈퇴한 계정의 본인 확인 연결을 풀어 다시 가입할 수 있게 합니다.
+   * 탈퇴 뒤에 들어온 신고·차단도 보도록, 탈퇴할 때가 아니라 다시 가입할 때 판단합니다.
+   * 티켓 중복 확인용 값도 풀어서 같은 예매번호로 다시 인증할 수 있게 합니다.
+   */
+  private async releaseWithdrawn(userId: string): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const [reports, blocks] = await Promise.all([
+        tx.report.count({ where: { targetId: userId } }),
+        tx.block.count({ where: { blockedId: userId } }),
+      ]);
+      if (reports + blocks > 0) return false;
+      await tx.ticketHash.deleteMany({ where: { verification: { userId } } });
+      await tx.identityVerification.deleteMany({ where: { userId } });
+      return true;
+    });
   }
 
   async getMe(userId: string) {

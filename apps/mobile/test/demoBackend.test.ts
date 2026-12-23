@@ -1159,3 +1159,13 @@ describe('데모: 즉석 제안과 즉석 약속', () => {
     expect((await backend.listProposals()).find((x) => x.id === p.id)?.status).toBe('ACCEPTED');
   });
 });
+
+describe('데모: 계정 탈퇴', () => {
+  test('탈퇴하면 로그인이 풀리고, 같은 사람이 새 계정으로 다시 가입할 수 있다', async () => {
+    const backend = await signedUp('bye');
+    expect(await backend.previewWithdrawal()).toEqual({ appointments: 0, parties: 0, proposals: 0 });
+    await backend.withdraw();
+    await expect(backend.getMe()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    expect((await backend.verifyIdentity('fake:bye:2000-01-01', ALL_TERMS)).outcome).toBe('SIGNED_UP');
+  });
+});

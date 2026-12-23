@@ -26,7 +26,7 @@ import { screenAfterIdentity, screenForStep, type Screen } from './src/signupFlo
 import { colors } from './src/theme';
 import { Body, Page, PrimaryButton, SwipeNav, Title } from './src/ui';
 import {
-  AccountUnavailableScreen,
+  AccountUnavailableScreen, WithdrawnScreen,
   TeenNotYetScreen,
   UnderMinAgeScreen,
   WelcomeScreen,
@@ -52,7 +52,7 @@ import { AppointmentScreen, CancelAppointmentScreen, NotificationsScreen } from 
 import { HomeScreen } from './src/screens/HomeScreen';
 import { EventReportedScreen, EventReportScreen } from './src/screens/EventReportScreen';
 import { ChatListScreen, ChatRulesScreen, ChatScreen } from './src/screens/ChatScreens';
-import { BlockListScreen, MyPageScreen, TrustLevelScreen } from './src/screens/MyScreens';
+import { AccountScreen, BlockListScreen, MyPageScreen, TrustLevelScreen } from './src/screens/MyScreens';
 import { SafetySettingsScreen } from './src/screens/SafetyScreens';
 import { InstantScreen } from './src/screens/InstantScreens';
 import { PartyCandidatesScreen, PartyJoinScreen, PartyListScreen, PartyScreen } from './src/screens/PartyScreens';
@@ -442,6 +442,7 @@ export default function App() {
             onTab={goTab}
             onTrust={() => setScreen('TRUST')}
             onBlocks={() => setScreen('BLOCKS')}
+            onAccount={() => setScreen('ACCOUNT')}
             onProposals={() => setScreen('PROPOSALS')}
             onNotifications={() => setScreen('NOTIFICATIONS')}
             onSafety={() => setScreen('SAFETY_SETTINGS')}
@@ -496,6 +497,17 @@ export default function App() {
         )}
         {screen === 'SAFETY_SETTINGS' && <SafetySettingsScreen onBack={() => setScreen('ME')} />}
         {screen === 'TRUST' && <TrustLevelScreen onBack={() => setScreen('ME')} onEvents={() => goTab('EVENTS')} />}
+        {screen === 'ACCOUNT' && (
+          <AccountScreen
+            onBack={() => setScreen('ME')}
+            onWithdrawn={() => {
+              setSessionToken(null);
+              setMe(null);
+              setScreen('WITHDRAWN');
+            }}
+          />
+        )}
+        {screen === 'WITHDRAWN' && <WithdrawnScreen onDone={backToWelcome} />}
         {screen === 'BLOCKS' && <BlockListScreen onBack={() => setScreen('ME')} onReport={(a) => openReport(a, 'BLOCKS')} />}
         {screen === 'REVIEW_START' && reviewAppt && (
           <ReviewStartScreen

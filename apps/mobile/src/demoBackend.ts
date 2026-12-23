@@ -152,6 +152,7 @@ import {
   type AvatarColor,
   type CancelReason,
   type IdentityResult,
+  WITHDRAWN_NICKNAME,
 } from '@meets/shared';
 import { ApiError, type Backend, type Me, type SignupConfig } from './apiTypes';
 
@@ -164,6 +165,7 @@ interface DemoUser {
   avatarColor: string | null;
   fandomIds: string[];
   fandomPublic: boolean;
+  withdrawn?: boolean;
   notificationChoice: 'ALLOWED' | 'DENIED' | null;
   profileDone: boolean;
   fandomDone: boolean;
@@ -621,6 +623,22 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
   function leaveParty(p: DemoParty, userId: string) {
     const m = p.members.find((x) => x.userId === userId && x.active);
     if (m) m.active = false;
+  }
+
+  function quitParty(p: DemoParty, userId: string) {
+    const nick = nicknameOf(userId);
+    leaveParty(p, userId);
+    const rest = activeMembers(p);
+    if (p.leaderId === userId && rest.length > 0) p.leaderId = rest[0].userId;
+    if (rest.length >= partySize.minSize) {
+      for (const m of rest) notify(m.userId, 'PARTY_MEMBER_LEFT', { nickname: nick, eventName: eventName(p.eventId) });
+      // 초안에서는 빠진 사람의 동의가 필요 없어지고, 남은 사람이 모두 동의했으면 제안이 나갑니다.
+      for (const d of proposals.filter((x) => x.partyId === p.id && x.status === 'DRAFT')) {
+        delete d.consents[userId];
+        if (Object.values(d.consents).every(Boolean)) sendDraft(d);
+      }
+    }
+    settleParty(p, now().getTime());
   }
 
   function settleParty(p: DemoParty, t: number) {
@@ -1316,6 +1334,10 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
   }
 
   /** 차단: 서로 후보에서 숨기고, 답을 기다리는 제안은 조용히 취소하고, 진행 중인 약속은 끝냅니다. 상대에게는 알리지 않습니다. */
+  const liveAppointment = (status: string) => ['PENDING_CONFIRM', 'CONFIRMED', 'IN_PROGRESS', 'RESCHEDULING', 'ON_HOLD'].includes(status);
+  const liveParties = (userId: string) => parties.filter((p) => p.status !== 'DISBANDED' && p.members.some((m) => m.active && m.userId === userId));
+  const pendingProposalsOf = (userId: string) => proposals.filter((p) => p.status === 'SENT' && (p.senderId === userId || p.receiverId === userId));
+
   function blockInternal(blockerId: string, blockedId: string, source: BlockSource) {
     if (!blockMap.has(`${blockerId}>${blockedId}`)) blockMap.set(`${blockerId}>${blockedId}`, { blockerId, blockedId, source, at: now() });
     for (const p of proposals) {
@@ -1664,7 +1686,13 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
       if (outcome !== 'ADULT') return delay({ outcome });
 
       const existing = users.find((u) => u.person === m[1]);
-      if (existing) {
+      if (existing?.withdrawn) {
+        // 신고나 차단을 받은 적이 없을 때만 새 계정으로 다시 가입합니다.
+        const reported = reports.some((r) => r.reporterId !== existing.id && appointments.some((a) => a.id === r.appointmentId && a.users.includes(existing.id)));
+        if (reported || [...blockMap.values()].some((b) => b.blockedId === existing.id)) return delay({ outcome: 'ACCOUNT_UNAVAILABLE' });
+        existing.person = '';
+        for (const t of tickets.values()) if (t.userId === existing.id) t.hash = null;
+      } else if (existing) {
         return delay({ outcome: 'LOGGED_IN', sessionToken: newSession(existing), nextStep: toMe(existing).nextStep });
       }
       if (!hasAgreedToRequiredTerms(agreedTerms)) {
@@ -1687,6 +1715,43 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
       };
       users.push(user);
       return delay({ outcome: 'SIGNED_UP', sessionToken: newSession(user), nextStep: 'PROFILE' });
+    },
+
+    async previewWithdrawal() {
+      const user = currentUser();
+      settle();
+      return delay({
+        appointments: appointments.filter((a) => a.users.includes(user.id) && liveAppointment(a.status)).length,
+        parties: liveParties(user.id).length,
+        proposals: pendingProposalsOf(user.id).length,
+      });
+    },
+
+    async withdraw() {
+      const user = currentUser();
+      settle();
+      for (const p of liveParties(user.id)) quitParty(p, user.id);
+      for (const p of pendingProposalsOf(user.id)) p.status = 'CANCELLED';
+      // 데모의 약속은 두 사람이라 빠지면 끝납니다.
+      for (const a of appointments.filter((x) => x.users.includes(user.id) && liveAppointment(x.status))) {
+        setStatus(a, a.status === 'IN_PROGRESS' ? 'ENDED_EARLY' : 'CANCELLED');
+        a.endReason = 'CANCELLED';
+        a.cancelledBy = user.id;
+        a.parts[user.id].lateCancel = false;
+        for (const other of a.users.filter((u) => u !== user.id)) {
+          notify(other, 'APPOINTMENT_CANCELLED', { nickname: nicknameOf(user.id), eventName: eventName(a.eventId), reason: null }, { appointmentId: a.id });
+        }
+      }
+      for (const map of [preferences, waits, instantOn] as Array<Map<string, unknown>>) {
+        for (const key of [...map.keys()]) if (key.startsWith(`${user.id}|`)) map.delete(key);
+      }
+      for (const key of [...plans]) if (key.startsWith(`${user.id}|`)) plans.delete(key);
+      for (let i = notifications.length - 1; i >= 0; i--) if (notifications[i].userId === user.id) notifications.splice(i, 1);
+      if (user.nickname) takenKeys.delete(nicknameKey(user.nickname));
+      Object.assign(user, { nickname: WITHDRAWN_NICKNAME, avatarColor: null, fandomIds: [], fandomPublic: false, notificationChoice: null, withdrawn: true });
+      for (const [token, id] of sessions) if (id === user.id) sessions.delete(token);
+      sessionToken = null;
+      return delay({ withdrawn: true as const });
     },
 
     async getMe() {
@@ -2239,19 +2304,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
 
     async leaveParty(id) {
       const { user, p } = myParty(id);
-      const nick = nicknameOf(user.id);
-      leaveParty(p, user.id);
-      const rest = activeMembers(p);
-      if (p.leaderId === user.id && rest.length > 0) p.leaderId = rest[0].userId;
-      if (rest.length >= partySize.minSize) {
-        for (const m of rest) notify(m.userId, 'PARTY_MEMBER_LEFT', { nickname: nick, eventName: eventName(p.eventId) });
-        // 초안에서는 빠진 사람의 동의가 필요 없어지고, 남은 사람이 모두 동의했으면 제안이 나갑니다.
-        for (const d of proposals.filter((x) => x.partyId === p.id && x.status === 'DRAFT')) {
-          delete d.consents[user.id];
-          if (Object.values(d.consents).every(Boolean)) sendDraft(d);
-        }
-      }
-      settleParty(p, now().getTime());
+      quitParty(p, user.id);
       return delay({ left: true as const });
     },
 

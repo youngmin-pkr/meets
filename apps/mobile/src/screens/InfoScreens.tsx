@@ -74,3 +74,12 @@ export function AccountUnavailableScreen(props: { onDone: () => void }) {
     </Page>
   );
 }
+
+export function WithdrawnScreen(props: { onDone: () => void }) {
+  return (
+    <Page footer={<PrimaryButton dark label="처음으로" onPress={props.onDone} />}>
+      <Title>탈퇴했어요</Title>
+      <Body>그동안 함께해 주셔서 고마워요.</Body>
+    </Page>
+  );
+}

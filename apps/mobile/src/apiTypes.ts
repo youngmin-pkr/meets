@@ -1,3 +1,4 @@
+import type { WithdrawalPreview } from '@meets/shared';
 /** 서버(또는 데모 모드)와 주고받는 값의 모양 */
 import type {
   BlockView,
@@ -75,6 +76,9 @@ export interface Backend {
   setSessionToken(token: string | null): void;
   getConfig(): Promise<SignupConfig>;
   verifyIdentity(verificationToken: string, agreedTerms: AgreedTerm[]): Promise<IdentityResult>;
+  /** 탈퇴하면 정리될 것 */
+  previewWithdrawal(): Promise<WithdrawalPreview>;
+  withdraw(): Promise<{ withdrawn: true }>;
   getMe(): Promise<Me>;
   updateProfile(nickname: string, avatarColor: string): Promise<Me>;
   searchFandoms(q: string): Promise<Array<{ id: string; name: string }>>;

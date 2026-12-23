@@ -18,6 +18,7 @@ import { AccountStateService } from '../account-state/account-state.service';
 import { APPROVAL } from '../admin/approval-status';
 import { AuditService } from '../admin/audit.service';
 import { AppointmentsService } from '../appointments/appointments.service';
+import { PartiesService } from '../parties/parties.service';
 import { AppError } from '../common/app-error';
 import { CLOCK, type Clock } from '../common/clock';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -56,6 +57,7 @@ export class AdminReportsService {
     private readonly accounts: AccountStateService,
     private readonly proposalState: ProposalStateService,
     private readonly appointments: AppointmentsService,
+    private readonly parties: PartiesService,
     private readonly notifications: NotificationsService,
     private readonly trust: TrustService,
     @Inject(CLOCK) private readonly clock: Clock,
@@ -272,6 +274,7 @@ export class AdminReportsService {
       await this.notifications.notify(tx, report.reporterId, 'REPORT_RESULT', { upheld: true });
       await this.audit.record({ actorId: adminId, action: 'USER_SUSPEND_CONFIRM', targetType: 'Report', targetId: report.id, reason: approval.reason }, tx);
     });
+    await this.parties.leaveAll(report.targetId); // 일행에서도 뺍니다.
     return { id: report.id, status: 'CLOSED' as const, outcome: 'SUSPEND' as const };
   }
 
