@@ -354,7 +354,7 @@ export default function App() {
         {screen === 'UNDER_MIN_AGE' && <UnderMinAgeScreen signupMinAge={config.signupMinAge} onDone={backToWelcome} />}
         {screen === 'TEEN_NOT_YET' && <TeenNotYetScreen onDone={backToWelcome} />}
         {screen === 'ACCOUNT_UNAVAILABLE' && <AccountUnavailableScreen onDone={backToWelcome} />}
-        {screen === 'PROFILE' && <ProfileScreen config={config} onDone={afterSave} />}
+        {screen === 'PROFILE' && <ProfileScreen config={config} me={me} onDone={afterSave} />}
         {screen === 'FANDOM' && (
           <FandomScreen config={config} onBack={() => setScreen('PROFILE')} onDone={afterSave} />
         )}
@@ -439,6 +439,8 @@ export default function App() {
           <MyPageScreen
             nickname={me?.nickname ?? ''}
             avatarInitial={me?.avatarInitial ?? null}
+            photo={me?.photo ?? null}
+            onMe={setMe}
             onTab={goTab}
             onTrust={() => setScreen('TRUST')}
             onBlocks={() => setScreen('BLOCKS')}

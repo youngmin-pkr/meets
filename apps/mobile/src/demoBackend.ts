@@ -163,6 +163,7 @@ interface DemoUser {
   gender: 'M' | 'F' | null;
   nickname: string | null;
   avatarColor: string | null;
+  photo: string | null;
   fandomIds: string[];
   fandomPublic: boolean;
   withdrawn?: boolean;
@@ -385,6 +386,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
       nickname: u.nickname,
       avatarInitial: u.nickname ? avatarInitial(u.nickname) : null,
       avatarColor: u.avatarColor,
+      photo: u.photo,
       fandomPublic: u.fandomPublic,
       fandoms: DEMO_FANDOMS.filter((f) => u.fandomIds.includes(f.id)),
       notificationChoice: u.notificationChoice,
@@ -1715,6 +1717,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
         gender: (m[3] as 'M' | 'F' | undefined) ?? null,
         nickname: null,
         avatarColor: null,
+        photo: null,
         fandomIds: [],
         fandomPublic: false,
         notificationChoice: null,
@@ -1758,7 +1761,7 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
       for (const key of [...plans]) if (key.startsWith(`${user.id}|`)) plans.delete(key);
       for (let i = notifications.length - 1; i >= 0; i--) if (notifications[i].userId === user.id) notifications.splice(i, 1);
       if (user.nickname) takenKeys.delete(nicknameKey(user.nickname));
-      Object.assign(user, { nickname: WITHDRAWN_NICKNAME, avatarColor: null, fandomIds: [], fandomPublic: false, notificationChoice: null, withdrawn: true });
+      Object.assign(user, { nickname: WITHDRAWN_NICKNAME, avatarColor: null, photo: null, fandomIds: [], fandomPublic: false, notificationChoice: null, withdrawn: true });
       for (const [token, id] of sessions) if (id === user.id) sessions.delete(token);
       sessionToken = null;
       return delay({ withdrawn: true as const });
@@ -1789,6 +1792,21 @@ export function createDemoBackend(options: { now?: () => Date; autoAcceptDelayMs
       user.nickname = check.nickname;
       user.avatarColor = avatarColor;
       user.profileDone = true;
+      return delay(toMe(user));
+    },
+
+    async setPhoto(imageBase64, mimeType) {
+      const user = currentUser();
+      if (!/^image\/(jpeg|png|webp)$/.test(mimeType)) throw new ApiError('IMAGE_INVALID', '사진을 읽지 못했어요. 다른 사진을 골라 주세요.');
+      const maxMb = POLICY_DEFAULTS.PROFILE_PHOTO_MAX_MB;
+      if (imageBase64.length * 0.75 > maxMb * 1024 * 1024) throw new ApiError('IMAGE_TOO_LARGE', `사진은 ${maxMb}MB까지 올릴 수 있어요.`);
+      user.photo = `data:${mimeType};base64,${imageBase64}`; // 데모: 브라우저 안에만 있고 새로고침하면 사라집니다.
+      return delay(toMe(user));
+    },
+
+    async removePhoto() {
+      const user = currentUser();
+      user.photo = null;
       return delay(toMe(user));
     },
 

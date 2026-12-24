@@ -252,13 +252,13 @@ export const styles = StyleSheet.create({
   disabled: { opacity: 0.4 },
   textButton: { height: 44, alignItems: 'center', justifyContent: 'center' },
   textButtonText: { fontSize: fontSize.body, fontWeight: '700', color: colors.body },
-  error: { fontSize: fontSize.body, lineHeight: 21, color: colors.primary, fontWeight: '700' },
+  error: { fontSize: fontSize.body, lineHeight: 21, color: colors.danger, fontWeight: '700' },
   input: {
     height: 52,
     paddingHorizontal: 16,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: 14,
     backgroundColor: colors.white,
     fontSize: fontSize.emphasis,
     color: colors.ink,
@@ -345,6 +345,20 @@ export function Pill(props: { label: string; selected: boolean; onPress: () => v
     >
       <Text style={{ fontSize: fontSize.body, fontWeight: props.selected ? '700' : '500', color: colors.ink }}>{props.label}</Text>
     </Pressable>
+  );
+}
+
+/** 아래에서 올라오는 창. 화면을 바꾸지 않고 한 가지만 묻거나 고르게 할 때 씁니다. */
+export function BottomSheet(props: { visible: boolean; onClose: () => void; children: ReactNode }) {
+  return (
+    <Modal visible={props.visible} transparent animationType="slide" onRequestClose={props.onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }}>
+        <Pressable style={{ flex: 1 }} onPress={props.onClose} accessibilityLabel="닫기" />
+        <View style={{ width: '100%', maxWidth: 480, alignSelf: 'center', backgroundColor: colors.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingTop: 28, paddingBottom: 36, gap: 16 }}>
+          {props.children}
+        </View>
+      </View>
+    </Modal>
   );
 }
 

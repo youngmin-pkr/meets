@@ -1,27 +1,46 @@
-/** 별명과 색 정하기. 규칙 검사는 서버가 최종으로 하고, 화면은 미리 알려 주기만 합니다. */
+/** 프로필: 사진(고르지 않아도 됨)과 별명. 규칙 검사는 서버가 최종으로 하고, 화면은 미리 알려 주기만 합니다. */
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { avatarInitial, checkNickname, nicknameLength, NICKNAME_PROBLEM_MESSAGES } from '@meets/shared';
 import { api, type Me, type SignupConfig } from '../api';
+import { pickProfilePhoto, ProfilePhoto } from '../ProfilePhoto';
 import { colors } from '../theme';
-import { Body, ErrorText, Page, PrimaryButton, styles, Title, TopBar } from '../ui';
+import type { PickedImage } from '../ticketFlow';
+import { ErrorText, Page, PrimaryButton, StepHeader, styles, TextButton, Title } from '../ui';
 
-export function ProfileScreen(props: { config: SignupConfig; onDone: (me: Me) => void }) {
-  const { config } = props;
+export function ProfileScreen(props: { config: SignupConfig; me: Me | null; onDone: (me: Me) => void }) {
+  const { config, me } = props;
   const colorKeys = Object.keys(config.avatarColors);
-  const [nickname, setNickname] = useState('');
-  const [color, setColor] = useState(colorKeys[0]);
+  const [nickname, setNickname] = useState(me?.nickname ?? '');
+  // 사진이 없을 때 쓰는 색은 자동으로 정합니다.
+  const [color] = useState(() => me?.avatarColor ?? colorKeys[Math.floor(Math.random() * colorKeys.length)]);
+  const [picked, setPicked] = useState<PickedImage | null>(null);
+  const [removed, setRemoved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const limits = { minLength: config.nicknameMinLength, maxLength: config.nicknameMaxLength };
   const check = checkNickname(nickname, limits);
   const hint = nickname && !check.ok ? NICKNAME_PROBLEM_MESSAGES[check.problem] : null;
+  const photo = picked?.uri ?? (removed ? null : (me?.photo ?? null));
+
+  async function pick() {
+    setError(null);
+    try {
+      const image = await pickProfilePhoto();
+      if (image) setPicked(image);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : '다시 시도해 주세요.');
+    }
+  }
 
   async function submit() {
     setError(null);
     setLoading(true);
     try {
+      // 사진을 먼저 저장해야, 사진이 잘못됐을 때 이 화면에 남아 다시 고를 수 있습니다.
+      if (picked) await api.setPhoto(picked.base64, picked.mimeType);
+      else if (removed && me?.photo) await api.removePhoto();
       props.onDone(await api.updateProfile(nickname, color));
     } catch (e) {
       setError(e instanceof Error ? e.message : '다시 시도해 주세요.');
@@ -32,56 +51,25 @@ export function ProfileScreen(props: { config: SignupConfig; onDone: (me: Me) =>
 
   return (
     <Page footer={<PrimaryButton label="다음" onPress={submit} disabled={!check.ok} loading={loading} />}>
-      <TopBar label="가입 2/3" />
-      <Title>뭐라고 불러 드릴까요?</Title>
-      <Body>다른 사람에게는 이 별명만 보여요. 실명은 공개되지 않아요.</Body>
+      <StepHeader step={1} total={3} />
+      <Title>프로필을 만들어요</Title>
 
-      <View style={{ alignItems: 'center', gap: 12 }}>
-        <View
-          style={{
-            width: 88,
-            height: 88,
-            borderRadius: 44,
-            backgroundColor: config.avatarColors[color],
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.lime }}>
-            {nickname ? avatarInitial(nickname.trim()) : ''}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {colorKeys.map((key) => (
-            <Pressable
-              key={key}
-              onPress={() => setColor(key)}
-              accessibilityRole="radio"
-              accessibilityLabel={`색 ${key}`}
-              accessibilityState={{ selected: color === key }}
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: config.avatarColors[key],
-                borderWidth: color === key ? 3 : 0,
-                borderColor: colors.lime,
-              }}
-            />
-          ))}
-        </View>
-        <Text style={styles.small}>사진 대신 첫 글자와 색깔로 표시돼요</Text>
+      <View style={{ alignItems: 'center', gap: 4, paddingTop: 12 }}>
+        <ProfilePhoto photo={photo} initial={nickname.trim() ? avatarInitial(nickname.trim()) : ''} color={nickname.trim() ? config.avatarColors[color] : colors.border} size={104} onPress={pick} />
+        {photo ? (
+          <TextButton
+            label="사진 지우기"
+            onPress={() => {
+              setPicked(null);
+              setRemoved(true);
+            }}
+          />
+        ) : null}
       </View>
 
       <View style={{ gap: 8 }}>
-        <Text style={styles.label}>별명</Text>
-        <TextInput value={nickname} onChangeText={setNickname} style={styles.input} autoCorrect={false} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-          <Text style={[styles.small, { flex: 1 }]}>
-            {`${config.nicknameMinLength}~${config.nicknameMaxLength}자 · 특수문자, 연락처, SNS 아이디는 쓸 수 없어요`}
-          </Text>
-          <Text style={styles.small}>{`${nicknameLength(nickname.trim())}/${config.nicknameMaxLength}`}</Text>
-        </View>
+        <TextInput value={nickname} onChangeText={setNickname} placeholder="별명" placeholderTextColor={colors.muted} accessibilityLabel="별명" style={styles.input} autoCorrect={false} />
+        <Text style={[styles.small, { textAlign: 'right' }]}>{`${nicknameLength(nickname.trim())}/${config.nicknameMaxLength}`}</Text>
         <ErrorText message={error ?? hint} />
       </View>
     </Page>

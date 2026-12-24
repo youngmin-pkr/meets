@@ -65,6 +65,8 @@ export interface Me {
   nickname: string | null;
   avatarInitial: string | null;
   avatarColor: string | null;
+  /** 프로필 사진 (data: 주소). 없으면 첫 글자와 색으로 보여 줍니다. */
+  photo: string | null;
   fandomPublic: boolean;
   fandoms: Array<{ id: string; name: string }>;
   notificationChoice: 'ALLOWED' | 'DENIED' | null;
@@ -81,6 +83,8 @@ export interface Backend {
   withdraw(): Promise<{ withdrawn: true }>;
   getMe(): Promise<Me>;
   updateProfile(nickname: string, avatarColor: string): Promise<Me>;
+  setPhoto(imageBase64: string, mimeType: string): Promise<Me>;
+  removePhoto(): Promise<Me>;
   searchFandoms(q: string): Promise<Array<{ id: string; name: string }>>;
   setFandoms(fandomIds: string[], isPublic: boolean): Promise<Me>;
   setNotificationChoice(granted: boolean): Promise<Me>;

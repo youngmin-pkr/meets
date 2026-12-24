@@ -5,7 +5,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { formatSeoulShort, TRUST_LEVELS, type AppointmentView, type BlockView, type TrustLevel, type TrustView, type WithdrawalPreview } from '@meets/shared';
-import { api } from '../api';
+import { api, type Me } from '../api';
+import { pickProfilePhoto, ProfilePhoto } from '../ProfilePhoto';
 import { LoadingBlock } from '../components';
 import { colors } from '../theme';
 import { Body, ErrorText, keepWords, Page, PrimaryButton, styles, TabBar, TextButton, Title, TopBar, type Tab } from '../ui';
@@ -38,6 +39,8 @@ function MenuRow(props: { label: string; value?: string; onPress: () => void; la
 export function MyPageScreen(props: {
   nickname: string;
   avatarInitial: string | null;
+  photo: string | null;
+  onMe: (me: Me) => void;
   onTab: (t: Tab) => void;
   onTrust: () => void;
   onBlocks: () => void;
@@ -63,13 +66,27 @@ export function MyPageScreen(props: {
     );
   }, []);
 
+  const failed = (e: unknown) => setError(e instanceof Error ? e.message : '다시 시도해 주세요.');
+  async function changePhoto() {
+    setError(null);
+    try {
+      const image = await pickProfilePhoto();
+      if (image) props.onMe(await api.setPhoto(image.base64, image.mimeType));
+    } catch (e) {
+      failed(e);
+    }
+  }
+  function removePhoto() {
+    setError(null);
+    api.removePhoto().then(props.onMe, failed);
+  }
+
   return (
     <Page tabBar={<TabBar current="ME" onChange={props.onTab} chatUnread={unread} />}>
       <View style={[styles.row, { gap: 14, paddingTop: 8 }]}>
-        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 26, fontWeight: '900', color: colors.lime }}>{props.avatarInitial ?? props.nickname.slice(0, 1)}</Text>
-        </View>
+        <ProfilePhoto photo={props.photo} initial={props.avatarInitial ?? props.nickname.slice(0, 1)} color={colors.ink} size={64} onPress={changePhoto} />
         <Text style={[{ flex: 1, fontSize: 22, fontWeight: '900', color: colors.ink }, keepWords]}>{props.nickname}</Text>
+        {props.photo ? <TextButton label="사진 지우기" onPress={removePhoto} /> : null}
       </View>
 
       <Pressable onPress={props.onTrust} accessibilityRole="button" style={[styles.row, { padding: 16, borderRadius: 14, backgroundColor: colors.ink }]}>

@@ -25,6 +25,7 @@ import { IDENTITY_PROVIDER, type IdentityProvider } from '../identity/identity-p
 import { PolicyService } from '../policy/policy.service';
 import { isUniqueViolation, PrismaService } from '../prisma/prisma.service';
 import { SessionService } from '../auth/session.service';
+import { toProfilePhoto } from './profile-photo';
 
 interface ProgressFields {
   profileCompletedAt: Date | null;
@@ -168,12 +169,13 @@ export class SignupService {
   async getMe(userId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      include: { fandoms: { include: { fandom: true }, orderBy: { createdAt: 'asc' } } },
+      include: { photo: true, fandoms: { include: { fandom: true }, orderBy: { createdAt: 'asc' } } },
     });
     return {
       nickname: user.nickname,
       avatarInitial: user.avatarInitial,
       avatarColor: user.avatarColor,
+      photo: user.photo ? `data:${user.photo.mimeType};base64,${Buffer.from(user.photo.data).toString('base64')}` : null,
       fandomPublic: user.fandomPublic,
       fandoms: user.fandoms.map((f) => ({ id: f.fandom.id, name: f.fandom.name })),
       notificationChoice: user.notificationChoice,
@@ -216,6 +218,19 @@ export class SignupService {
       }
       throw error;
     }
+    return this.getMe(userId);
+  }
+
+  /** 프로필 사진 정하기·바꾸기. 줄인 사진만 저장합니다. */
+  async setPhoto(userId: string, imageBase64: string) {
+    const maxMb = await this.policy.getNumber('PROFILE_PHOTO_MAX_MB');
+    const photo = { data: new Uint8Array(await toProfilePhoto(imageBase64, maxMb)), mimeType: 'image/jpeg' };
+    await this.prisma.userPhoto.upsert({ where: { userId }, update: photo, create: { userId, ...photo } });
+    return this.getMe(userId);
+  }
+
+  async removePhoto(userId: string) {
+    await this.prisma.userPhoto.deleteMany({ where: { userId } });
     return this.getMe(userId);
   }
 

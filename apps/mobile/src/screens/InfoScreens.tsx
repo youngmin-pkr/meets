@@ -1,7 +1,21 @@
 /** 안내만 하는 화면들: 시작, 가입 불가, 청소년 준비 중, 이용할 수 없는 계정, 홈(임시) */
 import { Text, View } from 'react-native';
-import { colors } from '../theme';
+import { colors, fontSize } from '../theme';
 import { Body, Card, Page, PrimaryButton, TextButton, Title, TopBar } from '../ui';
+
+/** 겹친 두 동그라미: '겹치는 만큼만 함께'를 나타내는 그림 */
+function Overlap({ size }: { size: number }) {
+  const gap = size * 0.58;
+  const circle = { position: 'absolute', top: 0, width: size, height: size, borderRadius: size / 2 } as const;
+  return (
+    <View style={{ width: size + gap, height: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[circle, { left: gap, backgroundColor: colors.ink }]} />
+      <View style={[circle, { left: 0, backgroundColor: colors.primary, overflow: 'hidden' }]}>
+        <View style={[circle, { left: gap, backgroundColor: colors.lime }]} />
+      </View>
+    </View>
+  );
+}
 
 export function WelcomeScreen(props: { onStart: () => void; onLogin: () => void }) {
   return (
@@ -13,20 +27,11 @@ export function WelcomeScreen(props: { onStart: () => void; onLogin: () => void 
         </>
       }
     >
-      <Title>{'같이 가고,\n원하는 만큼만\n함께해요'}</Title>
-      <Body>같은 행사에 가는 사람과 일정, 템포, 몰입도를 맞춰 보고 원하는 구간만 함께해요.</Body>
-      <Card>
-        {[
-          '행사와 일정을 고르고 스타일을 알려 주세요',
-          '잘 맞는 후보와 같이 볼 구간만 정해요',
-          '공개된 장소에서 만나고, 끝나면 후기를 남겨요',
-        ].map((line, i) => (
-          <View key={line} style={{ flexDirection: 'row', gap: 12 }}>
-            <Text style={{ fontWeight: '900', color: colors.ink }}>{i + 1}</Text>
-            <Text style={{ flex: 1, fontSize: 13, lineHeight: 20, color: colors.ink }}>{line}</Text>
-          </View>
-        ))}
-      </Card>
+      <View style={{ alignItems: 'center', paddingTop: 72, paddingBottom: 40 }}>
+        <Overlap size={150} />
+      </View>
+      <Title>{'같이 가고,\n원하는 만큼만 함께해요'}</Title>
+      <Body>같은 행사에 가는 사람을 찾아 드려요.</Body>
     </Page>
   );
 }
@@ -41,7 +46,7 @@ export function UnderMinAgeScreen(props: { signupMinAge: number; onDone: () => v
         않았어요.
       </Body>
       <Card>
-        <Text style={{ fontSize: 13, fontWeight: '700' }}>행사에 가고 싶다면</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>행사에 가고 싶다면</Text>
         <Body>가족이나 아는 친구와 함께 가는 걸 추천해요.</Body>
         <Body>모르는 사람과 만나기 전에는 꼭 보호자에게 알려 주세요.</Body>
       </Card>

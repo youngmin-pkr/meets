@@ -57,6 +57,7 @@ export const POLICY_META: Record<PolicyKey, PolicyMeta> = {
   MATCH_MIN_OVERLAP_MINUTES: lock('매칭: 최소로 겹치는 시간', '분', 'LINKED'),
   MATCH_SHORT_OVERLAP_MINUTES: lock('매칭: 줄인 겹침 시간', '분', 'LINKED'),
   TICKET_IMAGE_MAX_MB: lock('티켓 이미지 최대 크기', 'MB', 'SCREEN'),
+  PROFILE_PHOTO_MAX_MB: lock('프로필 사진 최대 크기', 'MB', 'SCREEN'),
   TICKET_REVIEW_TARGET_HOURS: lock('인증 검수 처리 목표', '시간', 'UNUSED'),
   PARTY_MIN_SIZE: lock('일행 최소 인원', '명', 'SCREEN'),
   PARTY_MAX_SIZE: lock('일행 최대 인원', '명', 'SCREEN'),

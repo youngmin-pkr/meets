@@ -19,6 +19,7 @@ export async function createApp(
   });
   // 티켓 캡처만 큰 요청을 받습니다. 실제 크기 제한은 정책 값(TICKET_IMAGE_MAX_MB)으로 다시 검사합니다.
   app.use('/tickets', json({ limit: '10mb' }));
+  app.use('/me/photo', json({ limit: '10mb' })); // 프로필 사진 (PROFILE_PHOTO_MAX_MB)
   app.use(json({ limit: '100kb' }));
   app.useGlobalPipes(
     new ValidationPipe({

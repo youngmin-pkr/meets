@@ -80,6 +80,16 @@ model User {
   restrictions        UserRestriction[]
   shareLinks          ShareLink[]
   safetyChecks        SafetyCheck[]
+  photo               UserPhoto?
+}
+
+/// 프로필 사진. 작게 줄이고 위치·기기 정보를 지운 것만 저장합니다. 지금은 본인에게만 보냅니다.
+model UserPhoto {
+  userId    String   @id
+  data      Bytes
+  mimeType  String
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 /// 본인 확인 기록. 이름·전화번호는 저장하지 않고,

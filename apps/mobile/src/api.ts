@@ -78,6 +78,8 @@ function createHttpBackend(baseUrl: string): Backend {
     previewWithdrawal: () => call<WithdrawalPreview>('GET', '/me/withdrawal'),
     withdraw: () => call<{ withdrawn: true }>('POST', '/me/withdrawal'),
     updateProfile: (nickname, avatarColor) => call<Me>('PUT', '/me/profile', { nickname, avatarColor }),
+    setPhoto: (imageBase64, mimeType) => call<Me>('PUT', '/me/photo', { imageBase64, mimeType }),
+    removePhoto: () => call<Me>('DELETE', '/me/photo'),
     searchFandoms: (q) =>
       call<Array<{ id: string; name: string }>>('GET', `/fandoms?q=${encodeURIComponent(q)}`),
     setFandoms: (fandomIds, isPublic) => call<Me>('PUT', '/me/fandoms', { fandomIds, isPublic }),

@@ -1,9 +1,10 @@
-import { Body, Controller, Get, HttpCode, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { WithdrawalService } from '../account-state/withdrawal.service';
 import { AuthGuard, CurrentUserId } from '../auth/auth.guard';
 import {
   IdentityRequestDto,
   NotificationChoiceDto,
+  ProfilePhotoDto,
   SetFandomsDto,
   UpdateProfileDto,
 } from './signup.dto';
@@ -54,6 +55,18 @@ export class SignupController {
   @UseGuards(AuthGuard)
   updateProfile(@CurrentUserId() userId: string, @Body() body: UpdateProfileDto) {
     return this.signup.updateProfile(userId, body.nickname, body.avatarColor);
+  }
+
+  @Put('me/photo')
+  @UseGuards(AuthGuard)
+  setPhoto(@CurrentUserId() userId: string, @Body() body: ProfilePhotoDto) {
+    return this.signup.setPhoto(userId, body.imageBase64);
+  }
+
+  @Delete('me/photo')
+  @UseGuards(AuthGuard)
+  removePhoto(@CurrentUserId() userId: string) {
+    return this.signup.removePhoto(userId);
   }
 
   @Put('me/fandoms')
