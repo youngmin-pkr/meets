@@ -61,7 +61,7 @@ describe('다듬은 화면은 글자 크기를 기준표에서만 가져옵니�
   // 기호를 크게 그리는 곳(‹ › ⋯ →)만 숫자를 직접 씁니다.
   const symbols = /backText:|>[›⋯→]</;
 
-  it.each(['ui.tsx', 'screens/ChatScreens.tsx', 'screens/AppointmentScreens.tsx', 'screens/SafetyScreens.tsx', 'screens/CandidateScreens.tsx', 'screens/ProposalScreens.tsx', 'screens/InputFlowScreens.tsx', 'screens/TicketScreens.tsx', 'screens/VerifyScreen.tsx', 'screens/ProfileScreen.tsx', 'screens/FandomScreen.tsx', 'screens/ReadyScreen.tsx', 'screens/InfoScreens.tsx'])('%s', (file) => {
+  it.each(['ui.tsx', 'screens/ChatScreens.tsx', 'screens/AppointmentScreens.tsx', 'screens/SafetyScreens.tsx', 'screens/CandidateScreens.tsx', 'screens/ProposalScreens.tsx', 'screens/InputFlowScreens.tsx', 'screens/TicketScreens.tsx', 'screens/ReviewScreens.tsx', 'screens/VerifyScreen.tsx', 'screens/ProfileScreen.tsx', 'screens/FandomScreen.tsx', 'screens/ReadyScreen.tsx', 'screens/InfoScreens.tsx'])('%s', (file) => {
     const lines = readFileSync(`${__dirname}/../src/${file}`, 'utf8').split('\n');
     expect(lines.filter((l: string) => /fontSize: *[0-9]|fontSize: [^,}]*\? *[0-9]/.test(l) && !symbols.test(l))).toEqual([]);
   });

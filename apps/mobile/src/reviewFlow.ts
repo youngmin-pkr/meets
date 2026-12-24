@@ -52,3 +52,31 @@ export function toReviewInput(d: ReviewDraft): ReviewInput | null {
 
 /** 신고로 넘어간 '불편했어요' 후기 (칩 없이, 또 같이 가고 싶지 않음) */
 export const uncomfortableReview = (): ReviewInput => ({ overall: 'UNCOMFORTABLE', goodTags: [], badTags: [], again: 'NO', hideTarget: false });
+
+/** 다 보낸 뒤 화면의 글과 버튼. 가장 중요한 버튼 하나만 크게 둡니다. */
+export function reviewDoneView(o: { nick: string; mutual: boolean; wantsAgain: boolean; reported: boolean; group: boolean; nextTarget: string | null }): {
+  title: string;
+  body: string;
+  main: { label: string; to: 'NEXT' | 'TRUST' | 'EVENTS' };
+  sub: { label: string; to: 'TRUST' | 'EVENTS' } | null;
+} {
+  const next = o.nextTarget ? ({ label: `${o.nextTarget}님 후기도 남기기`, to: 'NEXT' } as const) : null;
+  if (o.reported) {
+    return {
+      title: '신고를 접수했어요',
+      body: '운영팀이 확인하고 있어요. 신고한 분의 정보는 **상대에게 공개되지 않아요.**',
+      main: next ?? { label: '확인했어요', to: 'EVENTS' },
+      sub: next ? { label: '나중에 할게요', to: 'EVENTS' } : null,
+    };
+  }
+  return {
+    title: o.mutual ? '서로 또 같이\n가고 싶어 해요' : '후기를 보냈어요',
+    body: o.mutual
+      ? `다음에 같은 행사에 가면 ${o.nick}을 **먼저 보여 드려요.**${o.group ? '' : ' 채팅도 계속 열려 있어요.'}`
+      : o.wantsAgain
+        ? `${o.nick}도 또 같이 가고 싶어 하면 알려 드릴게요.`
+        : '남겨 주신 내용은 다음 추천에 반영할게요.',
+    main: next ?? { label: '행사 더 보기', to: 'EVENTS' },
+    sub: next ? { label: '나중에 할게요', to: 'EVENTS' } : { label: '내 신뢰 단계 보기', to: 'TRUST' },
+  };
+}

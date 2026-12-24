@@ -350,13 +350,13 @@ export function ChoiceRow(props: { label: string; selected: boolean; onPress: ()
 }
 
 /** 둥근 칩 버튼 */
-export function Pill(props: { label: string; selected: boolean; onPress: () => void; disabled?: boolean }) {
+export function Pill(props: { label: string; selected: boolean; onPress: () => void; disabled?: boolean; /** 여러 개를 고르는 칩 */ multi?: boolean }) {
   return (
     <Pressable
       onPress={props.onPress}
       disabled={props.disabled}
-      accessibilityRole="button"
-      accessibilityState={{ selected: props.selected, disabled: props.disabled }}
+      accessibilityRole={props.multi ? 'checkbox' : 'button'}
+      accessibilityState={{ ...(props.multi ? { checked: props.selected } : { selected: props.selected }), disabled: props.disabled }}
       style={{
         minHeight: 44,
         justifyContent: 'center',
