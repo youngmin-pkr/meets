@@ -429,6 +429,7 @@ cd apps/server && ADMIN_LOGIN_ID=admin1 ADMIN_PASSWORD='10자-이상-비밀번�
 ## 색과 화면 구성 (2026-12-24 사용자 확인)
 
 - 색은 `apps/mobile/src/theme.ts` 한 곳에만 있습니다. 바탕은 옅은 회색, 카드는 흰색, 버튼과 고른 것은 검정이고, 색은 차분한 파랑 하나만 포인트로 씁니다.
+- 채팅 목록과 대화창 위쪽에는 약속 날짜·시간, 행사, 만나는 장소가 늘 보입니다. (`chatAppointment.ts`)
 - 약속은 `TicketCard`(티켓 모양)와 `ProgressSteps`(약속 잡기 → 전날 확인 → 만남)로 보여 줍니다.
 - 여러 줄 목록은 `ListCard` 흰 카드 하나에 담습니다. 겹친 두 동그라미(`Overlap`)는 앱을 나타내는 그림입니다.
 

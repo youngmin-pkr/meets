@@ -14,15 +14,17 @@ import {
   formatSeoulShort,
   POLICY_DEFAULTS,
   type AppointmentView,
+  type ChatAppointmentInfo,
   type ChatMessageView,
   type ChatSummary,
   type ChatView,
 } from '@meets/shared';
 import { api, ApiError } from '../api';
-import { LoadingBlock } from '../components';
+import { chatBadge, chatWhen, todayIso } from '../chatAppointment';
+import { Badge, LoadingBlock } from '../components';
 import { colors, fontSize } from '../theme';
 import { Body, ErrorText, keepWords, Page, PrimaryButton, styles, TabBar, TextButton, Title, TopBar, useKeyboardInset, type Tab } from '../ui';
-import { Avatar, dateText } from './ProposalScreens';
+import { Avatar } from './ProposalScreens';
 
 /** 새 메시지를 확인하는 간격 */
 export const CHAT_POLL_MS = 3000;
@@ -163,23 +165,27 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: keyboard }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingTop: 48, paddingBottom: 10, borderBottomWidth: 1.5, borderBottomColor: colors.border, backgroundColor: colors.white }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingTop: 48, paddingBottom: 6, backgroundColor: colors.white }}>
         <Pressable onPress={props.onBack} accessibilityRole="button" accessibilityLabel="이전 화면" style={[styles.back, { marginLeft: -10 }]}>
           <Text style={styles.backText}>‹</Text>
         </Pressable>
         {chat ? <Avatar c={chat.counterpart} size={36} /> : null}
         <View style={{ flex: 1, gap: 1 }}>
           <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{chat ? companionsLabel(chat) : ' '}</Text>
-          <Text numberOfLines={1} style={{ fontSize: fontSize.caption, color: colors.muted }}>{chat ? `${chat.event.name} · ${dateText(chat.date)} 약속` : ''}</Text>
         </View>
         <Pressable onPress={props.onRules} accessibilityRole="button" accessibilityLabel="채팅 규칙" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontSize: 20, fontWeight: '900', color: colors.ink, lineHeight: 22 }}>⋯</Text>
         </Pressable>
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.soft }}>
-        <Text style={[{ flex: 1, fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>연락처·SNS는 서로 알려 주지 않아도 만날 수 있어요.</Text>
-      </View>
+      {chat ? (
+        <View style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 14, borderBottomWidth: 1.5, borderBottomColor: colors.border, backgroundColor: colors.white }}>
+          <View style={{ padding: 14, borderRadius: 14, backgroundColor: colors.background }}>
+            <AppointmentInfo c={chat} />
+          </View>
+          <Text style={[{ paddingTop: 10, fontSize: fontSize.caption, textAlign: 'center', color: colors.muted }, keepWords]}>연락처·SNS는 서로 알려 주지 않아도 만날 수 있어요.</Text>
+        </View>
+      ) : null}
 
       <ScrollView
         ref={scroll}
@@ -360,6 +366,21 @@ export function ChatRulesScreen(props: {
   );
 }
 
+/** 어떤 행사에서 언제, 어디서 만나는지. 목록과 채팅 위쪽에서 똑같이 보입니다. */
+function AppointmentInfo({ c }: { c: ChatAppointmentInfo & { event: { name: string } } }) {
+  const badge = chatBadge(c, todayIso());
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={{ flex: 1, fontSize: fontSize.emphasis, fontWeight: '700', color: badge.active ? colors.accent : colors.muted }}>{chatWhen(c)}</Text>
+        <Badge label={badge.label} tone={badge.active ? 'highlight' : 'soft'} />
+      </View>
+      <Text numberOfLines={1} style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{c.event.name}</Text>
+      <Text numberOfLines={1} style={{ fontSize: fontSize.body, color: colors.body }}>{c.meetingSpotName}</Text>
+    </View>
+  );
+}
+
 /** 대화 목록 (아래쪽 메뉴의 '채팅') */
 export function ChatListScreen(props: { onOpen: (appointmentId: string) => void; onTab: (t: Tab) => void }) {
   const [chats, setChats] = useState<ChatSummary[] | null>(null);
@@ -378,30 +399,30 @@ export function ChatListScreen(props: { onOpen: (appointmentId: string) => void;
       <Title>채팅</Title>
       {chats === null && !error ? <LoadingBlock /> : null}
       {chats?.length === 0 ? <Body>제안을 수락해 약속이 생기면, 여기에서 대화할 수 있어요.</Body> : null}
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: 12 }}>
         {chats?.map((c) => (
           <Pressable
             key={c.appointmentId}
             onPress={() => props.onOpen(c.appointmentId)}
             accessibilityRole="button"
-            style={[styles.row, { padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: c.unread ? colors.ink : colors.border, backgroundColor: colors.white, opacity: c.open ? 1 : 0.7 }]}
+            style={{ gap: 14, padding: 16, borderRadius: 16, backgroundColor: colors.white }}
           >
-            <Avatar c={c.counterpart} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{companionsLabel(c)}</Text>
-                {!c.open ? <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>닫힘</Text> : null}
+            <AppointmentInfo c={c} />
+            <View style={{ height: 1, backgroundColor: colors.border }} />
+            <View style={styles.row}>
+              <Avatar c={c.counterpart} size={36} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{`${companionsLabel(c)}${c.open ? '' : ' · 채팅 닫힘'}`}</Text>
+                {c.lastMessage ? (
+                  <Text numberOfLines={1} style={{ fontSize: fontSize.body, fontWeight: c.unread ? '700' : '400', color: c.unread ? colors.ink : colors.muted }}>{`${c.lastMessage.mine ? '나: ' : ''}${c.lastMessage.body}`}</Text>
+                ) : null}
               </View>
-              <Text numberOfLines={1} style={{ fontSize: fontSize.caption, color: colors.muted }}>{`${c.event.name} · ${dateText(c.date)}`}</Text>
-              {c.lastMessage ? (
-                <Text numberOfLines={1} style={{ fontSize: fontSize.body, color: colors.body }}>{`${c.lastMessage.mine ? '나: ' : ''}${c.lastMessage.body}`}</Text>
+              {c.unread ? (
+                <View accessibilityLabel={`안 읽은 메시지 ${c.unread}개`} style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.onPrimary }}>{c.unread}</Text>
+                </View>
               ) : null}
             </View>
-            {c.unread ? (
-              <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.onPrimary }}>{c.unread}</Text>
-              </View>
-            ) : null}
           </Pressable>
         ))}
       </View>
