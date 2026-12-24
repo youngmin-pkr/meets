@@ -3,7 +3,8 @@
  * (시안: Home, ConfirmWait, ConfirmDayBefore, ConfirmPartner, ConfirmCancel, NoShow, NotifySettings)
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import {
   CANCEL_REASON_CODES,
   CANCEL_REASONS,
@@ -17,8 +18,8 @@ import {
   type NotificationView,
 } from '@meets/shared';
 import { api } from '../api';
-import { appointmentHeadline, appointmentMode } from '../appointmentMode';
-import { Badge, EmptyState, LoadingBlock } from '../components';
+import { APPOINTMENT_STEPS, appointmentHeadline, appointmentMode, appointmentStep } from '../appointmentMode';
+import { Badge, EmptyState, ListCard, ListRow, LoadingBlock, ProgressSteps, TicketCard } from '../components';
 import { colors, fontSize } from '../theme';
 import { Body, Card, ErrorText, keepWords, Page, Pill, PrimaryButton, styles, TextButton, Title, TopBar } from '../ui';
 import { Avatar, dateText, Row } from './ProposalScreens';
@@ -39,52 +40,24 @@ function Arrow({ color = colors.ink }: { color?: string }) {
 
 function StatusRow(props: { c?: AppointmentView['counterpart']; label: string; done: boolean; doneText: string; waitText: string }) {
   return (
-    <View style={[styles.row, { padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border }]}>
+    <View style={[styles.row, { minHeight: 60 }]}>
       {props.c ? (
         <Avatar c={props.c} size={36} />
       ) : (
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.lime }}>나</Text>
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }}>나</Text>
         </View>
       )}
       <Text style={{ flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{props.label}</Text>
-      {props.done ? <Badge label={`✓ ${props.doneText}`} tone="lime" /> : <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>{props.waitText}</Text>}
+      {props.done ? <Badge label={`✓ ${props.doneText}`} /> : <Text style={{ fontSize: fontSize.caption, fontWeight: '500', color: colors.muted }}>{props.waitText}</Text>}
     </View>
   );
 }
 
 function Note({ children }: { children: ReactNode }) {
   return (
-    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
+    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
       <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{children}</Text>
-    </View>
-  );
-}
-
-function Step(props: { n: string; title: string; text: string; done?: boolean; last?: boolean }) {
-  return (
-    <View style={{ flexDirection: 'row', gap: 14 }}>
-      <View style={{ alignItems: 'center' }}>
-        <View
-          style={{
-            width: 24,
-            height: 24,
-            borderRadius: 12,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: props.done ? colors.ink : colors.white,
-            borderWidth: props.done ? 0 : 2,
-            borderColor: props.n === '2' ? colors.primary : colors.border,
-          }}
-        >
-          <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: props.done ? colors.lime : props.n === '2' ? colors.primary : colors.muted }}>{props.done ? '✓' : props.n}</Text>
-        </View>
-        {props.last ? null : <View style={{ width: 2, flex: 1, minHeight: 20, backgroundColor: props.done ? colors.ink : colors.border }} />}
-      </View>
-      <View style={{ flex: 1, gap: 2, paddingBottom: 10 }}>
-        <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{props.title}</Text>
-        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{props.text}</Text>
-      </View>
     </View>
   );
 }
@@ -137,6 +110,7 @@ export function AppointmentScreen(props: {
   const today = todayIso();
   const head = appointmentHeadline(a, { justAccepted: props.justAccepted, today });
   const nick = companionsLabel(a);
+  const step = appointmentStep(mode);
   const cancelLink = a.actions.cancel ? <TextButton label="약속을 취소할래요" onPress={() => props.onCancel(a)} /> : null;
 
   let footer: ReactNode;
@@ -160,7 +134,7 @@ export function AppointmentScreen(props: {
     footer = askNoShow ? (
       <>
         <Text style={[styles.small, { textAlign: 'center' }, keepWords]}>만남이 끝나요. 바로 노쇼로 정해지지 않고, 양쪽 도착 기록을 함께 보고 판단해요.</Text>
-        <PrimaryButton dark label="네, 만남을 끝낼게요" loading={busy} onPress={() => act(() => api.reportNoShow(a.id))} />
+        <PrimaryButton label="네, 만남을 끝낼게요" loading={busy} onPress={() => act(() => api.reportNoShow(a.id))} />
         <TextButton label="조금 더 기다릴게요" onPress={() => setAskNoShow(false)} />
       </>
     ) : (
@@ -195,72 +169,56 @@ export function AppointmentScreen(props: {
   const closed = mode === 'CLOSED' || mode === 'ON_HOLD';
   return (
     <Page footer={footer}>
-      <View style={[styles.row, { minHeight: 44 }]}>
-        <TopBar label="내 약속" onBack={props.onBack} />
-        {!closed ? <Badge label={dDayLabel(a.day.date, today)} /> : null}
+      <TopBar label="내 약속" onBack={props.onBack} />
+
+      {step !== null ? <ProgressSteps labels={APPOINTMENT_STEPS} current={step} /> : null}
+
+      <View style={{ gap: 8 }}>
+        <Title>{head.title}</Title>
+        {head.body ? <Body>{head.body}</Body> : null}
       </View>
 
-      {mode === 'CONFIRM_NOW' || mode === 'WAITING_PARTNER' || mode === 'RESCHEDULE' ? (
-        <View style={{ gap: 8 }}>
-          <Title>{head.title}</Title>
-          <Body>{head.body}</Body>
-        </View>
-      ) : (
-        <View style={[styles.row, { padding: 14, borderRadius: 14, backgroundColor: closed ? colors.warnBg : colors.lime }]}>
-          <Avatar c={a.counterpart} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }, keepWords]}>{head.title}</Text>
-            {head.body ? <Text style={[{ fontSize: fontSize.body, color: colors.ink }, keepWords]}>{head.body}</Text> : null}
-          </View>
-        </View>
-      )}
+      <TicketCard
+        title={a.event.name}
+        date={dateText(a.day.date)}
+        badge={closed ? undefined : <Badge label={dDayLabel(a.day.date, today)} tone="highlight" />}
+        startTime={timeOf(a.startsAt)}
+        endTime={timeOf(a.endsAt)}
+        place={a.meetingSpot.name}
+        segments={a.segments.map((s) => s.label).join(', ') || '행사 시간 중'}
+        people={`${nick}과 함께`}
+      />
 
-      <View style={{ gap: 10, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
-        <Row label="행사" text={a.event.name} />
-        <Row label="날짜" text={`${dateText(a.day.date)} ${timeOf(a.startsAt)}–${timeOf(a.endsAt)}`} />
-        <Row label="구간" text={a.segments.map((s) => `${s.label} ${s.startTime}–${s.endTime}`).join(', ') || '행사 시간 중'} />
-        <Row label="장소" text={a.meetingSpot.name} />
-        <Row label="상대" text={nick} />
-      </View>
-
-      <Pressable
-        onPress={() => props.onChat(a.id)}
-        accessibilityRole="button"
-        style={[styles.row, { padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: a.unreadMessages ? colors.ink : colors.border, backgroundColor: colors.white }]}
-      >
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }}>{`${nick}과 대화하기`}</Text>
-          <Text style={[{ fontSize: fontSize.body, color: colors.muted }, keepWords]}>
-            {a.unreadMessages ? `안 읽은 메시지 ${a.unreadMessages}개` : closed ? '지난 대화를 볼 수 있어요' : '연락처 없이 앱 안에서 대화해요'}
-          </Text>
-        </View>
-        <Arrow />
-      </Pressable>
+      <ListCard>
+        <ListRow
+          title={`${nick}과 대화하기`}
+          body={a.unreadMessages ? `안 읽은 메시지 ${a.unreadMessages}개` : closed ? '지난 대화를 볼 수 있어요' : '연락처 없이 앱 안에서 대화해요'}
+          marked={a.unreadMessages > 0}
+          onPress={() => props.onChat(a.id)}
+        />
+      </ListCard>
 
       {mode === 'WAITING_DAY_BEFORE' ? (
-        <View>
-          <Text style={{ fontSize: fontSize.body, fontWeight: '700', marginBottom: 10 }}>앞으로 이렇게 진행돼요</Text>
-          <Step n="1" title="수락됨" text="지금 여기예요" done />
-          <Step n="2" title="전날 확정" text={`${formatSeoulShort(a.confirm.opensAt)}에 알림이 가요. 둘 다 '갈 수 있어요'를 누르면 확정돼요.`} />
-          <Step n="3" title="당일 만남" text={`약속 ${POLICY_DEFAULTS.APPOINTMENT_SOON_MINUTES / 60}시간 전에 한 번 더 알려드려요.`} last />
-        </View>
+        <Note>{`${formatSeoulShort(a.confirm.opensAt)}에 알림이 가요. 둘 다 '갈 수 있어요'를 누르면 확정돼요.`}</Note>
       ) : null}
 
       {mode === 'CONFIRM_NOW' || mode === 'WAITING_PARTNER' ? (
         <View style={{ gap: 8 }}>
           <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>지금 상태</Text>
+          <ListCard>
           <StatusRow label="내 확인" done={a.confirm.mine} doneText="갈 수 있어요" waitText="기다리는 중" />
           {a.companions.length > 1 ? (
             a.companions.map((c) => <StatusRow key={c.userId} c={c} label={`${c.nickname}님`} done={c.confirmed} doneText="갈 수 있어요" waitText="아직이에요" />)
           ) : (
             <StatusRow c={a.counterpart} label={nick} done={a.confirm.theirs} doneText="갈 수 있어요" waitText="아직이에요" />
           )}
+          </ListCard>
           <Card>
             <Text style={{ fontSize: fontSize.body, fontWeight: '900' }}>{`확인 마감 ${formatSeoulShort(a.confirm.deadline)}`}</Text>
             <Body>
               {a.companions.length > 1
-                ? '마감까지 확인하지 않은 사람은 약속에서 빠지고, 확인한 사람들끼리 계속해요. 한 쪽에 확인한 사람이 없으면 약속이 취소돼요.'
-                : '마감까지 둘 다 확인하지 않으면 약속이 자동으로 취소돼요. 확인한 사람의 신뢰 단계에는 영향이 없어요.'}
+                ? '마감까지 확인하지 않은 사람은 **약속에서 빠지고**, 확인한 사람들끼리 계속해요. 한 쪽에 확인한 사람이 없으면 약속이 취소돼요.'
+                : '마감까지 둘 다 확인하지 않으면 **약속이 자동으로 취소돼요.** 확인한 사람의 신뢰 단계에는 영향이 없어요.'}
             </Body>
             <Text style={styles.small}>{`아직 확인하지 않았으면 마감 ${POLICY_DEFAULTS.APPOINTMENT_CONFIRM_REMINDER_HOURS}시간 전에 한 번만 다시 알려 드려요.`}</Text>
           </Card>
@@ -270,6 +228,7 @@ export function AppointmentScreen(props: {
       {mode === 'CONFIRMED' || mode === 'MEETING' ? (
         <View style={{ gap: 8 }}>
           <Text style={{ fontSize: fontSize.body, fontWeight: '700' }}>도착 기록</Text>
+          <ListCard>
           <StatusRow label="내 도착" done={!!a.arrival.mine} doneText={a.arrival.mine ? `${timeOf(a.arrival.mine)} 도착` : ''} waitText="아직이에요" />
           {a.companions.length > 1 ? (
             a.companions.map((c) => (
@@ -278,6 +237,7 @@ export function AppointmentScreen(props: {
           ) : (
             <StatusRow c={a.counterpart} label={nick} done={!!a.arrival.theirs} doneText={a.arrival.theirs ? `${timeOf(a.arrival.theirs)} 도착` : ''} waitText="도착 기록 없음" />
           )}
+          </ListCard>
           {mode === 'CONFIRMED' && !a.actions.arrive ? (
             <Text style={[styles.small, keepWords]}>{`약속 ${POLICY_DEFAULTS.APPOINTMENT_ARRIVAL_OPEN_MINUTES}분 전부터 '도착했어요'를 누를 수 있어요.`}</Text>
           ) : null}
@@ -296,8 +256,10 @@ export function AppointmentScreen(props: {
               <Row label="바뀐 뒤" text={`${dateText(a.reschedule.newSchedule.date)} ${a.reschedule.newSchedule.startTime}–${a.reschedule.newSchedule.endTime}`} />
             </Card>
           ) : null}
-          <StatusRow label="내 확인" done={a.reschedule.mine} doneText="갈게요" waitText="기다리는 중" />
-          <StatusRow c={a.counterpart} label={nick} done={a.reschedule.theirs} doneText="갈게요" waitText="아직이에요" />
+          <ListCard>
+            <StatusRow label="내 확인" done={a.reschedule.mine} doneText="갈게요" waitText="기다리는 중" />
+            <StatusRow c={a.counterpart} label={nick} done={a.reschedule.theirs} doneText="갈게요" waitText="아직이에요" />
+          </ListCard>
           <Note>{`${formatSeoulShort(a.reschedule.deadline)}까지 정하지 못하면 보류돼요. 보류는 취소가 아니고 신뢰 단계에 영향이 없어요.`}</Note>
         </View>
       ) : null}
@@ -307,7 +269,7 @@ export function AppointmentScreen(props: {
       {a.actions.cancel ? (
         <Note>{`${formatSeoulShort(a.freeCancelUntil)}까지 취소하면 신뢰 단계에 영향이 없어요. 그 뒤의 취소나 무응답은 반영돼요.`}</Note>
       ) : null}
-      {!closed ? <Body>연락처는 공개되지 않아요. 약속에 대한 대화는 앱 안 채팅으로 해요.</Body> : null}
+      {!closed ? <Body>**연락처는 공개되지 않아요.** 약속에 대한 대화는 앱 안 채팅으로 해요.</Body> : null}
       <ErrorText message={error} />
     </Page>
   );
@@ -337,7 +299,7 @@ export function CancelAppointmentScreen(props: { appointment: AppointmentView; o
     <Page
       footer={
         <>
-          <PrimaryButton dark label="약속 취소하기" loading={busy} onPress={cancel} />
+          <PrimaryButton label="약속 취소하기" loading={busy} onPress={cancel} />
           <TextButton label="돌아가기" onPress={props.onBack} />
         </>
       }
@@ -353,7 +315,7 @@ export function CancelAppointmentScreen(props: { appointment: AppointmentView; o
           ))}
         </View>
       </View>
-      <View style={{ gap: 6, padding: 14, borderRadius: 12, backgroundColor: late ? colors.warnBg : colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
+      <View style={{ gap: 6, padding: 14, borderRadius: 12, backgroundColor: late ? colors.warnBg : colors.soft }}>
         <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>신뢰 단계에 미치는 영향</Text>
         <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
           {late
@@ -401,9 +363,9 @@ export function NotificationsScreen(props: {
             key={n.id}
             onPress={() => (n.appointmentId ? props.onAppointment(n.appointmentId) : n.eventId ? props.onEvent(n.eventId) : props.onProposals())}
             accessibilityRole="button"
-            style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: n.read ? 1.5 : 2, borderColor: n.read ? colors.border : colors.ink }}
+            style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderColor: n.read ? colors.white : colors.point }}
           >
-            <View style={{ width: 8, height: 8, marginTop: 6, borderRadius: 4, backgroundColor: n.read ? 'transparent' : colors.primary }} />
+            <View style={{ width: 8, height: 8, marginTop: 6, borderRadius: 4, backgroundColor: n.read ? 'transparent' : colors.point }} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }, keepWords]}>{n.title}</Text>
               <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{n.body}</Text>

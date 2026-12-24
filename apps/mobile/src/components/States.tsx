@@ -1,6 +1,8 @@
 /** 불러오는 중 · 비어 있음 · 오류를 모든 화면에서 같은 모양으로 보여 주는 조각 */
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
+import { Overlap } from './Overlap';
 import { keepWords, PrimaryButton } from '../ui';
 
 /** 불러오는 중: 빙글 도는 표시와 짧은 문장 */
@@ -26,15 +28,14 @@ export function EmptyState(props: { text: string; actionLabel?: string; onAction
         alignItems: 'center',
         padding: spacing.xxl,
         borderRadius: radius.lg,
-        borderWidth: 1.5,
-        borderStyle: 'dashed',
-        borderColor: colors.border,
+        backgroundColor: colors.white,
       }}
     >
+      <Overlap size={44} />
       <Text style={[{ fontSize: fontSize.body, lineHeight: 22, color: colors.body, textAlign: 'center' }, keepWords]}>{props.text}</Text>
       {props.actionLabel && props.onAction ? (
         <View style={{ alignSelf: 'stretch' }}>
-          <PrimaryButton label={props.actionLabel} onPress={props.onAction} dark />
+          <PrimaryButton label={props.actionLabel} onPress={props.onAction} />
         </View>
       ) : null}
     </View>
@@ -53,8 +54,6 @@ export function ErrorBanner(props: { message: string | null; onRetry?: () => voi
         padding: spacing.lg,
         borderRadius: radius.md,
         backgroundColor: colors.warnBg,
-        borderWidth: 1.5,
-        borderColor: colors.danger,
       }}
     >
       <Text style={[{ fontSize: fontSize.body, lineHeight: 21, fontWeight: fontWeight.medium, color: colors.ink }, keepWords]}>{props.message}</Text>

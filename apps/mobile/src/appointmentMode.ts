@@ -35,6 +35,25 @@ export function appointmentMode(a: AppointmentView): AppointmentMode {
   }
 }
 
+/** 약속이 지나가는 세 단계 */
+export const APPOINTMENT_STEPS = ['약속 잡기', '전날 확인', '만남'] as const;
+
+/** 지금 몇 번째 단계인지. 다시 정하는 중이거나 끝난 약속은 단계를 보이지 않습니다. */
+export function appointmentStep(mode: AppointmentMode): number | null {
+  switch (mode) {
+    case 'WAITING_DAY_BEFORE':
+      return 0;
+    case 'CONFIRM_NOW':
+    case 'WAITING_PARTNER':
+      return 1;
+    case 'CONFIRMED':
+    case 'MEETING':
+      return 2;
+    default:
+      return null;
+  }
+}
+
 /** 화면 위쪽 안내 (제목과 설명) */
 export function appointmentHeadline(a: AppointmentView, opts: { justAccepted?: boolean; today?: string } = {}): { title: string; body: string } {
   const nick = companionsLabel(a);

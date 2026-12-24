@@ -3,6 +3,8 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsIn,
+  IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
@@ -46,6 +48,15 @@ export class UpdateProfileDto {
   @IsString()
   @MaxLength(20)
   avatarColor: string;
+}
+
+export class ProfilePhotoDto {
+  @IsString()
+  @IsNotEmpty()
+  imageBase64: string;
+
+  @IsIn(['image/jpeg', 'image/png', 'image/webp'])
+  mimeType: string;
 }
 
 export class SetFandomsDto {

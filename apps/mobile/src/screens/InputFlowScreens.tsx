@@ -3,7 +3,8 @@
  * (1/5는 행사 선택)
  */
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../Text';
 import {
   describeEventDate,
   describeEventDateRange,
@@ -37,11 +38,11 @@ const TOTAL = 4;
 /** 화면 위의 행사 띠 (날짜 + 이름) */
 export function EventStrip({ event, dates }: { event: EventDetail; dates?: string[] }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.ink }}>
-      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.lime, color: colors.ink }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.white, color: colors.accent }}>
         {describeEventDateRange(dates ?? event.days.map((d) => d.date))}
       </Text>
-      <Text style={[{ flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.white }, keepWords]} numberOfLines={2}>
+      <Text style={[{ flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.ink }, keepWords]} numberOfLines={2}>
         {event.name}
       </Text>
     </View>
@@ -67,7 +68,7 @@ export function ScheduleScreen(props: {
     <Page footer={<PrimaryButton label="다음" onPress={props.onNext} disabled={!scheduleReady(draft, event)} />}>
       <StepHeader step={1} total={TOTAL} onBack={props.onBack} />
       <Title>{'그날 일정을\n알려주세요'}</Title>
-      <Body>같이할 구간만 골라도 돼요. 나머지는 혼자 즐기세요.</Body>
+      <Body>**같이할 구간만** 골라도 돼요. 나머지는 혼자 즐기세요.</Body>
       <EventStrip event={event} dates={days.map((d) => d.date)} />
 
       {multi ? (
@@ -105,7 +106,7 @@ export function ScheduleScreen(props: {
       {active && plan ? (
         <>
           {multi ? (
-            <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>
+            <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.accent }}>
               {(() => {
                 const { month, day, weekday } = describeEventDate(active.date);
                 return `${month}월 ${day}일 (${weekday}) 일정`;
@@ -137,11 +138,11 @@ export function ScheduleScreen(props: {
                 return (
                   <View
                     key={s.id}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.white }}
                   >
-                    <Text style={{ width: 52, fontSize: fontSize.body, fontWeight: '900', color: colors.primary }}>{s.startTime}</Text>
+                    <Text style={{ width: 52, fontSize: fontSize.body, fontWeight: '900', color: colors.accent }}>{s.startTime}</Text>
                     <Text style={[{ flex: 1, fontSize: fontSize.body, color: colors.ink }, keepWords]}>{`${s.label}\n${s.startTime}–${s.endTime}`}</Text>
-                    <View style={{ flexDirection: 'row', borderRadius: 10, overflow: 'hidden', borderWidth: 1.5, borderColor: colors.ink }}>
+                    <View style={{ flexDirection: 'row', borderRadius: 10, overflow: 'hidden', backgroundColor: colors.soft }}>
                       {[true, false].map((v) => (
                         <Text
                           key={String(v)}
@@ -155,8 +156,8 @@ export function ScheduleScreen(props: {
                             textAlign: 'center',
                             fontSize: fontSize.body,
                             fontWeight: together === v ? '700' : '500',
-                            backgroundColor: together === v ? colors.ink : colors.white,
-                            color: together === v ? colors.white : colors.ink,
+                            backgroundColor: together === v ? colors.primary : colors.soft,
+                            color: together === v ? colors.onPrimary : colors.muted,
                           }}
                         >
                           {v ? '같이' : '혼자'}
@@ -195,7 +196,7 @@ export function QuestionsScreen(props: {
   return (
     <Page footer={<PrimaryButton label={props.nextLabel ?? '다음'} onPress={props.onNext} disabled={!answersReady(props.answers)} />}>
       <StepHeader step={props.step} total={TOTAL} onBack={props.onBack} />
-      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>{props.tag}</Text>
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.accent }}>{props.tag}</Text>
       <Title>{props.title}</Title>
       {props.questions.map((q, i) => (
         <View key={q.id} style={{ gap: 8 }}>
@@ -239,9 +240,9 @@ export function MustScreen(props: {
   return (
     <Page footer={<PrimaryButton label="후보 보러 가기" onPress={props.onSubmit} loading={props.saving} />}>
       <StepHeader step={4} total={TOTAL} onBack={props.onBack} />
-      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>필수 조건</Text>
+      <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.accent }}>필수 조건</Text>
       <Title>{'이것만은\n꼭 지켜주세요'}</Title>
-      <Body>여기서 고른 조건이 어긋나는 사람은 후보에 나타나지 않아요.</Body>
+      <Body>조건이 어긋나는 사람은 **후보에 나타나지 않아요.**</Body>
 
       <View style={{ gap: 12 }}>
         <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>Q6 · 함께할 상대의 범위</Text>
@@ -269,7 +270,7 @@ export function MustScreen(props: {
         <Text style={styles.small}>내가 고른 약속을 상대도 골랐을 때만 후보로 보여 드려요.</Text>
       </View>
 
-      <View style={{ padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
+      <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
         <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
           후보 목록은 티켓 인증 전에도 볼 수 있어요. 제안은 같은 행사 티켓 인증을 마친 뒤 보낼 수 있어요.
         </Text>

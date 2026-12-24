@@ -3,7 +3,8 @@
  * 일행은 성인 2~4명이고, 전원이 입력을 마치면 후보가 열려요.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Share, Text, TextInput, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   PARTY_STATUS_LABELS,
   describeRemaining,
@@ -23,7 +24,7 @@ import { ProposalComposer } from './ProposalScreens';
 function Dot({ initial, color }: { initial: string; color: string }) {
   return (
     <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontSize: 16, fontWeight: '900', color: colors.lime }}>{initial}</Text>
+      <Text style={{ fontSize: 16, fontWeight: '900', color: colors.ink }}>{initial}</Text>
     </View>
   );
 }
@@ -38,7 +39,7 @@ function ReadyBadge({ ready }: { ready: boolean }) {
         paddingVertical: 3,
         borderRadius: 12,
         overflow: 'hidden',
-        backgroundColor: ready ? colors.lime : colors.warnBg,
+        backgroundColor: ready ? colors.highlight : colors.soft,
         color: colors.ink,
       }}
     >
@@ -49,7 +50,7 @@ function ReadyBadge({ ready }: { ready: boolean }) {
 
 function Note({ children }: { children: string }) {
   return (
-    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
+    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
       <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{children}</Text>
     </View>
   );
@@ -60,8 +61,8 @@ function PartyProposalCard(props: { party: PartyView; busy: boolean; onAct: (fn:
   const pr = props.party.proposal!;
   const draft = pr.status === 'DRAFT';
   return (
-    <View style={{ gap: 10, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
-      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>
+    <View style={{ gap: 10, padding: 16, borderRadius: 16, backgroundColor: colors.white }}>
+      <Text style={{ fontSize: 12, fontWeight: '700', color: colors.accent }}>
         {draft ? '일행 제안 · 동의를 모으는 중' : `일행 제안 · ${pr.receiver.nickname}님의 답을 기다리는 중`}
       </Text>
       <View style={[styles.row, { gap: 10 }]}>
@@ -88,7 +89,7 @@ function PartyProposalCard(props: { party: PartyView; busy: boolean; onAct: (fn:
             <PrimaryButton label="동의하기" loading={props.busy} onPress={() => props.onAct(() => api.agreeProposal(pr.id))} />
           </View>
           <View style={{ flex: 1 }}>
-            <PrimaryButton dark label="동의하지 않아요" disabled={props.busy} onPress={() => props.onAct(() => api.declineProposal(pr.id))} />
+            <PrimaryButton soft label="동의하지 않아요" disabled={props.busy} onPress={() => props.onAct(() => api.declineProposal(pr.id))} />
           </View>
         </View>
       ) : null}
@@ -173,7 +174,7 @@ export function PartyScreen(props: {
   } else if (!me.ready) {
     footer = <PrimaryButton label="내 일정·티켓 입력하러 가기" onPress={() => props.onInput(party.event.id)} />;
   } else if (party.actions.proceedWithout) {
-    footer = <PrimaryButton dark label="입력 안 한 친구 빼고 진행" loading={busy} onPress={() => run(() => api.proceedParty(party.id))} />;
+    footer = <PrimaryButton label="입력 안 한 친구 빼고 진행" loading={busy} onPress={() => run(() => api.proceedParty(party.id))} />;
   }
 
   return (
@@ -182,7 +183,7 @@ export function PartyScreen(props: {
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
         <Title>{party.event.name}</Title>
       </View>
-      <Text style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: '900', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.ink, color: colors.lime }}>
+      <Text style={{ alignSelf: 'flex-start', fontSize: 12, fontWeight: '900', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.soft, color: colors.accent }}>
         {PARTY_STATUS_LABELS[party.status]}
       </Text>
       <Body>{party.guide}</Body>
@@ -190,7 +191,7 @@ export function PartyScreen(props: {
       <View style={{ gap: 8 }}>
         <Text style={{ fontSize: 13, fontWeight: '700' }}>{`일행 ${party.members.length} / ${party.maxSize}명`}</Text>
         {party.members.map((m) => (
-          <View key={m.userId} style={[styles.row, { gap: 12, padding: 12, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }]}>
+          <View key={m.userId} style={[styles.row, { gap: 12, padding: 12, borderRadius: 14, backgroundColor: colors.white }]}>
             <Dot initial={m.avatarInitial} color={m.avatarColor} />
             <View style={{ flex: 1 }}>
               <Text style={[{ fontSize: 15, fontWeight: '700', color: colors.ink }, keepWords]}>{`${m.nickname}${m.isMe ? ' (나)' : ''}`}</Text>
@@ -222,13 +223,13 @@ export function PartyScreen(props: {
       {confirm === 'LEAVE' ? (
         <Card>
           <Body>일행에서 빠질까요? 남은 사람끼리 계속해요. 한 명만 남으면 일행이 풀려요.</Body>
-          <PrimaryButton dark label="네, 빠질게요" loading={busy} onPress={() => run(async () => { await api.leaveParty(party.id); props.onBack(); })} />
+          <PrimaryButton label="네, 빠질게요" loading={busy} onPress={() => run(async () => { await api.leaveParty(party.id); props.onBack(); })} />
           <TextButton label="아니에요" onPress={() => setConfirm(null)} />
         </Card>
       ) : confirm === 'DISBAND' ? (
         <Card>
           <Body>일행을 풀까요? 모든 사람이 일행에서 나가게 돼요.</Body>
-          <PrimaryButton dark label="네, 풀게요" loading={busy} onPress={() => run(async () => { await api.disbandParty(party.id); props.onBack(); })} />
+          <PrimaryButton label="네, 풀게요" loading={busy} onPress={() => run(async () => { await api.disbandParty(party.id); props.onBack(); })} />
           <TextButton label="아니에요" onPress={() => setConfirm(null)} />
         </Card>
       ) : (
@@ -270,7 +271,7 @@ export function PartyCandidatesScreen(props: { party: PartyView; onBack: () => v
           <Text style={{ fontSize: 14, fontWeight: '700' }}>왜 잘 맞나요?</Text>
           <Body>{detail.reasons.tempo}</Body>
           <Body>{detail.reasons.immersion}</Body>
-          <Body>{`겹치는 시간 · ${detail.reasons.time}`}</Body>
+          <Body>{`겹치는 시간 · **${detail.reasons.time}**`}</Body>
         </Card>
         <ProposalComposer
           event={event}
@@ -314,7 +315,7 @@ export function PartyListScreen(props: { onBack: () => void; onOpen: (party: Par
       <Title>내 일행</Title>
       {list && list.length === 0 ? <Body>아직 일행이 없어요. 행사의 후보 화면에서 일행을 만들거나, 친구가 보낸 링크로 합류할 수 있어요.</Body> : null}
       {list?.map((p) => (
-        <Pressable key={p.id} onPress={() => props.onOpen(p)} accessibilityRole="button" style={[styles.row, { padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }]}>
+        <Pressable key={p.id} onPress={() => props.onOpen(p)} accessibilityRole="button" style={[styles.row, { padding: 14, borderRadius: 14, backgroundColor: colors.white }]}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.ink }, keepWords]}>{p.event.name}</Text>
             <Text style={styles.small}>{`${PARTY_STATUS_LABELS[p.status]} · ${p.members.map((m) => m.nickname).join(', ')}`}</Text>
@@ -395,7 +396,7 @@ export function PartyJoinScreen(props: { onBack: () => void; onJoined: (party: P
         <Card>
           <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.ink }, keepWords]}>{preview.event.name}</Text>
           <Body>{`${preview.leaderNickname}님의 일행 · ${preview.memberCount} / ${preview.maxSize}명`}</Body>
-          {preview.problem ? <Text style={[{ fontSize: 13, color: colors.primary, fontWeight: '700' }, keepWords]}>{preview.problem}</Text> : null}
+          {preview.problem ? <Text style={[{ fontSize: 13, color: colors.danger, fontWeight: '700' }, keepWords]}>{preview.problem}</Text> : null}
         </Card>
       ) : null}
       <ErrorText message={error} />

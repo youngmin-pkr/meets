@@ -4,7 +4,8 @@
  * 나를 뺀 대기 인원이 5명이 되면 후보 목록이 열려요.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../Text';
 import {
   immersionQuestions,
   TEMPO_QUESTIONS,
@@ -29,7 +30,7 @@ const hm = (iso: string) => {
 
 function Note({ children }: { children: string }) {
   return (
-    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
+    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
       <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{children}</Text>
     </View>
   );
@@ -40,7 +41,7 @@ function Dots({ count, min }: { count: number; min: number }) {
   return (
     <View style={[styles.row, { gap: 6 }]}>
       {Array.from({ length: min }, (_, i) => (
-        <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: i < count ? colors.primary : colors.border }} />
+        <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: i < count ? colors.point : colors.border }} />
       ))}
       <Text style={{ marginLeft: 6, fontSize: 13, fontWeight: '700', color: colors.ink }}>{`${Math.min(count, min)} / ${min}명`}</Text>
     </View>
@@ -211,7 +212,7 @@ export function InstantScreen(props: { eventId: string; onBack: () => void; onSe
       ) : (
         <>
           <Card>
-            <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>행사장에 있다고 알렸어요</Text>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accent }}>행사장에 있다고 알렸어요</Text>
             <Text style={styles.small}>{`${hm(mine.until!)}까지 켜져 있어요`}</Text>
             <Dots count={waiting.count} min={waiting.min} />
             <Body>{waiting.open ? '지금 만날 수 있는 사람이 모였어요.' : `지금 만날 수 있는 사람이 ${waiting.min}명이 되면 후보를 보여 드려요. 알림으로도 알려 드릴게요.`}</Body>
@@ -227,7 +228,7 @@ export function InstantScreen(props: { eventId: string; onBack: () => void; onSe
             </View>
           ) : null}
           <TextButton label="이제 끌게요" onPress={() => run(() => api.turnOffInstant(props.eventId))} />
-          <PrimaryButton dark label="한 번 더 60분 켜기" loading={busy} onPress={() => run(() => api.turnOnInstant(props.eventId))} />
+          <PrimaryButton label="한 번 더 60분 켜기" loading={busy} onPress={() => run(() => api.turnOnInstant(props.eventId))} />
         </>
       )}
       <ErrorText message={error} />

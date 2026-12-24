@@ -1,6 +1,7 @@
 /** 운영자 권한 (12-5단계): 주는 일은 관리자 두 명, 거두는 일은 한 명 */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   ADMIN_GRANT_LABELS,
   ADMIN_PASSWORD_MIN_LENGTH,
@@ -102,7 +103,7 @@ export function AdminsView() {
     return (
       <View style={{ gap: 8, paddingTop: 10, borderTopWidth: 1.5, borderTopColor: colors.border }}>
         {a.openReports > 0 ? (
-          <Text style={[{ fontSize: 13, fontWeight: '700', color: colors.primary }, keepWords]}>
+          <Text style={[{ fontSize: 13, fontWeight: '700', color: colors.accent }, keepWords]}>
             처리 중인 신고 {a.openReports}건을 맡고 있어요. {roleLocked ? '역할은 신고를 끝낸 뒤에 바꿀 수 있고, ' : ''}계정을 끄면 다른 담당자가 '신고 처리'에서 넘겨받아야 해요.
           </Text>
         ) : null}
@@ -138,7 +139,7 @@ export function AdminsView() {
       <Text style={{ fontSize: 22, fontWeight: '900', color: colors.ink }}>운영자 권한</Text>
       <Text style={[{ fontSize: 13, color: colors.muted }, keepWords]}>권한을 주는 일은 다른 관리자가 확정해야 적용돼요. 거두는 일은 바로 적용돼요.</Text>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{notice}</Text> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>{error}</Text> : null}
       {!view && !error ? <ActivityIndicator color={colors.ink} /> : null}
 
       {view?.pending.length ? <Text style={heading}>확정을 기다리는 제안</Text> : null}

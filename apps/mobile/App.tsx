@@ -59,9 +59,14 @@ import { PartyCandidatesScreen, PartyJoinScreen, PartyListScreen, PartyScreen } 
 import { ReportScreen, ReviewAgainScreen, ReviewDoneScreen, ReviewPickScreen, ReviewStartScreen } from './src/screens/ReviewScreens';
 import { chooseOverall, initialReviewDraft, type ReviewDraft } from './src/reviewFlow';
 import type { Tab } from './src/ui';
+import { useFonts } from 'expo-font';
+import { FONTS } from './src/fonts';
 import { swipeBackTarget } from './src/swipeBack';
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts(FONTS);
+  // 글꼴을 못 읽어도 기기 글꼴로 계속 쓸 수 있습니다.
+  const fontsReady = fontsLoaded || fontError !== null;
   const [config, setConfig] = useState<SignupConfig | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>('WELCOME');
@@ -314,7 +319,7 @@ export default function App() {
     setScreen('WELCOME');
   }
 
-  if (!config) {
+  if (!config || !fontsReady) {
     return (
       <Page footer={loadError ? <PrimaryButton label="다시 시도" onPress={loadConfig} /> : undefined}>
         {loadError ? (
@@ -354,7 +359,7 @@ export default function App() {
         {screen === 'UNDER_MIN_AGE' && <UnderMinAgeScreen signupMinAge={config.signupMinAge} onDone={backToWelcome} />}
         {screen === 'TEEN_NOT_YET' && <TeenNotYetScreen onDone={backToWelcome} />}
         {screen === 'ACCOUNT_UNAVAILABLE' && <AccountUnavailableScreen onDone={backToWelcome} />}
-        {screen === 'PROFILE' && <ProfileScreen config={config} onDone={afterSave} />}
+        {screen === 'PROFILE' && <ProfileScreen config={config} me={me} onDone={afterSave} />}
         {screen === 'FANDOM' && (
           <FandomScreen config={config} onBack={() => setScreen('PROFILE')} onDone={afterSave} />
         )}
@@ -439,6 +444,8 @@ export default function App() {
           <MyPageScreen
             nickname={me?.nickname ?? ''}
             avatarInitial={me?.avatarInitial ?? null}
+            photo={me?.photo ?? null}
+            onMe={setMe}
             onTab={goTab}
             onTrust={() => setScreen('TRUST')}
             onBlocks={() => setScreen('BLOCKS')}

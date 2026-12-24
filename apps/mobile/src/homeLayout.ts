@@ -1,11 +1,11 @@
 /**
  * 홈의 '오늘 할 일'을 어떤 순서와 색으로 보여 줄지 정하는 규칙 (화면 코드와 분리해서 테스트합니다)
  * - 급한 순서: 일행 제안 동의 > 약속 할 일 > 즉석 제안
- * - 빨간 카드는 한 번에 하나만 씁니다. (2026-12-01 사용자 확인)
+ * - 눈에 띄는 파란 카드는 한 번에 하나만 씁니다. (2026-12-01 사용자 확인, 색은 2026-12-24 변경)
  */
 
 export type HomeTaskKind = 'CONSENT' | 'APPOINTMENT' | 'INSTANT';
-export type HomeTaskTone = 'primary' | 'ink' | 'plain';
+export type HomeTaskTone = 'highlight' | 'soft' | 'plain';
 
 export interface HomeTaskSource {
   kind: HomeTaskKind;
@@ -32,10 +32,10 @@ export function buildHomeTasks(sources: HomeTaskSource[]): HomeTask[] {
     .sort((a, b) => PRIORITY[a.s.kind] - PRIORITY[b.s.kind] || a.i - b.i)
     .map((x) => x.s);
   return sorted.map((s, index) => {
-    if (s.kind === 'INSTANT') return { ...s, tone: 'ink' as const, eyebrow: '지금 갈래요' };
-    // 해야 하는 일 중 가장 급한 하나만 빨강, 나머지는 흰 바탕
+    if (s.kind === 'INSTANT') return { ...s, tone: 'soft' as const, eyebrow: '지금 갈래요' };
+    // 해야 하는 일 중 가장 급한 하나만 옅은 파랑, 나머지는 흰 바탕
     const firstRequired = sorted.findIndex((x) => x.kind !== 'INSTANT') === index;
-    return { ...s, tone: firstRequired ? ('primary' as const) : ('plain' as const) };
+    return { ...s, tone: firstRequired ? ('highlight' as const) : ('plain' as const) };
   });
 }
 
@@ -44,7 +44,7 @@ export function splitHomeTasks(tasks: HomeTask[], expanded: boolean): { shown: H
   return { shown: tasks.slice(0, HOME_TASKS_SHOWN), hiddenCount: tasks.length - HOME_TASKS_SHOWN };
 }
 
-/** '받은 제안·보낸 제안' 줄: 답해야 할 제안이 있을 때만 눈에 띄는 색 */
-export function proposalSummary(received: number, sent: number): { tone: 'lime' | 'plain'; title: string } {
-  return { tone: received > 0 ? 'lime' : 'plain', title: `받은 제안 ${received}건 · 보낸 제안 ${sent}건` };
+/** '받은 제안·보낸 제안' 줄: 답해야 할 제안이 있을 때만 점으로 알립니다 */
+export function proposalSummary(received: number, sent: number): { marked: boolean; title: string } {
+  return { marked: received > 0, title: `받은 제안 ${received}건 · 보낸 제안 ${sent}건` };
 }

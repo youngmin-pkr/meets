@@ -102,6 +102,16 @@ describe('데모: 별명', () => {
   });
 });
 
+describe('데모: 프로필 사진', () => {
+  it('고르고, 바꾸고, 지울 수 있다', async () => {
+    const backend = await signedUp();
+    expect((await backend.getMe()).photo).toBeNull();
+    expect((await backend.setPhoto('QUJD', 'image/png')).photo).toBe('data:image/png;base64,QUJD');
+    expect((await backend.removePhoto()).photo).toBeNull();
+    await expect(backend.setPhoto('QUJD', 'image/gif')).rejects.toMatchObject({ code: 'IMAGE_INVALID' });
+  });
+});
+
 describe('데모: 팬덤과 알림', () => {
   test('별명 전에는 팬덤을 고를 수 없다', async () => {
     const backend = await signedUp();

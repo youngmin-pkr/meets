@@ -29,31 +29,24 @@ describe('디자인 기준표', () => {
     expect([radius.sm, radius.md, radius.lg]).toEqual([8, 12, 16]);
   });
 
-  it('기존 색 값은 바뀌지 않았습니다', () => {
-    expect(colors).toMatchObject({
-      background: '#FAF8F4',
-      ink: '#1B1A22',
-      primary: '#C93A22',
-      lime: '#D7F26B',
-      border: '#E3DED5',
-      muted: '#6A6670',
-      body: '#4A4650',
-      white: '#FFFFFF',
-      warnBg: '#FBE3DD',
-    });
+  it('색은 사용자가 고른 회색 바탕, 검정 버튼, 파란 포인트입니다', () => {
+    expect(colors).toMatchObject({ background: '#F5F6F8', primary: '#1A1C20', point: '#5078D8', highlight: '#E4ECFB' });
   });
 
   it.each([
     ['본문 글자 / 바탕', colors.body, colors.background],
     ['보조 글자 / 바탕', colors.muted, colors.background],
-    ['보조 글자 / 흰 카드', colors.muted, colors.white],
-    ['흰 글자 / 빨강 버튼', colors.white, colors.primary],
-    ['흰 글자 / 검정 버튼', colors.white, colors.ink],
-    ['연두 글자 / 검정 바탕', colors.lime, colors.ink],
-    ['검정 글자 / 연두 바탕', colors.ink, colors.lime],
-    ['어두운 바탕 보조 글자', colors.onDark, colors.ink],
+    ['보조 글자 / 회색 칸', colors.muted, colors.soft],
+    ['버튼 글자 / 검정 버튼', colors.onPrimary, colors.primary],
+    ['흰 글자 / 파란 표시', colors.white, colors.accent],
+    ['본문 글자 / 옅은 파란 카드', colors.body, colors.highlight],
+    ['파란 글자 / 옅은 파란 카드', colors.accent, colors.highlight],
+    ['파란 글자 / 바탕', colors.accent, colors.background],
+    ['파란 글자 / 회색 칸', colors.accent, colors.soft],
+    ['검정 글자 / 내 말풍선', colors.ink, colors.tint],
     ['검정 글자 / 오류 상자', colors.ink, colors.warnBg],
     ['오류 글자 / 바탕', colors.danger, colors.background],
+    ['오류 글자 / 오류 상자', colors.danger, colors.warnBg],
   ])('글자 대비가 4.5 이상입니다: %s', (_name, fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
@@ -68,7 +61,7 @@ describe('다듬은 화면은 글자 크기를 기준표에서만 가져옵니�
   // 기호를 크게 그리는 곳(‹ › ⋯ →)만 숫자를 직접 씁니다.
   const symbols = /backText:|>[›⋯→]</;
 
-  it.each(['ui.tsx', 'screens/ChatScreens.tsx', 'screens/AppointmentScreens.tsx', 'screens/SafetyScreens.tsx', 'screens/CandidateScreens.tsx', 'screens/ProposalScreens.tsx', 'screens/InputFlowScreens.tsx', 'screens/TicketScreens.tsx'])('%s', (file) => {
+  it.each(['ui.tsx', 'screens/ChatScreens.tsx', 'screens/AppointmentScreens.tsx', 'screens/SafetyScreens.tsx', 'screens/CandidateScreens.tsx', 'screens/ProposalScreens.tsx', 'screens/InputFlowScreens.tsx', 'screens/TicketScreens.tsx', 'screens/VerifyScreen.tsx', 'screens/ProfileScreen.tsx', 'screens/FandomScreen.tsx', 'screens/ReadyScreen.tsx', 'screens/InfoScreens.tsx'])('%s', (file) => {
     const lines = readFileSync(`${__dirname}/../src/${file}`, 'utf8').split('\n');
     expect(lines.filter((l: string) => /fontSize: *[0-9]|fontSize: [^,}]*\? *[0-9]/.test(l) && !symbols.test(l))).toEqual([]);
   });

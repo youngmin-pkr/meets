@@ -9,13 +9,13 @@ export interface Palette {
   text: string;
 }
 
-/** 행사 종류별 색 (시안의 색만 사용) */
+/** 행사 종류별 색 (기준표의 연한 색만 사용, 글자는 모두 검정) */
 export const EVENT_ART_PALETTES: Record<EventType, Palette> = {
-  CONCERT: { bg: colors.ink, shape: colors.primary, accent: colors.lime, text: colors.white },
-  FESTIVAL: { bg: colors.primary, shape: colors.lime, accent: colors.ink, text: colors.white },
-  EXHIBITION: { bg: colors.lime, shape: colors.ink, accent: colors.white, text: colors.ink },
-  POPUP: { bg: colors.warnBg, shape: colors.primary, accent: colors.ink, text: colors.ink },
-  EXPO: { bg: colors.white, shape: colors.ink, accent: colors.primary, text: colors.ink },
+  CONCERT: { bg: colors.tint, shape: colors.point, accent: colors.white, text: colors.ink },
+  FESTIVAL: { bg: colors.highlight, shape: colors.tint, accent: colors.point, text: colors.ink },
+  EXHIBITION: { bg: colors.soft, shape: colors.white, accent: colors.point, text: colors.ink },
+  POPUP: { bg: colors.soft, shape: colors.tint, accent: colors.point, text: colors.ink },
+  EXPO: { bg: colors.white, shape: colors.soft, accent: colors.point, text: colors.ink },
 };
 
 /** 행사 이름으로 도형 배치를 고릅니다. (같은 행사는 항상 같은 그림, 어느 기기에서나 같음) */

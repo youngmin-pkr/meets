@@ -3,7 +3,8 @@
  * (시안: Candidates, NoCandidates, Detail, NoCandAlert)
  */
 import { useEffect, useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
+import { Text } from '../Text';
 import {
   ATTENDANCE_GRADE_LABELS,
   type AttendanceGrade,
@@ -31,29 +32,29 @@ const shortDate = (iso: string) => {
 function Avatar({ initial, color, size = 40 }: { initial: string; color: string; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontSize: size * 0.4, fontWeight: '900', color: colors.lime }}>{initial}</Text>
+      <Text style={{ fontSize: size * 0.4, fontWeight: '900', color: colors.ink }}>{initial}</Text>
     </View>
   );
 }
 
 function badges(c: CandidateCard, multiDay: boolean) {
   const list: Array<{ label: string; tone: BadgeTone }> = [
-    { label: c.tempoGap === 0 ? '템포 일치' : `템포 ${c.tempoGap}단계 차이`, tone: c.tempoGap === 0 ? 'lime' : 'line' },
+    { label: c.tempoGap === 0 ? '템포 일치' : `템포 ${c.tempoGap}단계 차이`, tone: c.tempoGap === 0 ? 'highlight' : 'line' },
     {
       label: c.immersionGap === 0 ? '몰입도 일치' : `몰입도 ${c.immersionGap}단계 차이`,
-      tone: c.immersionGap === 0 ? 'lime' : c.shortStart ? 'warn' : 'line',
+      tone: c.immersionGap === 0 ? 'highlight' : c.shortStart ? 'warn' : 'line',
     },
   ];
   if (multiDay) list.push({ label: `${c.overlaps.map((o) => shortDate(o.date).split(' ')[0]).join(' · ')} 겹침`, tone: 'line' });
-  if (c.sameFan) list.push({ label: '같은 팬', tone: 'ink' });
-  if (c.trusted) list.push({ label: '쌓인 신뢰', tone: 'ink' });
+  if (c.sameFan) list.push({ label: '같은 팬', tone: 'soft' });
+  if (c.trusted) list.push({ label: '쌓인 신뢰', tone: 'soft' });
   return list;
 }
 
 function GradeBadge({ grade }: { grade: AttendanceGrade | null }) {
   if (!grade) return <Text style={styles.small}>티켓 인증 전</Text>;
   return grade === 'VERIFIED' ? (
-    <Badge label={`✓ ${ATTENDANCE_GRADE_LABELS.VERIFIED}`} tone="lime" />
+    <Badge label={`✓ ${ATTENDANCE_GRADE_LABELS.VERIFIED}`} tone="highlight" />
   ) : (
     <Badge label={ATTENDANCE_GRADE_LABELS.PLANNED} tone="line" />
   );
@@ -66,16 +67,16 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${c.nickname} 후보 자세히 보기`}
-      style={{ gap: 10, padding: 14, borderRadius: 16, borderWidth: highlight ? 2 : 1.5, borderColor: highlight ? colors.ink : colors.border, backgroundColor: colors.white }}
+      style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: highlight ? colors.point : colors.white, backgroundColor: colors.white }}
     >
       <View style={[styles.row, { gap: 10 }]}>
         <Avatar initial={c.avatarInitial} color={c.avatarColor} />
         <View style={{ flex: 1, gap: 4, alignItems: 'flex-start' }}>
           <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }}>{c.nickname}</Text>
           {showGrade ? <GradeBadge grade={c.grade} /> : null}
-          {c.reunion ? <Badge label="서로 또 같이 가고 싶어 했어요" tone="lime" /> : null}
+          {c.reunion ? <Badge label="서로 또 같이 가고 싶어 했어요" tone="highlight" /> : null}
         </View>
-        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>자세히 ›</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '500', color: colors.muted }}>자세히 ›</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {badges(c, multiDay).map((b) => (
@@ -85,11 +86,11 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
       {best ? (
         <View style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: fontSize.body, color: colors.body }}>{`겹치는 시간 ${formatMinutes(best.minutes)}${multiDay ? ` (${shortDate(best.date)})` : ''}`}</Text>
+            <Body>{`겹치는 시간 **${formatMinutes(best.minutes)}**${multiDay ? ` (${shortDate(best.date)})` : ''}`}</Body>
             <Text style={{ fontSize: fontSize.body, color: colors.body }}>{`${best.from}–${best.to}`}</Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}>
-            <View style={{ width: `${Math.min(100, Math.round((best.minutes / 480) * 100))}%`, height: 8, backgroundColor: colors.primary }} />
+            <View style={{ width: `${Math.min(100, Math.round((best.minutes / 480) * 100))}%`, height: 8, backgroundColor: colors.point }} />
           </View>
         </View>
       ) : null}
@@ -155,7 +156,7 @@ export function CandidatesScreen(props: {
       <EventStrip event={event} dates={chosenDays.map((d) => d.date)} />
       <VerifyBanner grade={props.myGrade} pending={props.ticketPending} onVerify={props.onVerify} />
       {props.onParty ? (
-        <Pressable onPress={props.onParty} accessibilityRole="button" style={[styles.row, { padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }]}>
+        <Pressable onPress={props.onParty} accessibilityRole="button" style={[styles.row, { padding: 12, borderRadius: 12, backgroundColor: colors.white }]}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }}>친구와 같이 가나요?</Text>
             <Text style={[styles.small, keepWords]}>일행을 만들면 전원이 겹치는 시간으로 후보를 찾아요.</Text>
@@ -179,7 +180,7 @@ export function CandidatesScreen(props: {
 
       {widened ? (
         <Pressable onPress={() => setOptions({ sort: options.sort, dayId: options.dayId })} accessibilityRole="button">
-          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>조건을 넓혀서 보는 중이에요 · 원래 조건으로 보기 ›</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.accent }}>조건을 넓혀서 보는 중이에요 · 원래 조건으로 보기 ›</Text>
         </Pressable>
       ) : null}
       {data?.immersionRelaxed && !widened ? (
@@ -206,11 +207,11 @@ function VerifyBanner({ grade, pending, onVerify }: { grade: AttendanceGrade | n
       ? "'참석 예정'으로 보이고 있어요. 예약 확인 화면으로 인증하면 먼저 보여요."
       : '티켓 인증을 하면 제안을 보낼 수 있고, 후보 목록에서도 먼저 보여요.';
   return (
-    <View style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: colors.warnBg }}>
+    <View style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
       <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>{text}</Text>
       {!pending ? (
         <Pressable onPress={onVerify} accessibilityRole="button" style={{ minHeight: 36, justifyContent: 'center' }}>
-          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>티켓 인증하기 ›</Text>
+          <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.accent }}>티켓 인증하기 ›</Text>
         </Pressable>
       ) : null}
     </View>
@@ -236,7 +237,7 @@ function NoCandidatesView(props: {
       disabled={count === 0}
       accessibilityRole="button"
       accessibilityState={{ disabled: count === 0 }}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, opacity: count === 0 ? 0.5 : 1 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, backgroundColor: colors.white, opacity: count === 0 ? 0.5 : 1 }}
     >
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{title}</Text>
@@ -251,7 +252,7 @@ function NoCandidatesView(props: {
       <TopBar label="내 조건에 맞는 후보" onBack={props.onBack} />
       <EventStrip event={props.event} dates={props.dates} />
       <Title>{'지금은 맞는 후보가\n아직 없어요'}</Title>
-      <Body>아직 이 행사에 등록한 사람이 적거나 조건이 꽤 구체적이에요. 조건을 조금 넓히면 후보가 보일 수 있어요.</Body>
+      <Body>아직 이 행사에 등록한 사람이 적거나 조건이 꽤 구체적이에요. **조건을 조금 넓히면** 후보가 보일 수 있어요.</Body>
 
       {w ? (
         <View style={{ gap: 8 }}>
@@ -270,7 +271,7 @@ function NoCandidatesView(props: {
       ) : null}
       {props.widened ? <TextButton label="원래 조건으로 돌아가기" onPress={props.onReset} /> : null}
 
-      <View style={{ padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
+      <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
         <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
           안전과 관련된 필수 조건(연령 범위, 공개된 장소에서만 만나기 등)은 넓힐 수 없어요.
         </Text>
@@ -296,7 +297,7 @@ export function CandidateDetailScreen(props: {
   const c = detail ?? props.candidate;
   const row = (label: string, text: string) => (
     <View key={label} style={{ flexDirection: 'row', gap: 10 }}>
-      <Text style={{ width: 76, fontSize: fontSize.body, fontWeight: '700', color: colors.primary }}>{label}</Text>
+      <Text style={{ width: 76, fontSize: fontSize.body, fontWeight: '700', color: colors.accent }}>{label}</Text>
       <Text style={[{ flex: 1, fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>{text}</Text>
     </View>
   );
@@ -320,9 +321,9 @@ export function CandidateDetailScreen(props: {
         <View style={{ gap: 4, flex: 1, alignItems: 'flex-start' }}>
           <Title>{c.nickname}</Title>
           <GradeBadge grade={c.grade} />
-          {c.reunion ? <Badge label="서로 또 같이 가고 싶어 했어요" tone="lime" /> : null}
-          {c.trusted ? <Badge label="쌓인 신뢰" tone="ink" /> : null}
-          {c.sameFan ? <Badge label={detail?.publicFandoms.length ? `같은 팬 · ${detail.publicFandoms.join(', ')}` : '같은 팬'} tone="ink" /> : null}
+          {c.reunion ? <Badge label="서로 또 같이 가고 싶어 했어요" tone="highlight" /> : null}
+          {c.trusted ? <Badge label="쌓인 신뢰" tone="soft" /> : null}
+          {c.sameFan ? <Badge label={detail?.publicFandoms.length ? `같은 팬 · ${detail.publicFandoms.join(', ')}` : '같은 팬'} tone="soft" /> : null}
         </View>
       </View>
 
@@ -377,7 +378,7 @@ export function WaitScreen(props: { event: EventDetail; dates: string[]; onBack:
       <Page footer={<PrimaryButton label="다른 행사 둘러보기" onPress={props.onDone} />}>
         <TopBar label="후보 알림" />
         <Title>알림을 신청했어요</Title>
-        <Body>{`후보가 생기면 하루 한 번 모아서 알려 드려요. 알림은 ${month}월 ${day}일까지 보내고, 그 뒤에는 자동으로 끝나요.`}</Body>
+        <Body>{`후보가 생기면 하루 한 번 모아서 알려 드려요. 알림은 **${month}월 ${day}일까지** 보내고, 그 뒤에는 자동으로 끝나요.`}</Body>
       </Page>
     );
   }
@@ -389,10 +390,10 @@ export function WaitScreen(props: { event: EventDetail; dates: string[]; onBack:
       <TopBar label="후보 알림" onBack={props.onBack} />
       <Title>{'후보가 생기면\n알려 드릴게요'}</Title>
       <Body>지금 조건 그대로 기다려요. 알림은 후보가 생겼을 때만 보내요.</Body>
-      <View style={{ gap: 10, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
+      <View style={{ gap: 10, padding: 16, borderRadius: 16, backgroundColor: colors.white }}>
         <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>알림을 받을 조건</Text>
-        <Body>{`행사 · ${props.event.name}`}</Body>
-        <Body>{`날짜 · ${props.dates.map(shortDate).join(', ')}`}</Body>
+        <Body>{`행사 · **${props.event.name}**`}</Body>
+        <Body>{`날짜 · **${props.dates.map(shortDate).join(', ')}**`}</Body>
         <Body>스타일 · 내가 고른 템포·몰입도 그대로</Body>
       </View>
       <Card>

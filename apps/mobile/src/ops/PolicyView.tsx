@@ -1,6 +1,7 @@
 /** 정책 값 (12-4단계): 관리자 두 명이 확인해 바꿉니다. 잠긴 값은 이유와 함께 보여 주기만 합니다. */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { POLICY_LOCK_LABELS, POLICY_META, type AdminPolicyItem, type AdminPolicyView, type PolicyKey } from '@meets/shared';
 import { colors } from '../theme';
 import { keepWords } from '../ui';
@@ -90,7 +91,7 @@ export function PolicyView() {
       <Text style={{ fontSize: 22, fontWeight: '900', color: colors.ink }}>정책 값</Text>
       <Text style={[{ fontSize: 13, color: colors.muted }, keepWords]}>제안한 사람과 다른 관리자가 확정해야 적용돼요. 확정한 뒤에 새로 생기는 일부터 쓰여요.</Text>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{notice}</Text> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>{error}</Text> : null}
       {!view && !error ? <ActivityIndicator color={colors.ink} /> : null}
 
       {open.map((item) => (
@@ -98,7 +99,7 @@ export function PolicyView() {
           <Pressable onPress={() => select(item.key === selected ? null : item.key)} disabled={busy} accessibilityRole="button" accessibilityState={{ expanded: item.key === selected }} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[{ fontSize: 14, fontWeight: '700', color: colors.ink }, keepWords]}>{POLICY_META[item.key].label}</Text>
-              {item.pending ? <Text style={{ fontSize: 12, fontWeight: '700', color: colors.primary }}>확정 대기: {shown(item.key, item.pending.newValue)}</Text> : null}
+              {item.pending ? <Text style={{ fontSize: 12, fontWeight: '700', color: colors.accent }}>확정 대기: {shown(item.key, item.pending.newValue)}</Text> : null}
             </View>
             <Text style={{ fontSize: 18, fontWeight: '900', color: colors.ink }}>{shown(item.key, item.value)}</Text>
           </Pressable>

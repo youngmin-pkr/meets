@@ -3,10 +3,11 @@
  * '같은 팬을 먼저 보여 주세요'는 팬덤을 고르면 항상 켜진 것으로 봅니다. (사용자 결정)
  */
 import { useEffect, useState } from 'react';
-import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { api, type Me, type SignupConfig } from '../api';
-import { colors } from '../theme';
-import { Body, Card, ErrorText, Page, PrimaryButton, styles, TextButton, Title, TopBar } from '../ui';
+import { colors, fontSize } from '../theme';
+import { Body, ErrorText, Page, PrimaryButton, StepHeader, styles, Title } from '../ui';
 
 type Fandom = { id: string; name: string };
 
@@ -57,35 +58,17 @@ export function FandomScreen(props: { config: SignupConfig; onBack: () => void; 
   }
 
   return (
-    <Page
-      footer={
-        <>
-          <PrimaryButton label="다음" onPress={() => save(picked.map((p) => p.id))} loading={loading} />
-          <TextButton label="건너뛸게요" onPress={() => save([])} />
-        </>
-      }
-    >
-      <TopBar label="가입 3/3" onBack={props.onBack} />
+    <Page footer={<PrimaryButton label={picked.length > 0 ? '다음' : '건너뛰기'} onPress={() => save(picked.map((p) => p.id))} loading={loading} />}>
+      <StepHeader step={2} total={3} onBack={props.onBack} />
       <Title>누구를 좋아하세요?</Title>
-      <Body>같은 팬을 먼저 만나고 싶을 때 쓰는 정보예요. 건너뛰어도 괜찮아요.</Body>
+      <Body>{`같은 팬을 먼저 보여 드려요. 최대 ${max}개`}</Body>
 
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder="아티스트, 작품, 전시 이름 검색"
-        style={[styles.input, { borderWidth: 1.5, borderColor: colors.border }]}
-      />
-
-      <View style={{ gap: 8 }}>
-        <Text style={{ fontSize: 13, fontWeight: '700' }}>{`고른 팬덤 (최대 ${max}개)`}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {picked.map((f) => (
-            <Chip key={f.id} label={`${f.name} ✕`} selected onPress={() => toggle(f)} />
-          ))}
-        </View>
-      </View>
+      <TextInput value={query} onChangeText={setQuery} placeholder="아티스트, 작품, 전시 검색" placeholderTextColor={colors.muted} accessibilityLabel="팬덤 검색" style={styles.input} />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {picked.map((f) => (
+          <Chip key={f.id} label={`${f.name} ✕`} selected onPress={() => toggle(f)} />
+        ))}
         {results
           .filter((r) => !picked.some((p) => p.id === r.id))
           .map((f) => (
@@ -93,15 +76,12 @@ export function FandomScreen(props: { config: SignupConfig; onBack: () => void; 
           ))}
       </View>
 
-      <Card>
+      {picked.length > 0 ? (
         <View style={styles.row}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={{ fontSize: 14, fontWeight: '700' }}>내 팬덤을 다른 사람에게 보여 주기</Text>
-            <Text style={styles.small}>끄면 '같은 팬' 표시만 서로 보여요</Text>
-          </View>
+          <Text style={{ flex: 1, fontSize: fontSize.body, color: colors.ink }}>내 팬덤을 다른 사람에게 보여 주기</Text>
           <Switch value={isPublic} onValueChange={setIsPublic} accessibilityLabel="내 팬덤 공개" />
         </View>
-      </Card>
+      ) : null}
 
       <ErrorText message={error} />
     </Page>
@@ -118,12 +98,12 @@ function Chip(props: { label: string; selected?: boolean; onPress: () => void })
         justifyContent: 'center',
         paddingHorizontal: 14,
         borderRadius: 22,
-        backgroundColor: props.selected ? colors.ink : colors.white,
+        backgroundColor: props.selected ? colors.primary : colors.white,
         borderWidth: props.selected ? 0 : 1.5,
         borderColor: colors.border,
       }}
     >
-      <Text style={{ fontSize: 13, fontWeight: props.selected ? '700' : '400', color: props.selected ? colors.lime : colors.ink }}>
+      <Text style={{ fontSize: fontSize.body, fontWeight: props.selected ? '700' : '400', color: props.selected ? colors.onPrimary : colors.ink }}>
         {props.label}
       </Text>
     </Pressable>

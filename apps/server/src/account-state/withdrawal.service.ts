@@ -74,6 +74,7 @@ export class WithdrawalService {
       await tx.shareLink.deleteMany({ where: { creatorId: userId } });
       await tx.notification.deleteMany({ where: { userId } });
       await tx.userFandom.deleteMany({ where: { userId } });
+      await tx.userPhoto.deleteMany({ where: { userId } });
       await tx.session.deleteMany({ where: { userId } });
       // 다시 가입할 수 있는지 판단하려고 CI의 해시는 남기고, 생년월일·성별은 지웁니다.
       await tx.identityVerification.updateMany({ where: { userId }, data: { birthDate: null, gender: null } });
