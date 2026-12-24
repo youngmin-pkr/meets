@@ -89,6 +89,11 @@ describe('메시지 주고받기', () => {
     expect(list.body).toEqual([
       expect.objectContaining({ appointmentId: id, unread: 2, open: true, lastMessage: expect.objectContaining({ body: '두 번째', mine: false }) }),
     ]);
+    // 목록과 채팅 위쪽에 보여 줄 약속 정보는 약속 화면과 같다
+    const appt = (await http(app).get(`/appointments/${id}`).set(auth(b.token))).body;
+    const info = { date: appt.day.date, startTime: appt.day.startTime, endTime: appt.segments[appt.segments.length - 1].endTime, meetingSpotName: appt.meetingSpot.name, appointmentStatus: appt.status };
+    expect(list.body[0]).toMatchObject(info);
+    expect((await chat(a, id).expect(200)).body).toMatchObject(info);
     expect((await http(app).get(`/appointments/${id}`).set(auth(b.token))).body.unreadMessages).toBe(2);
     // 보낸 사람에게는 0
     expect((await http(app).get('/me/chats').set(auth(a.token))).body[0].unread).toBe(0);

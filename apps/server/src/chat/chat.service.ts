@@ -8,6 +8,7 @@ import {
   seoulDateTime,
   type AppointmentStatus,
   type ChatMessageView,
+  type ChatAppointmentInfo,
   type ChatSummary,
   type ChatView,
   type Counterpart,
@@ -36,6 +37,15 @@ function counterpart(u: { id: string; nickname: string | null; avatarInitial: st
     avatarColor: AVATAR_COLORS[(u.avatarColor ?? 'ink') as keyof typeof AVATAR_COLORS] ?? AVATAR_COLORS.ink,
   };
 }
+
+/** 어떤 약속의 채팅인지 (약속 당사자에게만 돌려줍니다) */
+const appointmentInfo = (a: { date: string; startTime: string; endTime: string; meetingSpotName: string; status: string }): ChatAppointmentInfo => ({
+  date: a.date,
+  startTime: a.startTime,
+  endTime: a.endTime,
+  meetingSpotName: a.meetingSpotName,
+  appointmentStatus: a.status as AppointmentStatus,
+});
 
 /**
  * 앱 안 채팅 (정리문서 2장 "채팅")
@@ -115,8 +125,7 @@ export class ChatService {
       counterpart: counterpart((others[0] ?? a.participants.find((p) => p.userId !== userId)!).user),
       companions: others.map((p) => counterpart(p.user)),
       event: a.event,
-      date: a.date,
-      appointmentStatus: a.status as AppointmentStatus,
+      ...appointmentInfo(a),
       closesAt: closesAt?.toISOString() ?? null,
       open,
       retentionDays: await this.policy.getNumber('CHAT_RETENTION_DAYS'),
@@ -180,7 +189,7 @@ export class ChatService {
           counterpart: counterpart((others[0] ?? a.participants.find((p) => p.userId !== userId)!).user),
           companions: others.map((p) => counterpart(p.user)),
           event: a.event,
-          date: a.date,
+          ...appointmentInfo(a),
           open: isChatOpen(await this.closesAtWithBlock(a), now),
           unread: unread.get(a.id) ?? 0,
           lastMessage: last ? { body: last.body, createdAt: last.createdAt.toISOString(), mine: last.senderId === userId } : null,

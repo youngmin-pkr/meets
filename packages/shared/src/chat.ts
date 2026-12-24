@@ -77,14 +77,21 @@ export interface ChatMessageView {
   senderNickname: string | null;
 }
 
-export interface ChatView {
+/** 채팅에서 어떤 약속인지 알려 주는 정보 */
+export interface ChatAppointmentInfo {
+  date: string;
+  startTime: string;
+  endTime: string;
+  meetingSpotName: string;
+  appointmentStatus: AppointmentStatus;
+}
+
+export interface ChatView extends ChatAppointmentInfo {
   appointmentId: string;
   counterpart: Counterpart;
   /** 채팅에 함께 있는 다른 사람들 (1:1이면 상대 한 명) */
   companions: Counterpart[];
   event: { id: string; name: string };
-  date: string;
-  appointmentStatus: AppointmentStatus;
   /** 닫히는 시각 (아직 정해지지 않았으면 null) */
   closesAt: string | null;
   open: boolean;
@@ -94,13 +101,12 @@ export interface ChatView {
 }
 
 /** 대화 목록 한 줄 */
-export interface ChatSummary {
+export interface ChatSummary extends ChatAppointmentInfo {
   appointmentId: string;
   counterpart: Counterpart;
   /** 채팅에 함께 있는 다른 사람들 (1:1이면 상대 한 명) */
   companions: Counterpart[];
   event: { id: string; name: string };
-  date: string;
   open: boolean;
   unread: number;
   lastMessage: { body: string; createdAt: string; mine: boolean } | null;

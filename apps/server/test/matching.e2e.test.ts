@@ -224,7 +224,8 @@ describe('후보 목록', () => {
     const list = await http(app).get(`/events/${ev.id}/candidates`).set(auth(a.token)).expect(200);
     const detail = await http(app).get(`/events/${ev.id}/candidates/${b.userId}`).set(auth(a.token)).expect(200);
     for (const body of [list.body, detail.body]) {
-      const json = JSON.stringify(body);
+      // 무작위로 만든 번호(UUID)에 우연히 '1998'이 들어갈 수 있어서 번호는 빼고 검사합니다.
+      const json = JSON.stringify(body).replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, 'ID');
       expect(json).not.toContain('1998');
       expect(json).not.toMatch(/"(gender|age|birthDate)"/);
     }
