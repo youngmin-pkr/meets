@@ -1,5 +1,6 @@
 /** 운영 콘솔 화면이 함께 쓰는 조각 */
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from '../Text';
 import { colors } from '../theme';
 
 export const messageOf = (e: unknown) => (e instanceof Error ? e.message : '잠시 후 다시 시도해 주세요.');

@@ -1,6 +1,7 @@
 /** 프로필 동그라미. 누르면 갤러리에서 사진을 고릅니다. 사진이 없으면 첫 글자와 색으로 보여 줍니다. */
 import * as ImagePicker from 'expo-image-picker';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
+import { Text } from './Text';
 import { toPickedImage, type PickedImage } from './ticketFlow';
 import { colors } from './theme';
 

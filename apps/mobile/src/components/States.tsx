@@ -1,5 +1,6 @@
 /** 불러오는 중 · 비어 있음 · 오류를 모든 화면에서 같은 모양으로 보여 주는 조각 */
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
 import { keepWords, PrimaryButton } from '../ui';
 

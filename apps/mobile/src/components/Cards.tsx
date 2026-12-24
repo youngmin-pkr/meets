@@ -1,5 +1,6 @@
 /** 구역 제목과, 눌러서 이동하는 카드 */
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
 import { keepWords } from '../ui';
 

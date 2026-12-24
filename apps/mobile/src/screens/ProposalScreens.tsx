@@ -3,7 +3,8 @@
  * 홈과 약속 화면은 AppointmentScreens.tsx에 있습니다.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../Text';
 import {
   describeEventDate,
   groupName,
@@ -39,8 +40,8 @@ export function Avatar({ c, size = 40 }: { c: Counterpart; size?: number }) {
 
 export const Row = ({ label, text }: { label: string; text: string }) => (
   <View style={{ flexDirection: 'row', gap: 12 }}>
-    <Text style={{ width: 56, fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>{label}</Text>
-    <Text style={[{ flex: 1, fontSize: fontSize.body, color: colors.ink }, keepWords]}>{text}</Text>
+    <Text style={{ width: 56, fontSize: fontSize.body, color: colors.muted }}>{label}</Text>
+    <Text style={[{ flex: 1, fontSize: fontSize.body, fontWeight: '700', color: colors.ink }, keepWords]}>{text}</Text>
   </View>
 );
 

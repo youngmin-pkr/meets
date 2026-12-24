@@ -3,7 +3,8 @@
  * 권한과 내용 검사는 서버가 다시 합니다.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   checkEventInput,
   describeEventDateRange,

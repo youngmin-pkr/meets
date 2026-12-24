@@ -1,5 +1,6 @@
 /** 안내만 하는 화면들: 시작, 가입 불가, 청소년 준비 중, 이용할 수 없는 계정, 홈(임시) */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../Text';
 import { colors, fontSize } from '../theme';
 import { Body, Card, Page, PrimaryButton, TextButton, Title, TopBar } from '../ui';
 

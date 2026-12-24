@@ -3,7 +3,8 @@
  * 무엇을 어떤 순서와 색으로 보일지는 src/homeLayout.ts의 규칙을 따릅니다.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import {
   APPOINTMENT_STATUS_LABELS,
   companionsLabel,

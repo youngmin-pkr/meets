@@ -1,6 +1,7 @@
 /** 운영자 권한 (12-5단계): 주는 일은 관리자 두 명, 거두는 일은 한 명 */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   ADMIN_GRANT_LABELS,
   ADMIN_PASSWORD_MIN_LENGTH,

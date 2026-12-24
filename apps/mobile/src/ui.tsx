@@ -1,5 +1,5 @@
 /** 여러 화면에서 같이 쓰는 버튼·제목 같은 조각 */
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Children, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
@@ -10,10 +10,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   type TextStyle,
 } from 'react-native';
+import { Text } from './Text';
+import { splitEmphasis } from './emphasis';
 import { colors, fontSize } from './theme';
 import { timeOptions } from './timeOptions';
 
@@ -173,8 +174,13 @@ export function Title({ children }: { children: ReactNode }) {
   return <Text style={[styles.title, keepWords]}>{children}</Text>;
 }
 
+/** 설명 글. **별표 두 개**로 감싼 부분은 굵고 진하게 보입니다. */
 export function Body({ children }: { children: ReactNode }) {
-  return <Text style={[styles.body, keepWords]}>{children}</Text>;
+  return (
+    <Text style={[styles.body, keepWords]}>
+      {Children.map(children, (c) => (typeof c === 'string' ? splitEmphasis(c).map((p, i) => (p.strong ? <Text key={i} style={styles.strong}>{p.text}</Text> : p.text)) : c))}
+    </Text>
+  );
 }
 
 export function Card({ children }: { children: ReactNode }) {
@@ -230,9 +236,10 @@ export const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
   backText: { fontSize: 32, color: colors.ink, lineHeight: 34 },
-  topLabel: { fontSize: fontSize.body, fontWeight: '700', color: colors.muted },
+  topLabel: { fontSize: fontSize.body, fontWeight: '500', color: colors.muted },
   title: { fontSize: fontSize.display, lineHeight: 36, fontWeight: '900', color: colors.ink },
   body: { fontSize: fontSize.body, lineHeight: 22, color: colors.muted },
+  strong: { fontWeight: '700', color: colors.ink },
   card: {
     gap: 10,
     padding: 16,
@@ -251,7 +258,7 @@ export const styles = StyleSheet.create({
   primaryText: { color: colors.white, fontSize: fontSize.emphasis, fontWeight: '700' },
   disabled: { opacity: 0.4 },
   textButton: { height: 44, alignItems: 'center', justifyContent: 'center' },
-  textButtonText: { fontSize: fontSize.body, fontWeight: '700', color: colors.body },
+  textButtonText: { fontSize: fontSize.body, fontWeight: '500', color: colors.body },
   error: { fontSize: fontSize.body, lineHeight: 21, color: colors.danger, fontWeight: '700' },
   input: {
     height: 52,

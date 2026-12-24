@@ -3,7 +3,8 @@
  * '같은 팬을 먼저 보여 주세요'는 팬덤을 고르면 항상 켜진 것으로 봅니다. (사용자 결정)
  */
 import { useEffect, useState } from 'react';
-import { Pressable, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { api, type Me, type SignupConfig } from '../api';
 import { colors, fontSize } from '../theme';
 import { Body, ErrorText, Page, PrimaryButton, StepHeader, styles, Title } from '../ui';

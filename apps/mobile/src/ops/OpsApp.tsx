@@ -7,8 +7,11 @@
  * 12-5단계: 운영자 권한 (AdminsView.tsx)
  * 권한은 서버가 다시 검사합니다. 여기서 메뉴를 숨기는 것은 편의일 뿐입니다.
  */
+import { useFonts } from 'expo-font';
+import { FONTS } from '../fonts';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StatusBar, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   ADMIN_PASSWORD_MIN_LENGTH,
   ADMIN_ROLE_LABELS,
@@ -290,6 +293,7 @@ function TicketsView(props: { role: AdminRoleName }) {
 }
 
 export default function OpsApp() {
+  useFonts(FONTS);
   const [role, setRole] = useState<AdminRoleName | null>(null);
   const [menu, setMenu] = useState<OpsMenuKey>('TODAY');
   const [changing, setChanging] = useState(false);

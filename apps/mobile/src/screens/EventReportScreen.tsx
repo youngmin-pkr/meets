@@ -2,7 +2,8 @@
  * 행사 제보 (시안: 행사 제보) — 공식 링크 필수, 개인 모임 제외
  */
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   checkEventReport,
   EVENT_CATEGORY_LABELS,

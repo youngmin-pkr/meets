@@ -4,7 +4,8 @@
  * 행사를 누르면 같이 갈 사람 찾기(일정 입력)로 이어집니다.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import {
   describeEventDateRange,
   EVENT_CATEGORY_LABELS,
@@ -66,7 +67,7 @@ export function EventListScreen(props: {
   return (
     <Page tabBar={<TabBar current="EVENTS" onChange={props.onTab} chatUnread={chatUnread} />}>
       <Title>행사</Title>
-      <Body>행사를 고르면, 같은 행사에 가는 사람들만 보여드려요.</Body>
+      <Body>행사를 고르면, **같은 행사에 가는 사람**만 보여 드려요.</Body>
 
       <SearchInput
         value={query}

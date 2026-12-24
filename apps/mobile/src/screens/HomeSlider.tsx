@@ -2,7 +2,8 @@
  * 홈의 곧 열리는 행사 넘기는 이미지 (서비스 안내 카드는 2026-12-22 사용자 요청으로 뺌)
  */
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text } from '../Text';
 import { describeEventDateRange, type EventSummary } from '@meets/shared';
 import { EventArt } from '../EventArt';
 import { colors, fontSize } from '../theme';

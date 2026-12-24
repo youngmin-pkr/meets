@@ -3,7 +3,8 @@
  * (시안: Home, ConfirmWait, ConfirmDayBefore, ConfirmPartner, ConfirmCancel, NoShow, NotifySettings)
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import {
   CANCEL_REASON_CODES,
   CANCEL_REASONS,
@@ -259,8 +260,8 @@ export function AppointmentScreen(props: {
             <Text style={{ fontSize: fontSize.body, fontWeight: '900' }}>{`확인 마감 ${formatSeoulShort(a.confirm.deadline)}`}</Text>
             <Body>
               {a.companions.length > 1
-                ? '마감까지 확인하지 않은 사람은 약속에서 빠지고, 확인한 사람들끼리 계속해요. 한 쪽에 확인한 사람이 없으면 약속이 취소돼요.'
-                : '마감까지 둘 다 확인하지 않으면 약속이 자동으로 취소돼요. 확인한 사람의 신뢰 단계에는 영향이 없어요.'}
+                ? '마감까지 확인하지 않은 사람은 **약속에서 빠지고**, 확인한 사람들끼리 계속해요. 한 쪽에 확인한 사람이 없으면 약속이 취소돼요.'
+                : '마감까지 둘 다 확인하지 않으면 **약속이 자동으로 취소돼요.** 확인한 사람의 신뢰 단계에는 영향이 없어요.'}
             </Body>
             <Text style={styles.small}>{`아직 확인하지 않았으면 마감 ${POLICY_DEFAULTS.APPOINTMENT_CONFIRM_REMINDER_HOURS}시간 전에 한 번만 다시 알려 드려요.`}</Text>
           </Card>
@@ -307,7 +308,7 @@ export function AppointmentScreen(props: {
       {a.actions.cancel ? (
         <Note>{`${formatSeoulShort(a.freeCancelUntil)}까지 취소하면 신뢰 단계에 영향이 없어요. 그 뒤의 취소나 무응답은 반영돼요.`}</Note>
       ) : null}
-      {!closed ? <Body>연락처는 공개되지 않아요. 약속에 대한 대화는 앱 안 채팅으로 해요.</Body> : null}
+      {!closed ? <Body>**연락처는 공개되지 않아요.** 약속에 대한 대화는 앱 안 채팅으로 해요.</Body> : null}
       <ErrorText message={error} />
     </Page>
   );

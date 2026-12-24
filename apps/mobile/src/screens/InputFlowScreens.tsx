@@ -3,7 +3,8 @@
  * (1/5는 행사 선택)
  */
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../Text';
 import {
   describeEventDate,
   describeEventDateRange,
@@ -67,7 +68,7 @@ export function ScheduleScreen(props: {
     <Page footer={<PrimaryButton label="다음" onPress={props.onNext} disabled={!scheduleReady(draft, event)} />}>
       <StepHeader step={1} total={TOTAL} onBack={props.onBack} />
       <Title>{'그날 일정을\n알려주세요'}</Title>
-      <Body>같이할 구간만 골라도 돼요. 나머지는 혼자 즐기세요.</Body>
+      <Body>**같이할 구간만** 골라도 돼요. 나머지는 혼자 즐기세요.</Body>
       <EventStrip event={event} dates={days.map((d) => d.date)} />
 
       {multi ? (
@@ -241,7 +242,7 @@ export function MustScreen(props: {
       <StepHeader step={4} total={TOTAL} onBack={props.onBack} />
       <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>필수 조건</Text>
       <Title>{'이것만은\n꼭 지켜주세요'}</Title>
-      <Body>여기서 고른 조건이 어긋나는 사람은 후보에 나타나지 않아요.</Body>
+      <Body>조건이 어긋나는 사람은 **후보에 나타나지 않아요.**</Body>
 
       <View style={{ gap: 12 }}>
         <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>Q6 · 함께할 상대의 범위</Text>

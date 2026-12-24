@@ -5,7 +5,8 @@
  * 나중에 실시간 연결로 바꿀 때는 useChatMessages만 고치면 됩니다.
  */
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   CHAT_QUICK_LATE,
   companionsLabel,

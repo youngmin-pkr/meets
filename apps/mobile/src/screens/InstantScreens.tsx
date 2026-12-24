@@ -4,7 +4,8 @@
  * 나를 뺀 대기 인원이 5명이 되면 후보 목록이 열려요.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../Text';
 import {
   immersionQuestions,
   TEMPO_QUESTIONS,

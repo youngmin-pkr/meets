@@ -1,6 +1,7 @@
 /** 정책 값 (12-4단계): 관리자 두 명이 확인해 바꿉니다. 잠긴 값은 이유와 함께 보여 주기만 합니다. */
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { POLICY_LOCK_LABELS, POLICY_META, type AdminPolicyItem, type AdminPolicyView, type PolicyKey } from '@meets/shared';
 import { colors } from '../theme';
 import { keepWords } from '../ui';

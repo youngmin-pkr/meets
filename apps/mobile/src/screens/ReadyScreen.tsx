@@ -39,7 +39,7 @@ export function ReadyScreen(props: { me: Me; onDone: (me: Me) => void }) {
     >
       <StepHeader step={3} total={3} />
       <Title>{`${props.me.nickname ?? ''}님,\n알림을 켜 둘까요?`}</Title>
-      <Body>제안이 오거나 약속이 다가올 때만 알려 드려요.</Body>
+      <Body>**제안이 오거나 약속이 다가올 때만** 알려 드려요.</Body>
       <ErrorText message={error} />
     </Page>
   );

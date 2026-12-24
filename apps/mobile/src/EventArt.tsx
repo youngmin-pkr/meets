@@ -5,7 +5,8 @@
  * 행사 종류별 색과 도형, 그리고 날짜(사실 정보)로 만듭니다. 같은 행사는 항상 같은 그림이 나옵니다.
  * 나중에 사진을 쓰기로 하면 이 컴포넌트만 바꾸면 됩니다.
  */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { describeEventDate, EVENT_TYPE_LABELS, type EventType } from '@meets/shared';
 import { colors } from './theme';
 

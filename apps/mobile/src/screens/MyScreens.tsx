@@ -3,7 +3,8 @@
  * 신뢰 단계는 단계만 보여 주고 숫자 점수는 보여 주지 않습니다.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '../Text';
 import { formatSeoulShort, TRUST_LEVELS, type AppointmentView, type BlockView, type TrustLevel, type TrustView, type WithdrawalPreview } from '@meets/shared';
 import { api, type Me } from '../api';
 import { pickProfilePhoto, ProfilePhoto } from '../ProfilePhoto';

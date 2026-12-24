@@ -3,7 +3,8 @@
  * 후기 내용은 상대에게 보이지 않습니다. 점수 없이 상황 칩만 고릅니다.
  */
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   POLICY_DEFAULTS,
   REPORT_CATEGORIES,
@@ -220,7 +221,7 @@ export function ReviewAgainScreen(props: {
       <StepHeader step={2} total={2} onBack={props.onBack} />
       <View style={{ gap: 8 }}>
         <Title>{`${nick}과\n또 같이 가고 싶어요?`}</Title>
-        <Body>서로 원할 때만 연결돼요.</Body>
+        <Body>**서로 원할 때만** 연결돼요.</Body>
       </View>
       <View style={{ gap: 8 }}>
         {REVIEW_AGAIN_CODES.map((c) => (
@@ -348,7 +349,7 @@ export function ReportScreen(props: {
       ) : null}
       <View style={{ gap: 8 }}>
         <Title>{'어떤 일이 있었는지\n알려 주세요'}</Title>
-        <Body>신고하신 분의 정보는 상대에게 공개되지 않아요.</Body>
+        <Body>신고하신 분의 정보는 **상대에게 공개되지 않아요.**</Body>
       </View>
       <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.warnBg, borderWidth: 2, borderColor: colors.primary }}>
         <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.ink }, keepWords]}>지금 위험한 상황이라면 신고보다 먼저 112에 연락해 주세요.</Text>

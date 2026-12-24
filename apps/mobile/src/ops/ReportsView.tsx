@@ -4,7 +4,8 @@
  * 대화 기록은 다른 신고로 옮기면 화면에서 바로 지웁니다.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   APPOINTMENT_STATUS_LABELS,
   formatSeoulShort,

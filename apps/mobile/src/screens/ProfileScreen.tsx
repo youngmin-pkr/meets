@@ -1,6 +1,7 @@
 /** 프로필: 사진(고르지 않아도 됨)과 별명. 규칙 검사는 서버가 최종으로 하고, 화면은 미리 알려 주기만 합니다. */
 import { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { avatarInitial, checkNickname, nicknameLength, NICKNAME_PROBLEM_MESSAGES } from '@meets/shared';
 import { api, type Me, type SignupConfig } from '../api';
 import { pickProfilePhoto, ProfilePhoto } from '../ProfilePhoto';

@@ -4,7 +4,8 @@
  * - 안전 설정 화면: 안전 확인 받기, 믿는 사람 알림
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Text } from '../Text';
 import {
   SHARED_ALERT_LABELS,
   SHARED_STATUS_LABELS,
@@ -130,7 +131,7 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
             </>
           ) : (
             <>
-              <Body>누르면 이유를 말하지 않아도 바로 만남을 끝낼 수 있어요.</Body>
+              <Body>누르면 **이유를 말하지 않아도** 바로 만남을 끝낼 수 있어요.</Body>
               <TextButton label="벗어나고 싶어요" onPress={() => setAskHelp(true)} />
             </>
           )}
@@ -185,7 +186,7 @@ export function SafetySettingsScreen(props: { onBack: () => void }) {
         <View style={[styles.row, { justifyContent: 'space-between', gap: 12 }]}>
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>안전 확인 받기</Text>
-            <Body>만남이 시작되고 1시간쯤 뒤 '잘 만나고 계세요?' 하고 짧게 물어봐요. 상대에게는 보이지 않아요.</Body>
+            <Body>만남이 시작되고 1시간쯤 뒤 '잘 만나고 계세요?' 하고 짧게 물어봐요. **상대에게는 보이지 않아요.**</Body>
           </View>
           <Switch value={s?.checkEnabled ?? true} onValueChange={(v) => change({ checkEnabled: v })} accessibilityLabel="안전 확인 받기" />
         </View>

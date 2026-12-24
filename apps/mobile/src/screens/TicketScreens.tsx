@@ -3,7 +3,8 @@
  * 안내 → 1/4 캡처 올리기 → 2/4 개인정보 가리기 → 3/4 내용 확인 → 4/4 결과
  */
 import { useMemo, useRef, useState } from 'react';
-import { Image, PanResponder, Pressable, Text, TextInput, View, type LayoutChangeEvent } from 'react-native';
+import { Image, PanResponder, Pressable, View, type LayoutChangeEvent } from 'react-native';
+import { Text, TextInput } from '../Text';
 import * as ImagePicker from 'expo-image-picker';
 import {
   ATTENDANCE_GRADE_LABELS,
@@ -98,7 +99,7 @@ export function TicketUploadScreen(props: {
     <Page footer={<PrimaryButton label="다음" onPress={props.onNext} disabled={!props.picked} />}>
       <StepHeader step={1} total={4} onBack={props.onBack} />
       <Title>{'예매 내역을\n올려 주세요'}</Title>
-      <Body>예매처 앱의 예매 내역 상세 화면을 캡처하면 돼요.</Body>
+      <Body>예매처 앱의 **예매 내역 상세 화면**을 캡처하면 돼요.</Body>
       <EventStrip event={props.event} />
       <View style={{ alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 200, padding: 12, borderRadius: 16, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
         {props.picked ? (

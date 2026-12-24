@@ -1,5 +1,6 @@
 /** 검색 칸: 홈에서는 누르면 행사 탭으로 가는 모양(SearchBar), 행사 탭에서는 직접 입력하는 칸(SearchInput) */
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { colors, fontSize, radius, spacing } from '../theme';
 
 function SearchIcon() {

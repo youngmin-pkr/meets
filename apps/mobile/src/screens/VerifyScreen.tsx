@@ -7,7 +7,8 @@
  * 나이는 화면에서 판단하지 않고 서버가 정합니다.
  */
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import { todayInSeoul, type IdentityResult } from '@meets/shared';
 import { api, ApiError, IS_DEMO, type SignupConfig } from '../api';
 import { describeIsoDate, parseBirthInput } from '../birthInput';
@@ -92,7 +93,7 @@ export function VerifyScreen(props: {
     <Page footer={<PrimaryButton label="휴대폰으로 본인 확인" onPress={() => (termsOk ? setStep('TEST') : setSheet(true))} />}>
       <TopBar onBack={props.onBack} />
       <Title>{'안전한 만남을 위해\n본인 확인을 할게요'}</Title>
-      <Body>나이대만 확인해요. 이름은 공개되지 않아요.</Body>
+      <Body>나이대만 확인해요. **이름은 공개되지 않아요.**</Body>
       {termsSheet()}
     </Page>
   );

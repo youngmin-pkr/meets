@@ -3,7 +3,8 @@
  * (시안: Candidates, NoCandidates, Detail, NoCandAlert)
  */
 import { useEffect, useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
+import { Text } from '../Text';
 import {
   ATTENDANCE_GRADE_LABELS,
   type AttendanceGrade,
@@ -75,7 +76,7 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
           {showGrade ? <GradeBadge grade={c.grade} /> : null}
           {c.reunion ? <Badge label="서로 또 같이 가고 싶어 했어요" tone="lime" /> : null}
         </View>
-        <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.primary }}>자세히 ›</Text>
+        <Text style={{ fontSize: fontSize.caption, fontWeight: '500', color: colors.muted }}>자세히 ›</Text>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {badges(c, multiDay).map((b) => (
@@ -85,7 +86,7 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
       {best ? (
         <View style={{ gap: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: fontSize.body, color: colors.body }}>{`겹치는 시간 ${formatMinutes(best.minutes)}${multiDay ? ` (${shortDate(best.date)})` : ''}`}</Text>
+            <Body>{`겹치는 시간 **${formatMinutes(best.minutes)}**${multiDay ? ` (${shortDate(best.date)})` : ''}`}</Body>
             <Text style={{ fontSize: fontSize.body, color: colors.body }}>{`${best.from}–${best.to}`}</Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}>
@@ -251,7 +252,7 @@ function NoCandidatesView(props: {
       <TopBar label="내 조건에 맞는 후보" onBack={props.onBack} />
       <EventStrip event={props.event} dates={props.dates} />
       <Title>{'지금은 맞는 후보가\n아직 없어요'}</Title>
-      <Body>아직 이 행사에 등록한 사람이 적거나 조건이 꽤 구체적이에요. 조건을 조금 넓히면 후보가 보일 수 있어요.</Body>
+      <Body>아직 이 행사에 등록한 사람이 적거나 조건이 꽤 구체적이에요. **조건을 조금 넓히면** 후보가 보일 수 있어요.</Body>
 
       {w ? (
         <View style={{ gap: 8 }}>
@@ -377,7 +378,7 @@ export function WaitScreen(props: { event: EventDetail; dates: string[]; onBack:
       <Page footer={<PrimaryButton label="다른 행사 둘러보기" onPress={props.onDone} />}>
         <TopBar label="후보 알림" />
         <Title>알림을 신청했어요</Title>
-        <Body>{`후보가 생기면 하루 한 번 모아서 알려 드려요. 알림은 ${month}월 ${day}일까지 보내고, 그 뒤에는 자동으로 끝나요.`}</Body>
+        <Body>{`후보가 생기면 하루 한 번 모아서 알려 드려요. 알림은 **${month}월 ${day}일까지** 보내고, 그 뒤에는 자동으로 끝나요.`}</Body>
       </Page>
     );
   }
@@ -391,8 +392,8 @@ export function WaitScreen(props: { event: EventDetail; dates: string[]; onBack:
       <Body>지금 조건 그대로 기다려요. 알림은 후보가 생겼을 때만 보내요.</Body>
       <View style={{ gap: 10, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
         <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>알림을 받을 조건</Text>
-        <Body>{`행사 · ${props.event.name}`}</Body>
-        <Body>{`날짜 · ${props.dates.map(shortDate).join(', ')}`}</Body>
+        <Body>{`행사 · **${props.event.name}**`}</Body>
+        <Body>{`날짜 · **${props.dates.map(shortDate).join(', ')}**`}</Body>
         <Body>스타일 · 내가 고른 템포·몰입도 그대로</Body>
       </View>
       <Card>

@@ -3,7 +3,8 @@
  * 일행은 성인 2~4명이고, 전원이 입력을 마치면 후보가 열려요.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, Share, Text, TextInput, View } from 'react-native';
+import { Pressable, Share, View } from 'react-native';
+import { Text, TextInput } from '../Text';
 import {
   PARTY_STATUS_LABELS,
   describeRemaining,
@@ -270,7 +271,7 @@ export function PartyCandidatesScreen(props: { party: PartyView; onBack: () => v
           <Text style={{ fontSize: 14, fontWeight: '700' }}>왜 잘 맞나요?</Text>
           <Body>{detail.reasons.tempo}</Body>
           <Body>{detail.reasons.immersion}</Body>
-          <Body>{`겹치는 시간 · ${detail.reasons.time}`}</Body>
+          <Body>{`겹치는 시간 · **${detail.reasons.time}**`}</Body>
         </Card>
         <ProposalComposer
           event={event}

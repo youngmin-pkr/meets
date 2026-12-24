@@ -1,5 +1,6 @@
 /** 작은 알약 모양 표시 (D-day, 참석 인증, 템포 일치 등) */
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../Text';
 import { colors, fontSize, fontWeight, radius } from '../theme';
 
 export type BadgeTone = 'red' | 'ink' | 'lime' | 'line' | 'warn';
