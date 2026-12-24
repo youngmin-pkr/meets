@@ -95,8 +95,9 @@ export function SwipeNav(props: { onSwipeLeft?: () => void; onSwipeRight?: () =>
     () =>
       PanResponder.create({
         // 세로 스크롤은 그대로 두고, 확실히 가로로 움직일 때만 가져옵니다.
+        // 그 방향으로 넘어갈 화면이 없으면 가져오지 않습니다. (티켓 가리기처럼 옆으로 끌어 그리는 화면)
         onMoveShouldSetPanResponderCapture: (_e, g) =>
-          !swipeGuard.blocked && Math.abs(g.dx) > 18 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+          !swipeGuard.blocked && !!(g.dx < 0 ? handlers.current.onSwipeLeft : handlers.current.onSwipeRight) && Math.abs(g.dx) > 18 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
         onPanResponderRelease: (_e, g) => {
           const far = Math.abs(g.dx) > 70 || Math.abs(g.vx) > 0.6;
           if (!far || Math.abs(g.dx) < 40 || Math.abs(g.dx) < Math.abs(g.dy) * 2) return;
