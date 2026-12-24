@@ -27,7 +27,7 @@ const shortDate = (iso: string) => {
 };
 
 const Notice = ({ text }: { text: string }) => (
-  <View style={{ padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
+  <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
     <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{text}</Text>
   </View>
 );
@@ -55,7 +55,7 @@ export function TicketIntroScreen(props: {
       <Title>{'같은 행사에 가는\n사람끼리만 만나요'}</Title>
       <Body>제안을 보내기 전에, 이 행사에 가는 사람이 맞는지 한 번만 확인할게요.</Body>
       {['예매 내역 캡처를 올려요', '이름·전화번호·결제 정보는 가려요', '확인이 끝나면 이미지는 삭제해요'].map((t, i) => (
-        <View key={t} style={[styles.row, { padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }]}>
+        <View key={t} style={[styles.row, { padding: 14, borderRadius: 14, backgroundColor: colors.white }]}>
           <Text style={{ width: 28, height: 28, lineHeight: 28, borderRadius: 14, overflow: 'hidden', textAlign: 'center', backgroundColor: colors.ink, color: colors.white, fontWeight: '900' }}>
             {i + 1}
           </Text>
@@ -232,7 +232,7 @@ export function TicketCheckScreen(props: {
       <StepHeader step={3} total={4} onBack={props.onBack} />
       <Title>{'캡처에 있는 내용을\n적어 주세요'}</Title>
       <Body>캡처와 다르면 인증이 안 될 수 있어요. 일부는 사람이 한 번 더 확인해요.</Body>
-      <View style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
+      <View style={{ gap: 12, padding: 16, borderRadius: 16, backgroundColor: colors.white }}>
         <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>행사명</Text>
         <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }, keepWords]}>{props.event.name}</Text>
         <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>예매번호</Text>
@@ -275,7 +275,7 @@ export function TicketResultScreen(props: {
         <Card>
           <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>상대에게는 이렇게 보여요</Text>
           <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700' }}>{props.nickname}</Text>
-          <Text style={{ alignSelf: 'flex-start', fontSize: fontSize.caption, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.lime }}>
+          <Text style={{ alignSelf: 'flex-start', fontSize: fontSize.caption, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.highlight }}>
             {`✓ ${ATTENDANCE_GRADE_LABELS.VERIFIED} · ${props.event.name}`}
           </Text>
         </Card>

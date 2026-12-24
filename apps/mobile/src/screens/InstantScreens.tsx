@@ -30,7 +30,7 @@ const hm = (iso: string) => {
 
 function Note({ children }: { children: string }) {
   return (
-    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
+    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
       <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{children}</Text>
     </View>
   );
@@ -212,7 +212,7 @@ export function InstantScreen(props: { eventId: string; onBack: () => void; onSe
       ) : (
         <>
           <Card>
-            <Text style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>행사장에 있다고 알렸어요</Text>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accent }}>행사장에 있다고 알렸어요</Text>
             <Text style={styles.small}>{`${hm(mine.until!)}까지 켜져 있어요`}</Text>
             <Dots count={waiting.count} min={waiting.min} />
             <Body>{waiting.open ? '지금 만날 수 있는 사람이 모였어요.' : `지금 만날 수 있는 사람이 ${waiting.min}명이 되면 후보를 보여 드려요. 알림으로도 알려 드릴게요.`}</Body>

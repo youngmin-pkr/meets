@@ -79,14 +79,14 @@ function Bubble({ m, showName }: { m: ChatMessageView; showName?: boolean }) {
           borderRadius: 16,
           borderBottomRightRadius: m.mine ? 4 : 16,
           borderBottomLeftRadius: m.mine ? 16 : 4,
-          backgroundColor: m.mine ? colors.ink : colors.white,
+          backgroundColor: m.mine ? colors.lilac : colors.white,
           borderWidth: m.mine ? 0 : 1.5,
           borderColor: colors.border,
         }}
       >
-        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: m.mine ? colors.white : colors.ink }, keepWords]}>{m.body}</Text>
+        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>{m.body}</Text>
       </View>
-      <Text style={{ fontSize: fontSize.caption, color: m.flagged ? colors.primary : colors.muted, fontWeight: m.flagged ? '700' : '400' }}>
+      <Text style={{ fontSize: fontSize.caption, color: m.flagged ? colors.danger : colors.muted, fontWeight: m.flagged ? '700' : '400' }}>
         {m.flagged ? `연락처가 들어 있어 기록됐어요 · ${timeOf(m.createdAt)}` : timeOf(m.createdAt)}
       </Text>
     </View>
@@ -177,7 +177,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
         </Pressable>
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.warnBg }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.soft }}>
         <Text style={[{ flex: 1, fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>연락처·SNS는 서로 알려 주지 않아도 만날 수 있어요.</Text>
       </View>
 
@@ -198,7 +198,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
       <ErrorText message={error} />
 
       {warn ? (
-        <View style={{ margin: 16, gap: 12, padding: 20, borderRadius: 20, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }} accessibilityLiveRegion="polite">
+        <View style={{ margin: 16, gap: 12, padding: 20, borderRadius: 20, backgroundColor: colors.white }} accessibilityLiveRegion="polite">
           <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>⚠ 번호나 SNS가 들어 있어요</Text>
           <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>
             처음 만나기 전에는 연락처를 주고받지 않는 게 안전해요. 약속 당일에는 앱 안 채팅과 '도착했어요' 버튼으로 충분히 만날 수 있어요.
@@ -237,7 +237,7 @@ export function ChatScreen(props: { appointmentId: string; onBack: () => void; o
               accessibilityLabel="보내기"
               style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: busy || !text.trim() ? 0.4 : 1 }}
             >
-              <Text style={{ fontSize: 20, fontWeight: '900', color: colors.white }}>→</Text>
+              <Text style={{ fontSize: 20, fontWeight: '900', color: colors.onPrimary }}>→</Text>
             </Pressable>
           </View>
         </View>
@@ -310,10 +310,10 @@ export function ChatRulesScreen(props: {
     >
       <TopBar label="채팅 규칙과 신고" onBack={props.onBack} />
       <Title>{'안전한 대화를 위한\n채팅 규칙'}</Title>
-      <View style={{ borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }}>
+      <View style={{ borderRadius: 16, backgroundColor: colors.white }}>
         {rules.map(([title, text], i) => (
           <View key={title} style={{ flexDirection: 'row', gap: 12, padding: 16, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
-            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.ink }}>{i + 1}</Text>
             </View>
             <View style={{ flex: 1, gap: 2 }}>
@@ -354,7 +354,7 @@ export function ChatRulesScreen(props: {
           ) : null}
         </View>
       ) : null}
-      <Text style={[{ textAlign: 'center', fontSize: fontSize.body, fontWeight: '700', color: colors.primary }, keepWords]}>위험하다고 느끼면 먼저 112에 연락하세요.</Text>
+      <Text style={[{ textAlign: 'center', fontSize: fontSize.body, fontWeight: '700', color: colors.danger }, keepWords]}>위험하다고 느끼면 먼저 112에 연락하세요.</Text>
       <ErrorText message={error} />
     </Page>
   );
@@ -399,7 +399,7 @@ export function ChatListScreen(props: { onOpen: (appointmentId: string) => void;
             </View>
             {c.unread ? (
               <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.white }}>{c.unread}</Text>
+                <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.onPrimary }}>{c.unread}</Text>
               </View>
             ) : null}
           </Pressable>

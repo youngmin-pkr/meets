@@ -136,7 +136,7 @@ export function ReportsView(props: { role: AdminRoleName }) {
       <Text style={{ fontSize: 22, fontWeight: '900', color: colors.ink }}>신고 처리</Text>
       <Text style={[{ fontSize: 13, color: colors.muted }, keepWords]}>도움 요청 → 청소년 → 일반 순서이고, 같으면 오래 기다린 건이 먼저예요.</Text>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{notice}</Text> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>{error}</Text> : null}
       {!items && !error ? <ActivityIndicator color={colors.ink} /> : null}
       {items && items.length === 0 ? <Text style={{ fontSize: 14, color: colors.body }}>처리할 신고가 없어요.</Text> : null}
 
@@ -151,7 +151,7 @@ export function ReportsView(props: { role: AdminRoleName }) {
               accessibilityState={{ selected: r.id === d?.id }}
               style={{ padding: 14, gap: 3, borderRadius: 12, borderWidth: 1.5, borderColor: r.id === d?.id ? colors.ink : colors.border, backgroundColor: colors.white }}
             >
-              <Text style={{ fontSize: 12, fontWeight: '900', color: r.priority === 'GENERAL' ? colors.muted : colors.primary }}>
+              <Text style={{ fontSize: 12, fontWeight: '900', color: r.priority === 'GENERAL' ? colors.muted : colors.danger }}>
                 {REPORT_PRIORITY_LABELS[r.priority]} · {REPORT_STATUS_LABELS[r.status]}
                 {r.assignedToMe ? ' · 내 담당' : ''}
                 {r.orphaned ? ' · 담당자 없음' : ''}
@@ -220,7 +220,7 @@ export function ReportsView(props: { role: AdminRoleName }) {
             ) : null}
 
             {pending ? (
-              <View style={{ gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: colors.primary }}>
+              <View style={{ gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: colors.accent }}>
                 <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>{pending.question}</Text>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <Button label="네, 진행할게요" kind="primary" disabled={busy} onPress={() => void pending.run()} />

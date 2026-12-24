@@ -210,7 +210,7 @@ export function EventsView(props: { role: AdminRoleName }) {
         ))}
       </View>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{notice}</Text> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>{error}</Text> : null}
       {!items && !error ? <ActivityIndicator color={colors.ink} /> : null}
       {shown && shown.length === 0 ? <Text style={{ fontSize: 14, color: colors.body }}>해당하는 행사가 없어요.</Text> : null}
 
@@ -308,7 +308,7 @@ export function EventsView(props: { role: AdminRoleName }) {
                 {editable ? <Button label="만날 장소 더하기" disabled={busy} onPress={() => edit({ meetingSpots: [...form.meetingSpots, { name: '', isPublicPlace: true }] })} /> : null}
 
                 {confirming !== null ? (
-                  <View style={{ gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: colors.primary }}>
+                  <View style={{ gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: colors.accent }}>
                     <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>
                       일정이 바뀌어요. 약속 {confirming}건에 영향이 있어요. 저장하면 약속한 사람들에게 안내가 나가요.
                     </Text>
@@ -334,7 +334,7 @@ export function EventsView(props: { role: AdminRoleName }) {
                       </>
                     ) : null}
                     {asking ? (
-                      <View style={{ gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: colors.primary }}>
+                      <View style={{ gap: 8, padding: 12, borderRadius: 10, borderWidth: 1.5, borderColor: colors.accent }}>
                         <Text style={[{ fontSize: 14, fontWeight: '900', color: colors.ink }, keepWords]}>
                           {asking === 'PROPOSE'
                             ? '행사 취소를 제안할까요? 관리자가 확정해야 취소돼요.'

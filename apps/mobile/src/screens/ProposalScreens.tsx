@@ -33,7 +33,7 @@ export const dateText = (iso: string) => {
 export function Avatar({ c, size = 40 }: { c: Counterpart; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.avatarColor, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontSize: size * 0.4, fontWeight: '900', color: colors.lime }}>{c.avatarInitial}</Text>
+      <Text style={{ fontSize: size * 0.4, fontWeight: '900', color: colors.ink }}>{c.avatarInitial}</Text>
     </View>
   );
 }
@@ -88,7 +88,7 @@ export function ProposalsScreen(props: { onBack: () => void; onAccepted: (a: App
               <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '700', color: colors.ink }, keepWords]}>
                 {p.direction === 'RECEIVED' && p.party ? groupName(p.party.members.map((m) => m.nickname)) : p.counterpart.nickname}
               </Text>
-              <Text style={{ fontSize: fontSize.caption, color: p.status === 'SENT' || p.status === 'DRAFT' ? colors.primary : colors.muted, fontWeight: '700' }}>
+              <Text style={{ fontSize: fontSize.caption, color: p.status === 'SENT' || p.status === 'DRAFT' ? colors.accent : colors.muted, fontWeight: '700' }}>
                 {p.status === 'SENT'
                   ? `${PROPOSAL_STATUS_LABELS.SENT} · ${describeRemaining(p.expiresAt, new Date())}`
                   : p.status === 'DRAFT' && p.consent
@@ -115,7 +115,7 @@ export function ProposalsScreen(props: { onBack: () => void; onAccepted: (a: App
                 />
               </View>
               <View style={{ flex: 1 }}>
-                <PrimaryButton dark label="거절하기" disabled={busy === p.id} onPress={() => act(p.id, () => api.rejectProposal(p.id))} />
+                <PrimaryButton soft label="거절하기" disabled={busy === p.id} onPress={() => act(p.id, () => api.rejectProposal(p.id))} />
               </View>
             </View>
           ) : null}
@@ -128,7 +128,7 @@ export function ProposalsScreen(props: { onBack: () => void; onAccepted: (a: App
                 <PrimaryButton label="동의하기" loading={busy === p.id} onPress={() => act(p.id, () => api.agreeProposal(p.id))} />
               </View>
               <View style={{ flex: 1 }}>
-                <PrimaryButton dark label="동의하지 않아요" disabled={busy === p.id} onPress={() => act(p.id, () => api.declineProposal(p.id))} />
+                <PrimaryButton soft label="동의하지 않아요" disabled={busy === p.id} onPress={() => act(p.id, () => api.declineProposal(p.id))} />
               </View>
             </View>
           ) : null}
@@ -248,7 +248,7 @@ export function ProposalSentScreen(props: { proposal: ProposalView; onDone: () =
       <TopBar label="제안" />
       <Title>{p.status === 'DRAFT' ? '일행에게 동의를 요청했어요' : '제안을 보냈어요'}</Title>
       <Body>{p.status === 'DRAFT' ? `일행이 모두 동의하면 ${p.counterpart.nickname}님에게 제안이 나가요. 동의가 모이지 않으면 ${describeRemaining(p.expiresAt, new Date())} 뒤 자동으로 사라져요.` : p.instant ? `${p.counterpart.nickname}님이 수락하면 바로 만나요. ${describeRemaining(p.expiresAt, new Date())} 안에 답이 없으면 자동으로 만료돼요.` : `${p.counterpart.nickname}님이 수락하면 약속이 만들어져요. ${describeRemaining(p.expiresAt, new Date())} 안에 답이 없으면 자동으로 만료돼요.`}</Body>
-      <View style={{ gap: 10, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
+      <View style={{ gap: 10, padding: 16, borderRadius: 16, backgroundColor: colors.white }}>
         <Row label="행사" text={p.event.name} />
         <Row label="날짜" text={dateText(p.day.date)} />
         <Row label="구간" text={segmentsText(p)} />

@@ -42,11 +42,10 @@ export function HomeSlider(props: { events: EventSummary[]; onOpenEvent: (e: Eve
                 accessibilityLabel={`곧 열리는 행사: ${e.name}, ${describeEventDateRange(e.days.map((d) => d.date))}, ${e.venue}`}
                 style={{ width, height: HEIGHT }}
               >
-                <EventArt event={e} width={width} height={HEIGHT - 78} radius={0} showDate />
-                <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingTop: 12, backgroundColor: colors.ink, gap: 2 }}>
-                  <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.lime }}>곧 열리는 행사</Text>
-                  <Text numberOfLines={1} style={{ fontSize: 17, fontWeight: '900', color: colors.white }}>{e.name}</Text>
-                  <Text numberOfLines={1} style={{ fontSize: 12, color: colors.white }}>{`${describeEventDateRange(e.days.map((d) => d.date))} · ${e.venue}`}</Text>
+                <EventArt event={e} width={width} height={HEIGHT - 66} radius={0} showDate />
+                <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingTop: 12, backgroundColor: colors.white, gap: 2 }}>
+                  <Text numberOfLines={1} style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{e.name}</Text>
+                  <Text numberOfLines={1} style={{ fontSize: fontSize.caption, color: colors.muted }}>{`${describeEventDateRange(e.days.map((d) => d.date))} · ${e.venue}`}</Text>
                 </View>
               </Pressable>
             ))}
@@ -62,7 +61,7 @@ export function HomeSlider(props: { events: EventSummary[]; onOpenEvent: (e: Eve
             accessibilityLabel={`${count}장 중 ${i + 1}번째 보기`}
             accessibilityState={{ selected: i === index }}
             hitSlop={8}
-            style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? colors.ink : colors.border }}
+            style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? colors.accent : colors.lilac }}
           />
         ))}
       </View>

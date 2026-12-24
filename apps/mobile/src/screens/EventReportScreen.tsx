@@ -84,7 +84,7 @@ export function EventReportScreen(props: {
                 borderRadius: 12,
                 borderWidth: on ? 2 : 1.5,
                 borderColor: on ? colors.ink : colors.border,
-                backgroundColor: on ? colors.warnBg : colors.white,
+                backgroundColor: on ? colors.highlight : colors.white,
               }}
             >
               <Text style={{ fontSize: 13, fontWeight: on ? '700' : '400', color: colors.ink }}>{EVENT_CATEGORY_LABELS[c]}</Text>
@@ -104,7 +104,7 @@ export function EventReportScreen(props: {
         <ErrorText message={error ?? hint} />
       </View>
 
-      <View style={{ padding: 12, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
+      <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
         <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>
           공식 링크가 없는 개인 모임은 등록하지 않아요. 포스터나 사진은 올리지 않아도 돼요.
         </Text>
@@ -137,7 +137,7 @@ export function EventReportedScreen(props: { input: EventReportInput; result: Ev
       <TopBar onBack={props.onDone} />
       <Title>{title}</Title>
       <Body>{sub}</Body>
-      <View style={{ gap: 6, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}>
+      <View style={{ gap: 6, padding: 16, borderRadius: 16, backgroundColor: colors.white }}>
         <Text style={[{ fontSize: 15, fontWeight: '900', color: colors.ink }, keepWords]}>{input.name}</Text>
         {input.dateText || input.placeText ? (
           <Text style={{ fontSize: 13, color: colors.body }}>{[input.dateText, input.placeText].filter(Boolean).join(' · ')}</Text>
@@ -146,7 +146,7 @@ export function EventReportedScreen(props: { input: EventReportInput; result: Ev
       {result.progress === 'NOT_REGISTERED' ? (
         <Body>이 행사는 등록되지 않았어요. 공식 링크를 다시 확인해 주세요.</Body>
       ) : (
-        <View style={{ borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white }}>
+        <View style={{ borderRadius: 16, backgroundColor: colors.white }}>
           {steps.map((s, i) => (
             <View
               key={s.label}
@@ -164,7 +164,7 @@ export function EventReportedScreen(props: { input: EventReportInput; result: Ev
                   width: 24,
                   height: 24,
                   borderRadius: 12,
-                  backgroundColor: s.done ? colors.lime : colors.white,
+                  backgroundColor: s.done ? colors.highlight : colors.white,
                   borderWidth: s.done ? 0 : 1.5,
                   borderColor: colors.muted,
                 }}

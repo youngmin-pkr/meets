@@ -426,6 +426,12 @@ cd apps/server && ADMIN_LOGIN_ID=admin1 ADMIN_PASSWORD='10자-이상-비밀번�
 - 화면에서는 `react-native`의 `Text` 대신 `src/Text.tsx`를 씁니다. (테스트로 확인)
 - 설명 글에서 중요한 말은 `**별표 두 개**`로 감싸면 굵게 보입니다.
 
+## 색과 화면 구성 (2026-12-24 사용자 확인)
+
+- 색은 `apps/mobile/src/theme.ts` 한 곳에만 있습니다. 바탕은 연보라, 카드는 흰색, 버튼은 민트, 고른 것과 지금 할 일 하나만 노랑입니다.
+- 약속은 `TicketCard`(티켓 모양)와 `ProgressSteps`(약속 잡기 → 전날 확인 → 만남)로 보여 줍니다.
+- 여러 줄 목록은 `ListCard` 흰 카드 하나에 담습니다. 겹친 두 동그라미(`Overlap`)는 앱을 나타내는 그림입니다.
+
 ## 사용성 다듬기 (2026-11-10, 사용자 요청)
 
 - 채팅 입력 칸과 "다음" 버튼이 키보드와 함께 바로 올라옵니다. (`useKeyboardInset`)

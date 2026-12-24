@@ -125,7 +125,7 @@ export function TabBar(props: { current: Tab; onChange: (t: Tab) => void; chatUn
     { key: 'ME', label: '나' },
   ];
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', height: 64, borderTopWidth: 1.5, borderTopColor: colors.border, backgroundColor: colors.white }}>
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', height: 68, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: colors.white }}>
       {tabs.map((t) => {
         const on = t.key === props.current;
         const badge = t.key === 'CHATS' && props.chatUnread ? props.chatUnread : 0;
@@ -136,20 +136,52 @@ export function TabBar(props: { current: Tab; onChange: (t: Tab) => void; chatUn
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={badge ? `${t.label}, 안 읽은 메시지 ${badge}개` : t.label}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}
+            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 }}
           >
-            <View style={{ width: 22, height: 4, borderRadius: 2, backgroundColor: on ? colors.primary : 'transparent' }} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Text style={{ fontSize: fontSize.body, fontWeight: on ? '900' : '500', color: on ? colors.primary : colors.muted }}>{t.label}</Text>
+            <View>
+              <TabIcon tab={t.key} color={on ? colors.accent : colors.muted} />
               {badge ? (
-                <View style={{ minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.white }}>{badge > 99 ? '99+' : badge}</Text>
+                <View style={{ position: 'absolute', left: 14, top: -6, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: fontSize.caption, lineHeight: 16, fontWeight: '700', color: colors.ink }}>{badge > 99 ? '99+' : badge}</Text>
                 </View>
               ) : null}
             </View>
+            <Text style={{ fontSize: fontSize.caption, fontWeight: on ? '700' : '500', color: on ? colors.accent : colors.muted }}>{t.label}</Text>
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+/** 메뉴 그림. 글자 대신 도형으로 그려서 어느 기기에서나 같게 보입니다. */
+function TabIcon({ tab, color }: { tab: Tab; color: string }) {
+  const line = { borderWidth: 2, borderColor: color } as const;
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: 22, height: 20, alignItems: 'center', justifyContent: 'flex-end' }}>
+      {tab === 'HOME' ? (
+        <>
+          <View style={{ position: 'absolute', top: 3, width: 14, height: 14, borderTopWidth: 2, borderLeftWidth: 2, borderColor: color, borderTopLeftRadius: 3, transform: [{ rotate: '45deg' }] }} />
+          <View style={{ width: 14, height: 10, borderWidth: 2, borderTopWidth: 0, borderColor: color, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 }} />
+        </>
+      ) : tab === 'EVENTS' ? (
+        <>
+          <View style={[line, { width: 18, height: 17, borderRadius: 4 }]} />
+          <View style={{ position: 'absolute', top: 8, width: 18, height: 2, backgroundColor: color }} />
+          <View style={{ position: 'absolute', top: 0, left: 6, width: 2, height: 5, backgroundColor: color }} />
+          <View style={{ position: 'absolute', top: 0, right: 6, width: 2, height: 5, backgroundColor: color }} />
+        </>
+      ) : tab === 'CHATS' ? (
+        <>
+          <View style={[line, { width: 20, height: 16, borderRadius: 8, marginBottom: 3 }]} />
+          <View style={{ position: 'absolute', bottom: 0, left: 5, width: 5, height: 5, backgroundColor: color, borderBottomLeftRadius: 5 }} />
+        </>
+      ) : (
+        <>
+          <View style={[line, { width: 9, height: 9, borderRadius: 5, marginBottom: 1 }]} />
+          <View style={{ width: 18, height: 9, borderWidth: 2, borderBottomWidth: 0, borderColor: color, borderTopLeftRadius: 9, borderTopRightRadius: 9 }} />
+        </>
+      )}
     </View>
   );
 }
@@ -192,7 +224,10 @@ export function PrimaryButton(props: {
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
+  /** 되돌리기 어려운 일의 마지막 확인 */
   dark?: boolean;
+  /** 옆이나 카드 안에 두는 두 번째 버튼 */
+  soft?: boolean;
 }) {
   const disabled = props.disabled || props.loading;
   return (
@@ -201,12 +236,12 @@ export function PrimaryButton(props: {
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={[styles.primary, props.dark && { backgroundColor: colors.ink }, disabled && styles.disabled]}
+      style={[styles.primary, props.dark && { backgroundColor: colors.ink }, props.soft && { backgroundColor: colors.soft }, disabled && styles.disabled]}
     >
       {props.loading ? (
-        <ActivityIndicator color={colors.white} />
+        <ActivityIndicator color={props.dark ? colors.white : colors.onPrimary} />
       ) : (
-        <Text style={styles.primaryText}>{props.label}</Text>
+        <Text style={[styles.primaryText, props.dark && { color: colors.white }]}>{props.label}</Text>
       )}
     </Pressable>
   );
@@ -240,14 +275,7 @@ export const styles = StyleSheet.create({
   title: { fontSize: fontSize.display, lineHeight: 36, fontWeight: '900', color: colors.ink },
   body: { fontSize: fontSize.body, lineHeight: 22, color: colors.muted },
   strong: { fontWeight: '700', color: colors.ink },
-  card: {
-    gap: 10,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-  },
+  card: { gap: 10, padding: 16, borderRadius: 16, backgroundColor: colors.white },
   primary: {
     height: 56,
     borderRadius: 14,
@@ -255,7 +283,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryText: { color: colors.white, fontSize: fontSize.emphasis, fontWeight: '700' },
+  primaryText: { color: colors.onPrimary, fontSize: fontSize.emphasis, fontWeight: '700' },
   disabled: { opacity: 0.4 },
   textButton: { height: 44, alignItems: 'center', justifyContent: 'center' },
   textButtonText: { fontSize: fontSize.body, fontWeight: '500', color: colors.body },
@@ -294,7 +322,7 @@ export function StepHeader({ step, total, onBack }: { step: number; total: numbe
   );
 }
 
-/** 고르는 버튼 (하나 고르기 또는 여러 개 고르기) */
+/** 고르는 카드 (하나 고르기 또는 여러 개 고르기). 고른 것만 노랗게 바뀝니다. */
 export function ChoiceRow(props: { label: string; selected: boolean; onPress: () => void; multi?: boolean }) {
   return (
     <Pressable
@@ -302,31 +330,22 @@ export function ChoiceRow(props: { label: string; selected: boolean; onPress: ()
       accessibilityRole={props.multi ? 'checkbox' : 'radio'}
       accessibilityState={props.multi ? { checked: props.selected } : { selected: props.selected }}
       style={{
-        minHeight: 48,
+        minHeight: 56,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        paddingHorizontal: 14,
-        paddingVertical: 10,
-        borderRadius: 12,
-        borderWidth: props.selected ? 2 : 1.5,
-        borderColor: props.selected ? colors.ink : colors.border,
-        backgroundColor: props.selected ? colors.warnBg : colors.white,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderRadius: 16,
+        borderWidth: 2,
+        borderColor: props.selected ? colors.highlightLine : colors.white,
+        backgroundColor: props.selected ? colors.highlight : colors.white,
       }}
     >
-      <View
-        style={{
-          width: 18,
-          height: 18,
-          borderRadius: props.multi ? 4 : 9,
-          borderWidth: 2,
-          borderColor: colors.primary,
-          backgroundColor: props.selected ? colors.primary : colors.white,
-        }}
-      />
-      <Text style={[{ flex: 1, fontSize: fontSize.body, fontWeight: props.selected ? '700' : '400', color: colors.ink }, keepWords]}>
-        {props.label}
-      </Text>
+      <Text style={[{ flex: 1, fontSize: fontSize.body, lineHeight: 20, fontWeight: props.selected ? '700' : '500', color: colors.ink }, keepWords]}>{props.label}</Text>
+      <View style={{ width: 22, height: 22, borderRadius: props.multi ? 6 : 11, alignItems: 'center', justifyContent: 'center', backgroundColor: props.selected ? colors.ink : colors.soft }}>
+        {props.selected ? <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.white }}>✓</Text> : null}
+      </View>
     </Pressable>
   );
 }
@@ -344,9 +363,9 @@ export function Pill(props: { label: string; selected: boolean; onPress: () => v
         justifyContent: 'center',
         paddingHorizontal: 16,
         borderRadius: 22,
-        borderWidth: props.selected ? 2 : 1.5,
-        borderColor: props.selected ? colors.ink : colors.border,
-        backgroundColor: props.selected ? colors.warnBg : colors.white,
+        borderWidth: 1.5,
+        borderColor: props.selected ? colors.highlightLine : colors.border,
+        backgroundColor: props.selected ? colors.highlight : colors.white,
         opacity: props.disabled ? 0.4 : 1,
       }}
     >

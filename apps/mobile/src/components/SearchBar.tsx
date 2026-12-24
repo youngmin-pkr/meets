@@ -19,9 +19,7 @@ const box = {
   gap: spacing.md,
   height: 52,
   paddingHorizontal: spacing.lg,
-  borderRadius: radius.md,
-  borderWidth: 1.5,
-  borderColor: colors.border,
+  borderRadius: radius.lg,
   backgroundColor: colors.white,
 } as const;
 

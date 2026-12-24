@@ -72,7 +72,7 @@ function PasswordChangeView(props: { onDone: () => void; onCancel: () => void })
         <TextInput value={current} onChangeText={setCurrent} placeholder="임시 비밀번호" accessibilityLabel="지금 비밀번호" secureTextEntry style={inputStyle} />
         <TextInput value={next} onChangeText={setNext} placeholder="새 비밀번호" accessibilityLabel="새 비밀번호" secureTextEntry autoComplete="new-password" style={inputStyle} />
         <TextInput value={again} onChangeText={setAgain} placeholder="새 비밀번호 한 번 더" accessibilityLabel="새 비밀번호 확인" secureTextEntry autoComplete="new-password" style={inputStyle} />
-        {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+        {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>{error}</Text> : null}
         <Button label="바꾸기" kind="primary" onPress={() => void submit()} disabled={busy || !current || !next || !again} />
         <Button label="로그아웃" onPress={props.onCancel} />
       </View>
@@ -107,7 +107,7 @@ function LoginView(props: { onLoggedIn: (role: AdminRoleName, mustChangePassword
         <Text style={[{ fontSize: 13, color: colors.muted }, keepWords]}>운영자 계정으로 로그인해 주세요.</Text>
         <TextInput value={loginId} onChangeText={setLoginId} placeholder="아이디" accessibilityLabel="운영자 아이디" autoCapitalize="none" autoCorrect={false} style={input} />
         <TextInput value={password} onChangeText={setPassword} placeholder="비밀번호" accessibilityLabel="운영자 비밀번호" secureTextEntry onSubmitEditing={() => void submit()} style={input} />
-        {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+        {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>{error}</Text> : null}
         <Button label={busy ? '확인하는 중…' : '로그인'} kind="primary" onPress={() => void submit()} disabled={busy || !loginId || !password} />
         {IS_DEMO ? (
           <View style={{ gap: 8, padding: 14, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted, backgroundColor: colors.white }}>
@@ -145,7 +145,7 @@ function TodayView(props: { role: AdminRoleName; onOpenTickets: () => void; onOp
     <View style={{ gap: 16 }}>
       <Text style={{ fontSize: 22, fontWeight: '900', color: colors.ink }}>오늘 할 일</Text>
       <Text style={[{ fontSize: 13, color: colors.muted }, keepWords]}>도움 요청 → 청소년 신고 → 일반 신고 → 인증 검수 순서로 처리해 주세요.</Text>
-      {error ? <Text style={{ color: colors.primary, fontWeight: '700' }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger, fontWeight: '700' }}>{error}</Text> : null}
       {!tasks && !error ? <ActivityIndicator color={colors.ink} /> : null}
       {tasks && tasks.length === 0 ? (
         <Text style={[{ fontSize: 14, color: colors.body }, keepWords]}>{isAllowed(props.role, 'MANAGE_EVENT', 'USE') ? '오늘 할 일에 쌓이는 일감은 없어요. 행사는 왼쪽의 행사 관리에서 다뤄요.' : '이 역할이 처리할 일감은 없어요. 필요한 기능은 관리자에게 요청해 주세요.'}</Text>
@@ -159,7 +159,7 @@ function TodayView(props: { role: AdminRoleName; onOpenTickets: () => void; onOp
               {t.count > 0 ? `가장 오래 기다린 건: ${waitedText(t.oldestAt, now)} 전` : '기다리는 건이 없어요'}
             </Text>
           </View>
-          <Text style={{ fontSize: 24, fontWeight: '900', color: t.count > 0 ? colors.primary : colors.muted }}>{t.count}건</Text>
+          <Text style={{ fontSize: 24, fontWeight: '900', color: t.count > 0 ? colors.accent : colors.muted }}>{t.count}건</Text>
           {t.kind === 'TICKET' ? (
             <Button label="검수하러 가기" onPress={props.onOpenTickets} disabled={t.count === 0} />
           ) : (
@@ -232,7 +232,7 @@ function TicketsView(props: { role: AdminRoleName }) {
         중복 의심 → 신고 재검증 → 자동 인식 실패 → 무작위 점검 순서예요. 승인·반려하면 가린 이미지는 바로 지워져요.
       </Text>
       {notice ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{notice}</Text> : null}
-      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.primary }}>{error}</Text> : null}
+      {error ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 13, fontWeight: '700', color: colors.danger }}>{error}</Text> : null}
       {!items && !error ? <ActivityIndicator color={colors.ink} /> : null}
       {items && items.length === 0 ? <Text style={{ fontSize: 14, color: colors.body }}>검수할 인증이 없어요.</Text> : null}
 

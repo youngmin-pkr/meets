@@ -98,12 +98,12 @@ function Chip(props: { label: string; selected?: boolean; onPress: () => void })
         justifyContent: 'center',
         paddingHorizontal: 14,
         borderRadius: 22,
-        backgroundColor: props.selected ? colors.ink : colors.white,
+        backgroundColor: props.selected ? colors.highlight : colors.white,
         borderWidth: props.selected ? 0 : 1.5,
         borderColor: colors.border,
       }}
     >
-      <Text style={{ fontSize: fontSize.body, fontWeight: props.selected ? '700' : '400', color: props.selected ? colors.white : colors.ink }}>
+      <Text style={{ fontSize: fontSize.body, fontWeight: props.selected ? '700' : '400', color: colors.ink }}>
         {props.label}
       </Text>
     </Pressable>

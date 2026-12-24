@@ -29,31 +29,24 @@ describe('디자인 기준표', () => {
     expect([radius.sm, radius.md, radius.lg]).toEqual([8, 12, 16]);
   });
 
-  it('기존 색 값은 바뀌지 않았습니다', () => {
-    expect(colors).toMatchObject({
-      background: '#FAF8F4',
-      ink: '#1B1A22',
-      primary: '#C93A22',
-      lime: '#D7F26B',
-      border: '#E3DED5',
-      muted: '#6A6670',
-      body: '#4A4650',
-      white: '#FFFFFF',
-      warnBg: '#FBE3DD',
-    });
+  it('색은 사용자가 고른 연보라·노랑·민트입니다', () => {
+    expect(colors).toMatchObject({ background: '#F4F4FC', primary: '#7FD1C7', highlight: '#F9E29C', soft: '#E8E7F4' });
   });
 
   it.each([
     ['본문 글자 / 바탕', colors.body, colors.background],
     ['보조 글자 / 바탕', colors.muted, colors.background],
-    ['보조 글자 / 흰 카드', colors.muted, colors.white],
-    ['흰 글자 / 빨강 버튼', colors.white, colors.primary],
-    ['흰 글자 / 검정 버튼', colors.white, colors.ink],
-    ['연두 글자 / 검정 바탕', colors.lime, colors.ink],
-    ['검정 글자 / 연두 바탕', colors.ink, colors.lime],
-    ['어두운 바탕 보조 글자', colors.onDark, colors.ink],
+    ['보조 글자 / 연보라 칸', colors.muted, colors.soft],
+    ['버튼 글자 / 민트 버튼', colors.onPrimary, colors.primary],
+    ['검정 글자 / 노란 카드', colors.ink, colors.highlight],
+    ['본문 글자 / 노란 카드', colors.body, colors.highlight],
+    ['민트 글자 / 노란 카드', colors.accent, colors.highlight],
+    ['민트 글자 / 바탕', colors.accent, colors.background],
+    ['민트 글자 / 연보라 칸', colors.accent, colors.soft],
+    ['검정 글자 / 내 말풍선', colors.ink, colors.lilac],
     ['검정 글자 / 오류 상자', colors.ink, colors.warnBg],
     ['오류 글자 / 바탕', colors.danger, colors.background],
+    ['오류 글자 / 오류 상자', colors.danger, colors.warnBg],
   ])('글자 대비가 4.5 이상입니다: %s', (_name, fg, bg) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });

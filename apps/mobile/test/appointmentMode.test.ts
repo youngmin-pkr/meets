@@ -1,5 +1,5 @@
 import type { AppointmentView } from '@meets/shared';
-import { appointmentHeadline, appointmentMode, todoText, upcomingAppointments } from '../src/appointmentMode';
+import { APPOINTMENT_STEPS, appointmentHeadline, appointmentMode, appointmentStep, todoText, upcomingAppointments } from '../src/appointmentMode';
 
 const noActions = { confirm: false, reconfirm: false, cancel: false, arrive: false, reportNoShow: false };
 
@@ -118,4 +118,14 @@ describe('여러 명이 만나는 약속의 표시', () => {
     const event = withMates({ status: 'RESCHEDULING', reschedule: { ...base, reason: 'EVENT_CHANGED' } });
     expect(appointmentHeadline(event).title).toBe('행사 일정이 바뀌었어요');
   });
+});
+
+test('진행 단계는 세 가지이고, 다시 정하는 중이거나 끝난 약속에는 없다', () => {
+  expect(APPOINTMENT_STEPS).toHaveLength(3);
+  expect(appointmentStep('WAITING_DAY_BEFORE')).toBe(0);
+  expect(appointmentStep('CONFIRM_NOW')).toBe(1);
+  expect(appointmentStep('WAITING_PARTNER')).toBe(1);
+  expect(appointmentStep('CONFIRMED')).toBe(2);
+  expect(appointmentStep('MEETING')).toBe(2);
+  for (const m of ['RESCHEDULE', 'ON_HOLD', 'CLOSED'] as const) expect(appointmentStep(m)).toBeNull();
 });

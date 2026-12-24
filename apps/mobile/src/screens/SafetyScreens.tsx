@@ -19,7 +19,7 @@ import { Body, Card, ErrorText, keepWords, Page, PrimaryButton, styles, TextButt
 
 function Note({ children }: { children: string }) {
   return (
-    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.muted }}>
+    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
       <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{children}</Text>
     </View>
   );
@@ -29,13 +29,13 @@ function Note({ children }: { children: string }) {
 function SharedPreview({ link }: { link: ShareLinkView }) {
   const p = link.preview;
   return (
-    <View style={{ padding: 14, borderRadius: 14, backgroundColor: colors.lime, gap: 4 }}>
+    <View style={{ padding: 14, borderRadius: 14, backgroundColor: colors.highlight, gap: 4 }}>
       <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.ink }}>받는 사람에게는 이렇게 보여요</Text>
       <Text style={[{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }, keepWords]}>{p.eventName}</Text>
       <Text style={[{ fontSize: fontSize.body, color: colors.ink }, keepWords]}>{`${p.when} · ${p.spotName}`}</Text>
       <Text style={[{ fontSize: fontSize.body, color: colors.ink }, keepWords]}>{`함께하는 사람: ${p.companion}님`}</Text>
       {p.status ? <Text style={{ fontSize: fontSize.body, fontWeight: '700', color: colors.ink }}>{SHARED_STATUS_LABELS[p.status]}</Text> : null}
-      {p.alert ? <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.primary }}>{SHARED_ALERT_LABELS[p.alert.kind]}</Text> : null}
+      {p.alert ? <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.danger }}>{SHARED_ALERT_LABELS[p.alert.kind]}</Text> : null}
     </View>
   );
 }
@@ -92,14 +92,14 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
   return (
     <View style={{ gap: 12 }}>
       {check ? (
-        <View style={{ padding: 16, borderRadius: 14, backgroundColor: colors.ink, gap: 10 }}>
-          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.white }}>잘 만나고 계세요?</Text>
-          <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.white }, keepWords]}>
+        <View style={{ padding: 16, borderRadius: 14, backgroundColor: colors.highlight, gap: 10 }}>
+          <Text style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>잘 만나고 계세요?</Text>
+          <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>
             {`만남이 시작되고 ${check.minutesSinceStart}분이 지났어요. 상대에게는 보이지 않아요. 답하지 않아도 괜찮아요.`}
           </Text>
           {askHelpFromCheck ? (
             <>
-              <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.lime }, keepWords]}>
+              <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.ink }, keepWords]}>
                 만남을 바로 끝내고 운영팀에 알려요. 상대에게는 이유 없이 약속이 취소됐다고만 보여요.
               </Text>
               <PrimaryButton label="네, 만남을 끝낼게요" loading={busy} onPress={sendHelp} />
@@ -132,7 +132,7 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
           ) : (
             <>
               <Body>누르면 **이유를 말하지 않아도** 바로 만남을 끝낼 수 있어요.</Body>
-              <TextButton label="벗어나고 싶어요" onPress={() => setAskHelp(true)} />
+              <PrimaryButton soft label="벗어나고 싶어요" onPress={() => setAskHelp(true)} />
             </>
           )}
         </Card>

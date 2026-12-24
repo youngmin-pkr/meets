@@ -1,7 +1,9 @@
 /** 준비 완료. 알림 권한은 여기서 한 번만 묻습니다. */
 import { useState } from 'react';
+import { View } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { api, IS_DEMO, type Me } from '../api';
+import { Overlap } from '../components';
 import { Body, ErrorText, Page, PrimaryButton, StepHeader, TextButton, Title } from '../ui';
 
 export function ReadyScreen(props: { me: Me; onDone: (me: Me) => void }) {
@@ -40,6 +42,9 @@ export function ReadyScreen(props: { me: Me; onDone: (me: Me) => void }) {
       <StepHeader step={3} total={3} />
       <Title>{`${props.me.nickname ?? ''}님,\n알림을 켜 둘까요?`}</Title>
       <Body>**제안이 오거나 약속이 다가올 때만** 알려 드려요.</Body>
+      <View style={{ alignItems: 'center', paddingTop: 48 }}>
+        <Overlap size={110} />
+      </View>
       <ErrorText message={error} />
     </Page>
   );

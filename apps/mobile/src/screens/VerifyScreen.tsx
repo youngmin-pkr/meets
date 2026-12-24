@@ -132,7 +132,7 @@ function Check(props: { label: string; checked: boolean; bold?: boolean; onPress
   return (
     <Pressable onPress={props.onPress} accessibilityRole="checkbox" accessibilityLabel={props.label} accessibilityState={{ checked: props.checked }} style={[styles.row, { minHeight: 48 }]}>
       <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: props.checked ? colors.primary : colors.border }}>
-        <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: colors.white }}>✓</Text>
+        <Text style={{ fontSize: fontSize.body, fontWeight: '900', color: props.checked ? colors.onPrimary : colors.white }}>✓</Text>
       </View>
       <Text style={{ fontSize: props.bold ? fontSize.emphasis : fontSize.body, fontWeight: props.bold ? '700' : '400', color: colors.ink }}>{props.label}</Text>
     </Pressable>

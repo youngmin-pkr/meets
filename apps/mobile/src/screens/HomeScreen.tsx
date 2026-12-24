@@ -10,6 +10,7 @@ import {
   companionsLabel,
   dDayLabel,
   describeRemaining,
+  formatSeoulShort,
   todayInSeoul,
   type AppointmentView,
   type EventCategory,
@@ -19,9 +20,9 @@ import {
 } from '@meets/shared';
 import { api, type HomeSummary } from '../api';
 import { todoText, upcomingAppointments } from '../appointmentMode';
-import { ActionCard, Badge, ErrorBanner, LoadingBlock, SearchBar, SectionHeader } from '../components';
+import { ActionCard, Badge, ErrorBanner, ListCard, ListRow, LoadingBlock, SearchBar, SectionHeader, TicketCard } from '../components';
 import { buildHomeTasks, proposalSummary, splitHomeTasks, type HomeTask } from '../homeLayout';
-import { colors, fontSize, fontWeight, radius, spacing } from '../theme';
+import { colors, fontSize, fontWeight, spacing } from '../theme';
 import { keepWords, Page, TabBar, TextButton, type Tab } from '../ui';
 import { HomeSlider } from './HomeSlider';
 import { dateText } from './ProposalScreens';
@@ -30,6 +31,8 @@ const todayIso = () => {
   const t = todayInSeoul();
   return `${t.year}-${String(t.month).padStart(2, '0')}-${String(t.day).padStart(2, '0')}`;
 };
+
+const timeOf = (iso: string) => formatSeoulShort(iso).split(' ').pop() ?? '';
 
 /** 가입을 마친 사람의 첫 화면 */
 export function HomeScreen(props: {
@@ -113,13 +116,14 @@ export function HomeScreen(props: {
 
   return (
     <Page tabBar={<TabBar current="HOME" onChange={props.onTab} chatUnread={chatUnread} />}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: fontSize.body, color: colors.muted }}>오늘도 즐거운 행사 되세요</Text>
-          <Text style={[{ fontSize: 24, lineHeight: 32, fontWeight: fontWeight.bold, color: colors.ink }, keepWords]}>{`안녕하세요, ${props.nickname}님`}</Text>
+          <Text style={[{ fontSize: fontSize.title, lineHeight: 30, fontWeight: fontWeight.bold, color: colors.ink }, keepWords]}>
+            {`안녕하세요, ${props.nickname}님\n${tasks.length > 0 ? `오늘 할 일이 ${tasks.length}개 있어요` : '어떤 행사에 가세요?'}`}
+          </Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          {summary?.hasVerifiedTicket ? <Badge label="참석 인증" tone="ink" /> : null}
+          {summary?.hasVerifiedTicket ? <Badge label="참석 인증" tone="soft" /> : null}
           <Pressable
             onPress={props.onNotifications}
             accessibilityRole="button"
@@ -128,7 +132,7 @@ export function HomeScreen(props: {
           >
             <BellIcon />
             {summary?.unreadNotifications ? (
-              <View style={{ position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary, borderWidth: 2, borderColor: colors.background }} />
+              <View style={{ position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.highlightLine, borderWidth: 2, borderColor: colors.background }} />
             ) : null}
           </Pressable>
         </View>
@@ -141,7 +145,6 @@ export function HomeScreen(props: {
 
       {tasks.length > 0 ? (
         <View style={{ gap: spacing.md }}>
-          <SectionHeader title="오늘 할 일" />
           {shown.map((t) => (
             <ActionCard key={`${t.kind}-${t.id}`} tone={t.tone} eyebrow={t.eyebrow} title={t.title} body={t.body} onPress={() => openTask(t)} />
           ))}
@@ -152,44 +155,44 @@ export function HomeScreen(props: {
       {upcoming.length > 0 || proposals !== null || reviewable.length > 0 ? (
         <View style={{ gap: spacing.md }}>
           <SectionHeader title="내 약속" />
-          {upcoming.map((a) => (
-            <Pressable
-              key={a.id}
-              onPress={() => props.onAppointment(a)}
-              accessibilityRole="button"
-              style={{ gap: spacing.sm, padding: spacing.lg, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.white }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={{ fontSize: fontSize.caption, fontWeight: fontWeight.medium, color: colors.muted }}>{`다가오는 약속 · ${APPOINTMENT_STATUS_LABELS[a.status]}`}</Text>
-                <Badge label={dDayLabel(a.day.date, today)} />
-              </View>
-              <Text style={[{ fontSize: fontSize.emphasis, fontWeight: fontWeight.bold, color: colors.ink }, keepWords]}>{a.event.name}</Text>
-              <Text style={[{ fontSize: fontSize.body, lineHeight: 20, color: colors.body }, keepWords]}>
-                {`${dateText(a.day.date)} ${a.day.startTime} · ${a.segments.map((s) => s.label).join(', ') || '행사 시간'} · ${companionsLabel(a)}`}
-              </Text>
-              {a.unreadMessages ? (
-                <Text style={{ fontSize: fontSize.caption, fontWeight: fontWeight.medium, color: colors.primary }}>{`안 읽은 메시지 ${a.unreadMessages}개`}</Text>
-              ) : null}
+          {upcoming.slice(0, 1).map((a) => (
+            <Pressable key={a.id} onPress={() => props.onAppointment(a)} accessibilityRole="button" accessibilityLabel={`${a.event.name}, ${dateText(a.day.date)}, ${companionsLabel(a)}. 약속 보기`}>
+              <TicketCard
+                title={a.event.name}
+                date={`${dateText(a.day.date)} · ${APPOINTMENT_STATUS_LABELS[a.status]}`}
+                badge={<Badge label={dDayLabel(a.day.date, today)} tone="highlight" />}
+                startTime={timeOf(a.startsAt)}
+                endTime={timeOf(a.endsAt)}
+                place={a.meetingSpot.name}
+                segments={a.segments.map((s) => s.label).join(', ') || '행사 시간 중'}
+                people={`${companionsLabel(a)}과 함께`}
+                footer={a.unreadMessages ? <Badge label={`새 메시지 ${a.unreadMessages}`} tone="soft" /> : undefined}
+              />
             </Pressable>
           ))}
 
-          {proposals !== null ? (
-            <ActionCard
-              tone={proposalRow.tone}
-              title={proposalRow.title}
-              body={soonest ? `답하지 않으면 ${describeRemaining(soonest, new Date()).replace(' 남음', '')} 뒤 만료돼요` : '제안을 주고받으면 여기에 보여요'}
-              onPress={props.onProposals}
-            />
-          ) : null}
-
-          {reviewable.length > 0 ? (
-            <ActionCard
-              tone="dashed"
-              title="후기를 남겨 주세요"
-              body={`지난 만남 ${reviewable.length}건 · 점수 없이 상황만 골라요`}
-              onPress={() => props.onReview(reviewable[0])}
-            />
-          ) : null}
+          <ListCard>
+            {upcoming.slice(1).map((a) => (
+              <ListRow
+                key={a.id}
+                title={a.event.name}
+                body={`${dateText(a.day.date)} ${timeOf(a.startsAt)} · ${companionsLabel(a)}${a.unreadMessages ? ` · 새 메시지 ${a.unreadMessages}` : ''}`}
+                marked={a.unreadMessages > 0}
+                onPress={() => props.onAppointment(a)}
+              />
+            ))}
+            {proposals !== null ? (
+              <ListRow
+                title={proposalRow.title}
+                body={soonest ? `답하지 않으면 ${describeRemaining(soonest, new Date()).replace(' 남음', '')} 뒤 만료돼요` : undefined}
+                marked={proposalRow.marked}
+                onPress={props.onProposals}
+              />
+            ) : null}
+            {reviewable.length > 0 ? (
+              <ListRow title="후기를 남겨 주세요" body={`지난 만남 ${reviewable.length}건`} onPress={() => props.onReview(reviewable[0])} />
+            ) : null}
+          </ListCard>
         </View>
       ) : null}
 

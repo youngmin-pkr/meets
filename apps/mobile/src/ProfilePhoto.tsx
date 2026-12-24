@@ -23,7 +23,7 @@ export function ProfilePhoto(props: { photo: string | null; initial: string; col
         {props.photo ? (
           <Image source={{ uri: props.photo }} style={{ width: size, height: size }} resizeMode="cover" />
         ) : (
-          <Text style={{ fontSize: size * 0.4, fontWeight: '900', color: colors.white }}>{props.initial}</Text>
+          <Text style={{ fontSize: size * 0.4, fontWeight: '900', color: colors.ink }}>{props.initial}</Text>
         )}
       </View>
       {/* 사진기 표시 */}
