@@ -29,21 +29,21 @@ describe('디자인 기준표', () => {
     expect([radius.sm, radius.md, radius.lg]).toEqual([8, 12, 16]);
   });
 
-  it('색은 사용자가 고른 연보라·노랑·민트입니다', () => {
-    expect(colors).toMatchObject({ background: '#F4F4FC', primary: '#7FD1C7', highlight: '#F9E29C', soft: '#E8E7F4' });
+  it('색은 사용자가 고른 회색 바탕, 검정 버튼, 파란 포인트입니다', () => {
+    expect(colors).toMatchObject({ background: '#F5F6F8', primary: '#1A1C20', point: '#5078D8', highlight: '#E4ECFB' });
   });
 
   it.each([
     ['본문 글자 / 바탕', colors.body, colors.background],
     ['보조 글자 / 바탕', colors.muted, colors.background],
-    ['보조 글자 / 연보라 칸', colors.muted, colors.soft],
-    ['버튼 글자 / 민트 버튼', colors.onPrimary, colors.primary],
-    ['검정 글자 / 노란 카드', colors.ink, colors.highlight],
-    ['본문 글자 / 노란 카드', colors.body, colors.highlight],
-    ['민트 글자 / 노란 카드', colors.accent, colors.highlight],
-    ['민트 글자 / 바탕', colors.accent, colors.background],
-    ['민트 글자 / 연보라 칸', colors.accent, colors.soft],
-    ['검정 글자 / 내 말풍선', colors.ink, colors.lilac],
+    ['보조 글자 / 회색 칸', colors.muted, colors.soft],
+    ['버튼 글자 / 검정 버튼', colors.onPrimary, colors.primary],
+    ['흰 글자 / 파란 표시', colors.white, colors.accent],
+    ['본문 글자 / 옅은 파란 카드', colors.body, colors.highlight],
+    ['파란 글자 / 옅은 파란 카드', colors.accent, colors.highlight],
+    ['파란 글자 / 바탕', colors.accent, colors.background],
+    ['파란 글자 / 회색 칸', colors.accent, colors.soft],
+    ['검정 글자 / 내 말풍선', colors.ink, colors.tint],
     ['검정 글자 / 오류 상자', colors.ink, colors.warnBg],
     ['오류 글자 / 바탕', colors.danger, colors.background],
     ['오류 글자 / 오류 상자', colors.danger, colors.warnBg],

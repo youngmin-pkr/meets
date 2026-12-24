@@ -132,7 +132,7 @@ export function HomeScreen(props: {
           >
             <BellIcon />
             {summary?.unreadNotifications ? (
-              <View style={{ position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.highlightLine, borderWidth: 2, borderColor: colors.background }} />
+              <View style={{ position: 'absolute', top: 9, right: 9, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.point, borderWidth: 2, borderColor: colors.background }} />
             ) : null}
           </Pressable>
         </View>

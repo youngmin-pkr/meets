@@ -26,7 +26,7 @@ export function WelcomeScreen(props: { onStart: () => void; onLogin: () => void 
 
 export function UnderMinAgeScreen(props: { signupMinAge: number; onDone: () => void }) {
   return (
-    <Page footer={<PrimaryButton dark label="확인했어요" onPress={props.onDone} />}>
+    <Page footer={<PrimaryButton label="확인했어요" onPress={props.onDone} />}>
       <TopBar label="가입" onBack={props.onDone} />
       <Title>{'아직은\n가입할 수 없어요'}</Title>
       <Body>
@@ -48,7 +48,7 @@ export function UnderMinAgeScreen(props: { signupMinAge: number; onDone: () => v
  */
 export function TeenNotYetScreen(props: { onDone: () => void }) {
   return (
-    <Page footer={<PrimaryButton dark label="확인했어요" onPress={props.onDone} />}>
+    <Page footer={<PrimaryButton label="확인했어요" onPress={props.onDone} />}>
       <TopBar label="가입" onBack={props.onDone} />
       <Title>{'청소년은 아직\n이용할 수 없어요'}</Title>
       <Body>
@@ -61,7 +61,7 @@ export function TeenNotYetScreen(props: { onDone: () => void }) {
 
 export function AccountUnavailableScreen(props: { onDone: () => void }) {
   return (
-    <Page footer={<PrimaryButton dark label="확인했어요" onPress={props.onDone} />}>
+    <Page footer={<PrimaryButton label="확인했어요" onPress={props.onDone} />}>
       <Title>{'지금은 이 계정을\n쓸 수 없어요'}</Title>
       <Body>이용이 정지되었거나 탈퇴한 계정이에요. 궁금한 점은 운영팀에 문의해 주세요.</Body>
     </Page>
@@ -70,7 +70,7 @@ export function AccountUnavailableScreen(props: { onDone: () => void }) {
 
 export function WithdrawnScreen(props: { onDone: () => void }) {
   return (
-    <Page footer={<PrimaryButton dark label="처음으로" onPress={props.onDone} />}>
+    <Page footer={<PrimaryButton label="처음으로" onPress={props.onDone} />}>
       <Title>탈퇴했어요</Title>
       <Body>그동안 함께해 주셔서 고마워요.</Body>
     </Page>

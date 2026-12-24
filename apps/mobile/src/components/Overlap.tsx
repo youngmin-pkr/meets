@@ -7,9 +7,9 @@ export function Overlap({ size }: { size: number }) {
   const circle = { position: 'absolute', top: 0, width: size, height: size, borderRadius: size / 2 } as const;
   return (
     <View style={{ width: size + gap, height: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={[circle, { left: gap, backgroundColor: colors.lilac }]} />
-      <View style={[circle, { left: 0, backgroundColor: colors.primary, overflow: 'hidden' }]}>
-        <View style={[circle, { left: gap, backgroundColor: colors.highlight }]} />
+      <View style={[circle, { left: gap, backgroundColor: colors.border }]} />
+      <View style={[circle, { left: 0, backgroundColor: colors.tint, overflow: 'hidden' }]}>
+        <View style={[circle, { left: gap, backgroundColor: colors.point }]} />
       </View>
     </View>
   );

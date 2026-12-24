@@ -263,7 +263,7 @@ export function ReviewDoneScreen(props: {
     <Page
       footer={
         <>
-          {props.nextTarget && props.onNext ? <PrimaryButton dark label={`${props.nextTarget}님 후기도 남기기`} onPress={props.onNext} /> : null}
+          {props.nextTarget && props.onNext ? <PrimaryButton label={`${props.nextTarget}님 후기도 남기기`} onPress={props.onNext} /> : null}
           <PrimaryButton label="내 신뢰 단계 보기" onPress={props.onTrust} />
           <TextButton label="행사 더 보기" onPress={props.onEvents} />
         </>

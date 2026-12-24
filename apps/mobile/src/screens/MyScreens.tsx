@@ -140,7 +140,7 @@ export function TrustLevelScreen(props: { onBack: () => void; onEvents: () => vo
                 </View>
                 {trust.next.progress !== null ? (
                   <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.body, overflow: 'hidden' }} accessibilityLabel={`다음 단계까지 ${Math.round(trust.next.progress * 100)}%`}>
-                    <View style={{ width: `${Math.round(trust.next.progress * 100)}%`, height: 8, backgroundColor: colors.primary }} />
+                    <View style={{ width: `${Math.round(trust.next.progress * 100)}%`, height: 8, backgroundColor: colors.point }} />
                   </View>
                 ) : null}
               </View>

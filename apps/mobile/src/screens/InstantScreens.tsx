@@ -41,7 +41,7 @@ function Dots({ count, min }: { count: number; min: number }) {
   return (
     <View style={[styles.row, { gap: 6 }]}>
       {Array.from({ length: min }, (_, i) => (
-        <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: i < count ? colors.primary : colors.border }} />
+        <View key={i} style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: i < count ? colors.point : colors.border }} />
       ))}
       <Text style={{ marginLeft: 6, fontSize: 13, fontWeight: '700', color: colors.ink }}>{`${Math.min(count, min)} / ${min}명`}</Text>
     </View>
@@ -228,7 +228,7 @@ export function InstantScreen(props: { eventId: string; onBack: () => void; onSe
             </View>
           ) : null}
           <TextButton label="이제 끌게요" onPress={() => run(() => api.turnOffInstant(props.eventId))} />
-          <PrimaryButton dark label="한 번 더 60분 켜기" loading={busy} onPress={() => run(() => api.turnOnInstant(props.eventId))} />
+          <PrimaryButton label="한 번 더 60분 켜기" loading={busy} onPress={() => run(() => api.turnOnInstant(props.eventId))} />
         </>
       )}
       <ErrorText message={error} />

@@ -79,7 +79,7 @@ function Bubble({ m, showName }: { m: ChatMessageView; showName?: boolean }) {
           borderRadius: 16,
           borderBottomRightRadius: m.mine ? 4 : 16,
           borderBottomLeftRadius: m.mine ? 16 : 4,
-          backgroundColor: m.mine ? colors.lilac : colors.white,
+          backgroundColor: m.mine ? colors.tint : colors.white,
           borderWidth: m.mine ? 0 : 1.5,
           borderColor: colors.border,
         }}
@@ -300,7 +300,7 @@ export function ChatRulesScreen(props: {
                 ? `${nick}을 차단하면 내가 이 약속에서 빠지고 서로 보이지 않아요. 다른 사람들은 약속을 계속하고, 차단했다는 알림은 가지 않아요.`
                 : `${nick}을 차단하면 약속이 취소되고 서로 보이지 않아요. ${nick}에게는 차단했다는 알림이 가지 않아요.`}
             </Text>
-            <PrimaryButton dark label="네, 차단하고 약속을 취소할게요" loading={busy} onPress={block} />
+            <PrimaryButton label="네, 차단하고 약속을 취소할게요" loading={busy} onPress={block} />
             <TextButton label="아니요" onPress={() => setConfirming(false)} />
           </>
         ) : (
@@ -398,7 +398,7 @@ export function ChatListScreen(props: { onOpen: (appointmentId: string) => void;
               ) : null}
             </View>
             {c.unread ? (
-              <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: 11, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: fontSize.caption, fontWeight: '900', color: colors.onPrimary }}>{c.unread}</Text>
               </View>
             ) : null}

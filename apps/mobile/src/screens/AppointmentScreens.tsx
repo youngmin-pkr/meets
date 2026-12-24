@@ -134,7 +134,7 @@ export function AppointmentScreen(props: {
     footer = askNoShow ? (
       <>
         <Text style={[styles.small, { textAlign: 'center' }, keepWords]}>만남이 끝나요. 바로 노쇼로 정해지지 않고, 양쪽 도착 기록을 함께 보고 판단해요.</Text>
-        <PrimaryButton dark label="네, 만남을 끝낼게요" loading={busy} onPress={() => act(() => api.reportNoShow(a.id))} />
+        <PrimaryButton label="네, 만남을 끝낼게요" loading={busy} onPress={() => act(() => api.reportNoShow(a.id))} />
         <TextButton label="조금 더 기다릴게요" onPress={() => setAskNoShow(false)} />
       </>
     ) : (
@@ -299,7 +299,7 @@ export function CancelAppointmentScreen(props: { appointment: AppointmentView; o
     <Page
       footer={
         <>
-          <PrimaryButton dark label="약속 취소하기" loading={busy} onPress={cancel} />
+          <PrimaryButton label="약속 취소하기" loading={busy} onPress={cancel} />
           <TextButton label="돌아가기" onPress={props.onBack} />
         </>
       }
@@ -363,9 +363,9 @@ export function NotificationsScreen(props: {
             key={n.id}
             onPress={() => (n.appointmentId ? props.onAppointment(n.appointmentId) : n.eventId ? props.onEvent(n.eventId) : props.onProposals())}
             accessibilityRole="button"
-            style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderColor: n.read ? colors.white : colors.primary }}
+            style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderColor: n.read ? colors.white : colors.point }}
           >
-            <View style={{ width: 8, height: 8, marginTop: 6, borderRadius: 4, backgroundColor: n.read ? 'transparent' : colors.primary }} />
+            <View style={{ width: 8, height: 8, marginTop: 6, borderRadius: 4, backgroundColor: n.read ? 'transparent' : colors.point }} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[{ fontSize: fontSize.body, fontWeight: '900', color: colors.ink }, keepWords]}>{n.title}</Text>
               <Text style={[{ fontSize: fontSize.body, lineHeight: 21, color: colors.body }, keepWords]}>{n.body}</Text>

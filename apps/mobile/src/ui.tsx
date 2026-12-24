@@ -141,8 +141,8 @@ export function TabBar(props: { current: Tab; onChange: (t: Tab) => void; chatUn
             <View>
               <TabIcon tab={t.key} color={on ? colors.accent : colors.muted} />
               {badge ? (
-                <View style={{ position: 'absolute', left: 14, top: -6, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: fontSize.caption, lineHeight: 16, fontWeight: '700', color: colors.ink }}>{badge > 99 ? '99+' : badge}</Text>
+                <View style={{ position: 'absolute', left: 14, top: -6, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: fontSize.caption, lineHeight: 16, fontWeight: '700', color: colors.white }}>{badge > 99 ? '99+' : badge}</Text>
                 </View>
               ) : null}
             </View>
@@ -224,8 +224,6 @@ export function PrimaryButton(props: {
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  /** 되돌리기 어려운 일의 마지막 확인 */
-  dark?: boolean;
   /** 옆이나 카드 안에 두는 두 번째 버튼 */
   soft?: boolean;
 }) {
@@ -236,12 +234,12 @@ export function PrimaryButton(props: {
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={[styles.primary, props.dark && { backgroundColor: colors.ink }, props.soft && { backgroundColor: colors.soft }, disabled && styles.disabled]}
+      style={[styles.primary, props.soft && { backgroundColor: colors.soft }, disabled && styles.disabled]}
     >
       {props.loading ? (
-        <ActivityIndicator color={props.dark ? colors.white : colors.onPrimary} />
+        <ActivityIndicator color={props.soft ? colors.ink : colors.onPrimary} />
       ) : (
-        <Text style={[styles.primaryText, props.dark && { color: colors.white }]}>{props.label}</Text>
+        <Text style={[styles.primaryText, props.soft && { color: colors.ink }]}>{props.label}</Text>
       )}
     </Pressable>
   );
@@ -314,7 +312,7 @@ export function StepHeader({ step, total, onBack }: { step: number; total: numbe
       ) : null}
       <View style={{ flex: 1, flexDirection: 'row', gap: 4 }} accessibilityLabel={`${total}단계 중 ${step}단계`}>
         {Array.from({ length: total }, (_, i) => (
-          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < step ? colors.primary : colors.border }} />
+          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < step ? colors.point : colors.border }} />
         ))}
       </View>
       <Text style={{ fontSize: fontSize.caption, fontWeight: '700', color: colors.muted }}>{`${step} / ${total}`}</Text>
@@ -322,7 +320,7 @@ export function StepHeader({ step, total, onBack }: { step: number; total: numbe
   );
 }
 
-/** 고르는 카드 (하나 고르기 또는 여러 개 고르기). 고른 것만 노랗게 바뀝니다. */
+/** 고르는 카드 (하나 고르기 또는 여러 개 고르기). 고른 것만 검정 테두리로 바뀝니다. */
 export function ChoiceRow(props: { label: string; selected: boolean; onPress: () => void; multi?: boolean }) {
   return (
     <Pressable
@@ -338,8 +336,8 @@ export function ChoiceRow(props: { label: string; selected: boolean; onPress: ()
         paddingVertical: 12,
         borderRadius: 16,
         borderWidth: 2,
-        borderColor: props.selected ? colors.highlightLine : colors.white,
-        backgroundColor: props.selected ? colors.highlight : colors.white,
+        borderColor: props.selected ? colors.ink : colors.white,
+        backgroundColor: colors.white,
       }}
     >
       <Text style={[{ flex: 1, fontSize: fontSize.body, lineHeight: 20, fontWeight: props.selected ? '700' : '500', color: colors.ink }, keepWords]}>{props.label}</Text>
@@ -364,12 +362,12 @@ export function Pill(props: { label: string; selected: boolean; onPress: () => v
         paddingHorizontal: 16,
         borderRadius: 22,
         borderWidth: 1.5,
-        borderColor: props.selected ? colors.highlightLine : colors.border,
-        backgroundColor: props.selected ? colors.highlight : colors.white,
+        borderColor: props.selected ? colors.primary : colors.border,
+        backgroundColor: props.selected ? colors.primary : colors.white,
         opacity: props.disabled ? 0.4 : 1,
       }}
     >
-      <Text style={{ fontSize: fontSize.body, fontWeight: props.selected ? '700' : '500', color: colors.ink }}>{props.label}</Text>
+      <Text style={{ fontSize: fontSize.body, fontWeight: props.selected ? '700' : '500', color: props.selected ? colors.onPrimary : colors.ink }}>{props.label}</Text>
     </Pressable>
   );
 }

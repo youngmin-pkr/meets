@@ -24,7 +24,7 @@ export function TicketCard(props: {
   const time = (t: string, text: string, first: boolean) => (
     <View style={{ flexDirection: 'row', gap: spacing.md }}>
       <View style={{ alignItems: 'center', width: 12 }}>
-        <View style={{ width: 10, height: 10, marginTop: 6, borderRadius: 5, borderWidth: 2, borderColor: first ? colors.accent : colors.highlightLine, backgroundColor: first ? colors.white : colors.highlight }} />
+        <View style={{ width: 10, height: 10, marginTop: 6, borderRadius: 5, borderWidth: 2, borderColor: colors.point, backgroundColor: first ? colors.white : colors.point }} />
         {first ? <View style={{ flex: 1, width: 2, marginTop: 2, marginBottom: -4, backgroundColor: colors.border }} /> : null}
       </View>
       <Text style={{ width: 50, fontSize: fontSize.emphasis, lineHeight: 22, fontWeight: '900', color: colors.ink }}>{t}</Text>
@@ -64,7 +64,7 @@ export function ProgressSteps(props: { labels: readonly string[]; current: numbe
     <View accessible accessibilityLabel={`${props.labels.length}단계 중 ${props.current + 1}단계, ${props.labels[props.current]}`} style={{ flexDirection: 'row', gap: spacing.sm }}>
       {props.labels.map((label, i) => (
         <View key={label} style={{ flex: 1, gap: 6 }}>
-          <View style={{ height: 4, borderRadius: 2, backgroundColor: i <= props.current ? colors.primary : colors.soft }} />
+          <View style={{ height: 4, borderRadius: 2, backgroundColor: i <= props.current ? colors.point : colors.soft }} />
           <Text style={{ fontSize: fontSize.caption, fontWeight: i === props.current ? '700' : '500', color: i === props.current ? colors.accent : colors.muted }}>{label}</Text>
         </View>
       ))}

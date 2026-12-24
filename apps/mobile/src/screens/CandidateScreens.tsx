@@ -67,7 +67,7 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${c.nickname} 후보 자세히 보기`}
-      style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: highlight ? colors.highlightLine : colors.white, backgroundColor: colors.white }}
+      style={{ gap: 12, padding: 16, borderRadius: 16, borderWidth: 2, borderColor: highlight ? colors.point : colors.white, backgroundColor: colors.white }}
     >
       <View style={[styles.row, { gap: 10 }]}>
         <Avatar initial={c.avatarInitial} color={c.avatarColor} />
@@ -90,7 +90,7 @@ export function CandidateCardView({ c, multiDay, onPress, highlight, showGrade =
             <Text style={{ fontSize: fontSize.body, color: colors.body }}>{`${best.from}–${best.to}`}</Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' }}>
-            <View style={{ width: `${Math.min(100, Math.round((best.minutes / 480) * 100))}%`, height: 8, backgroundColor: colors.primary }} />
+            <View style={{ width: `${Math.min(100, Math.round((best.minutes / 480) * 100))}%`, height: 8, backgroundColor: colors.point }} />
           </View>
         </View>
       ) : null}

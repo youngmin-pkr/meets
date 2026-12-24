@@ -5,30 +5,31 @@
  */
 
 /**
- * 색 (2026-12-24 사용자 확인: 레퍼런스 A1 '마보'의 색감)
- * 바탕은 연보라, 카드는 흰색. 진한 색으로 큰 면을 채우지 않습니다.
+ * 색 (2026-12-24 사용자 확인: 레퍼런스 C '예약 화면'의 색감)
+ * 바탕은 옅은 회색, 카드는 흰색, 버튼은 검정. 색은 차분한 파랑 하나만 포인트로 씁니다.
  */
 export const colors = {
-  background: '#F4F4FC',
-  ink: '#1E2126',
-  /** 버튼을 채우는 민트. 위에 놓는 글자는 onPrimary */
-  primary: '#7FD1C7',
-  onPrimary: '#1E2126',
-  /** 민트 계열 글자·얇은 표시 (흰 바탕에서 잘 읽히는 진한 색) */
-  accent: '#1F6F66',
-  /** 고른 것, 지금 해야 할 일 하나 */
-  highlight: '#F9E29C',
-  highlightLine: '#E9C250',
-  /** 고르지 않은 카드, 조용한 표시 */
-  soft: '#E8E7F4',
-  /** 그림·내 말풍선에 쓰는 조금 더 진한 연보라 */
-  lilac: '#CFCFF1',
-  border: '#E4E3F0',
-  muted: '#676777',
-  body: '#4A4B58',
+  background: '#F5F6F8',
+  ink: '#1A1C20',
+  /** 버튼과 고른 것. 위에 놓는 글자는 onPrimary */
+  primary: '#1A1C20',
+  onPrimary: '#FFFFFF',
+  /** 파란 글자와 숫자 표시 (흰 바탕에서 잘 읽히는 진한 파랑) */
+  accent: '#3A64BA',
+  /** 진행 막대·점·얇은 선에 쓰는 파랑 */
+  point: '#5078D8',
+  /** 지금 해야 할 일 하나, 눈여겨볼 표시의 옅은 파란 바탕 */
+  highlight: '#E4ECFB',
+  /** 조용한 칸과 두 번째 버튼 */
+  soft: '#EAECF0',
+  /** 그림·내 말풍선에 쓰는 연한 파랑 */
+  tint: '#C9D8F5',
+  border: '#E3E5EA',
+  muted: '#646871',
+  body: '#474A52',
   white: '#FFFFFF',
   /** 오류·위험을 알리는 상자와 글자 */
-  warnBg: '#FCE9E6',
+  warnBg: '#FCEBE9',
   danger: '#B93A32',
 };
 

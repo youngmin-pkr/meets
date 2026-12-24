@@ -60,14 +60,14 @@ export function ListCard({ children }: { children: ReactNode }) {
   );
 }
 
-/** ListCard 안의 한 줄: 제목 + 설명 + `›`. marked면 노란 점으로 알립니다. */
+/** ListCard 안의 한 줄: 제목 + 설명 + `›`. marked면 파란 점으로 알립니다. */
 export function ListRow(props: { title: string; body?: string; marked?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={props.onPress} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64, paddingVertical: spacing.md }}>
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={[{ fontSize: fontSize.body, fontWeight: fontWeight.medium, color: colors.ink }, keepWords]}>{props.title}</Text>
-          {props.marked ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.highlightLine }} /> : null}
+          {props.marked ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.point }} /> : null}
         </View>
         {props.body ? <Text style={[{ fontSize: fontSize.caption, lineHeight: 17, color: colors.muted }, keepWords]}>{props.body}</Text> : null}
       </View>

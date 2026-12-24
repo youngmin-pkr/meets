@@ -89,7 +89,7 @@ function PartyProposalCard(props: { party: PartyView; busy: boolean; onAct: (fn:
             <PrimaryButton label="동의하기" loading={props.busy} onPress={() => props.onAct(() => api.agreeProposal(pr.id))} />
           </View>
           <View style={{ flex: 1 }}>
-            <PrimaryButton dark label="동의하지 않아요" disabled={props.busy} onPress={() => props.onAct(() => api.declineProposal(pr.id))} />
+            <PrimaryButton soft label="동의하지 않아요" disabled={props.busy} onPress={() => props.onAct(() => api.declineProposal(pr.id))} />
           </View>
         </View>
       ) : null}
@@ -174,7 +174,7 @@ export function PartyScreen(props: {
   } else if (!me.ready) {
     footer = <PrimaryButton label="내 일정·티켓 입력하러 가기" onPress={() => props.onInput(party.event.id)} />;
   } else if (party.actions.proceedWithout) {
-    footer = <PrimaryButton dark label="입력 안 한 친구 빼고 진행" loading={busy} onPress={() => run(() => api.proceedParty(party.id))} />;
+    footer = <PrimaryButton label="입력 안 한 친구 빼고 진행" loading={busy} onPress={() => run(() => api.proceedParty(party.id))} />;
   }
 
   return (
@@ -223,13 +223,13 @@ export function PartyScreen(props: {
       {confirm === 'LEAVE' ? (
         <Card>
           <Body>일행에서 빠질까요? 남은 사람끼리 계속해요. 한 명만 남으면 일행이 풀려요.</Body>
-          <PrimaryButton dark label="네, 빠질게요" loading={busy} onPress={() => run(async () => { await api.leaveParty(party.id); props.onBack(); })} />
+          <PrimaryButton label="네, 빠질게요" loading={busy} onPress={() => run(async () => { await api.leaveParty(party.id); props.onBack(); })} />
           <TextButton label="아니에요" onPress={() => setConfirm(null)} />
         </Card>
       ) : confirm === 'DISBAND' ? (
         <Card>
           <Body>일행을 풀까요? 모든 사람이 일행에서 나가게 돼요.</Body>
-          <PrimaryButton dark label="네, 풀게요" loading={busy} onPress={() => run(async () => { await api.disbandParty(party.id); props.onBack(); })} />
+          <PrimaryButton label="네, 풀게요" loading={busy} onPress={() => run(async () => { await api.disbandParty(party.id); props.onBack(); })} />
           <TextButton label="아니에요" onPress={() => setConfirm(null)} />
         </Card>
       ) : (

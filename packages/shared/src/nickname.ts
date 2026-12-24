@@ -48,10 +48,10 @@ export function avatarInitial(nickname: string): string {
 
 /** 첫 글자 뒤에 깔리는 색. 이름(ink 등)은 이미 저장된 값이라 그대로 두고, 색만 연하게 바꿨습니다. 글자는 검정으로 씁니다. */
 export const AVATAR_COLORS = {
-  ink: '#CFCFF1',
-  red: '#F9E29C',
-  gray: '#DEDDEC',
-  green: '#B5E3DC',
+  ink: '#C9D8F5',
+  red: '#F1DCD6',
+  gray: '#DFE2E8',
+  green: '#D3E4DD',
 } as const;
 
 export type AvatarColor = keyof typeof AVATAR_COLORS;

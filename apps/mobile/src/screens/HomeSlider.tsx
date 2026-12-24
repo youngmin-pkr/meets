@@ -61,7 +61,7 @@ export function HomeSlider(props: { events: EventSummary[]; onOpenEvent: (e: Eve
             accessibilityLabel={`${count}장 중 ${i + 1}번째 보기`}
             accessibilityState={{ selected: i === index }}
             hitSlop={8}
-            style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? colors.accent : colors.lilac }}
+            style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? colors.accent : colors.tint }}
           />
         ))}
       </View>

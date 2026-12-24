@@ -156,8 +156,8 @@ export function ScheduleScreen(props: {
                             textAlign: 'center',
                             fontSize: fontSize.body,
                             fontWeight: together === v ? '700' : '500',
-                            backgroundColor: together === v ? colors.highlight : colors.soft,
-                            color: together === v ? colors.ink : colors.muted,
+                            backgroundColor: together === v ? colors.primary : colors.soft,
+                            color: together === v ? colors.onPrimary : colors.muted,
                           }}
                         >
                           {v ? '같이' : '혼자'}

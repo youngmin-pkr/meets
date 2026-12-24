@@ -6,9 +6,9 @@ import { colors, fontSize, fontWeight, radius } from '../theme';
 export type BadgeTone = 'primary' | 'soft' | 'highlight' | 'line' | 'warn';
 
 const TONES: Record<BadgeTone, { bg: string; fg: string }> = {
-  primary: { bg: colors.primary, fg: colors.onPrimary },
+  primary: { bg: colors.accent, fg: colors.white },
   soft: { bg: colors.soft, fg: colors.ink },
-  highlight: { bg: colors.highlight, fg: colors.ink },
+  highlight: { bg: colors.highlight, fg: colors.accent },
   line: { bg: colors.background, fg: colors.body },
   warn: { bg: colors.warnBg, fg: colors.ink },
 };

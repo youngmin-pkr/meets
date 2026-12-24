@@ -126,7 +126,7 @@ export function SafetySection(props: { appointment: AppointmentView; helped: boo
               <Body>
                 만남이 바로 끝나고 채팅이 닫혀요. 운영팀에 가장 먼저 알리고, 상대에게는 이유 없이 약속이 취소됐다고만 보여요. 상대를 차단하지는 않아요. 지금 위험하다면 112에 바로 연락하세요.
               </Body>
-              <PrimaryButton dark label="네, 만남을 끝낼게요" loading={busy} onPress={sendHelp} />
+              <PrimaryButton label="네, 만남을 끝낼게요" loading={busy} onPress={sendHelp} />
               <TextButton label="아니에요" onPress={() => setAskHelp(false)} />
             </>
           ) : (
