@@ -16,7 +16,7 @@ import {
 } from '@meets/shared';
 import { api } from '../api';
 import { fitImage, rectFromDrag, ticketResultText, toPickedImage, type PickedImage } from '../ticketFlow';
-import { Badge } from '../components';
+import { Badge, ResultMark } from '../components';
 import { colors, fontSize } from '../theme';
 import { Body, Card, ChoiceRow, ErrorText, keepWords, Page, Pill, PrimaryButton, StepHeader, styles, TextButton, Title, TopBar } from '../ui';
 import { EventStrip } from './InputFlowScreens';
@@ -25,15 +25,6 @@ const shortDate = (iso: string) => {
   const { month, day, weekday } = describeEventDate(iso);
   return `${month}.${day} ${weekday}`;
 };
-
-/** 그림 하나와 한 문장: 결과를 알려 주는 화면 위쪽 */
-function ResultMark({ mark, warn }: { mark: string; warn?: boolean }) {
-  return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: warn ? colors.warnBg : colors.highlight }}>
-      <Text style={{ fontSize: fontSize.display, lineHeight: 36, fontWeight: '900', color: warn ? colors.danger : colors.accent }}>{mark}</Text>
-    </View>
-  );
-}
 
 export function TicketIntroScreen(props: {
   event: EventDetail;

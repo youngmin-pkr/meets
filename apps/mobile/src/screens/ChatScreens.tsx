@@ -14,14 +14,12 @@ import {
   formatSeoulShort,
   POLICY_DEFAULTS,
   type AppointmentView,
-  type ChatAppointmentInfo,
   type ChatMessageView,
   type ChatSummary,
   type ChatView,
 } from '@meets/shared';
 import { api, ApiError } from '../api';
-import { chatBadge, chatWhen, todayIso } from '../chatAppointment';
-import { Badge, LoadingBlock } from '../components';
+import { AppointmentInfo, LoadingBlock } from '../components';
 import { colors, fontSize } from '../theme';
 import { Body, ErrorText, keepWords, Page, PrimaryButton, styles, TabBar, TextButton, Title, TopBar, useKeyboardInset, type Tab } from '../ui';
 import { Avatar } from './ProposalScreens';
@@ -363,21 +361,6 @@ export function ChatRulesScreen(props: {
       <Text style={[{ textAlign: 'center', fontSize: fontSize.body, fontWeight: '700', color: colors.danger }, keepWords]}>위험하다고 느끼면 먼저 112에 연락하세요.</Text>
       <ErrorText message={error} />
     </Page>
-  );
-}
-
-/** 어떤 행사에서 언제, 어디서 만나는지. 목록과 채팅 위쪽에서 똑같이 보입니다. */
-function AppointmentInfo({ c }: { c: ChatAppointmentInfo & { event: { name: string } } }) {
-  const badge = chatBadge(c, todayIso());
-  return (
-    <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ flex: 1, fontSize: fontSize.emphasis, fontWeight: '700', color: badge.active ? colors.accent : colors.muted }}>{chatWhen(c)}</Text>
-        <Badge label={badge.label} tone={badge.active ? 'highlight' : 'soft'} />
-      </View>
-      <Text numberOfLines={1} style={{ fontSize: fontSize.emphasis, fontWeight: '900', color: colors.ink }}>{c.event.name}</Text>
-      <Text numberOfLines={1} style={{ fontSize: fontSize.body, color: colors.body }}>{c.meetingSpotName}</Text>
-    </View>
   );
 }
 

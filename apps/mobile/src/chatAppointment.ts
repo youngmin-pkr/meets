@@ -1,7 +1,7 @@
 /**
  * 채팅에서 '어떤 약속인지'를 보여 주는 글 (화면 코드와 분리해서 테스트합니다)
  */
-import { dDayLabel, describeEventDate, todayInSeoul, type AppointmentStatus, type ChatAppointmentInfo } from '@meets/shared';
+import { dDayLabel, describeEventDate, formatSeoulShort, todayInSeoul, type AppointmentStatus, type AppointmentView, type ChatAppointmentInfo } from '@meets/shared';
 
 /** 오늘 날짜 (한국 기준, 2026-12-25) */
 export const todayIso = () => {
@@ -29,4 +29,16 @@ const STATE_LABELS: Partial<Record<AppointmentStatus, string>> = {
 export function chatBadge(c: ChatAppointmentInfo, today: string): { label: string; active: boolean } {
   const state = STATE_LABELS[c.appointmentStatus];
   return { label: state ?? dDayLabel(c.date, today), active: !state || c.appointmentStatus === 'IN_PROGRESS' };
+}
+
+/** 약속 화면에서 받은 약속을 채팅과 같은 모양의 정보로 바꿉니다. */
+export function infoOfAppointment(a: AppointmentView): ChatAppointmentInfo & { event: AppointmentView['event'] } {
+  return {
+    event: a.event,
+    date: a.day.date,
+    startTime: a.day.startTime,
+    endTime: formatSeoulShort(a.endsAt).split(' ').pop() ?? '',
+    meetingSpotName: a.meetingSpot.name,
+    appointmentStatus: a.status,
+  };
 }

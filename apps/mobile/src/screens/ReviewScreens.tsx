@@ -2,7 +2,7 @@
  * 후기 · 신고 (시안: ReviewStart, ReviewPick, ReviewAgain, ReviewDone, ReviewReport)
  * 후기 내용은 상대에게 보이지 않습니다. 점수 없이 상황 칩만 고릅니다.
  */
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Text, TextInput } from '../Text';
 import {
@@ -22,39 +22,11 @@ import {
   type ReviewOverall,
 } from '@meets/shared';
 import { api } from '../api';
-import { colors } from '../theme';
-import { Body, ErrorText, keepWords, Page, PrimaryButton, StepHeader, styles, TextButton, Title, TopBar } from '../ui';
-import { setAgain, setHideTarget, toggleBad, toggleGood, toReviewInput, uncomfortableReview, type ReviewDraft } from '../reviewFlow';
-import { Avatar } from './ProposalScreens';
-
-function Note({ children }: { children: ReactNode }) {
-  return (
-    <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.soft }}>
-      <Text style={[{ fontSize: 12, lineHeight: 18, color: colors.body }, keepWords]}>{children}</Text>
-    </View>
-  );
-}
-
-function Chip(props: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={props.onPress}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: props.selected }}
-      style={{
-        minHeight: 44,
-        justifyContent: 'center',
-        paddingHorizontal: 14,
-        borderRadius: 22,
-        borderWidth: props.selected ? 2 : 1.5,
-        borderColor: props.selected ? colors.ink : colors.border,
-        backgroundColor: props.selected ? colors.highlight : colors.white,
-      }}
-    >
-      <Text style={{ fontSize: 14, fontWeight: props.selected ? '700' : '500', color: colors.ink }}>{props.label}</Text>
-    </Pressable>
-  );
-}
+import { infoOfAppointment } from '../chatAppointment';
+import { AppointmentInfo, Overlap, ResultMark } from '../components';
+import { colors, fontSize } from '../theme';
+import { Body, ChoiceRow, ErrorText, keepWords, Page, Pill, PrimaryButton, StepHeader, styles, TextButton, Title, TopBar } from '../ui';
+import { reviewDoneView, setAgain, setHideTarget, toggleBad, toggleGood, toReviewInput, uncomfortableReview, type ReviewDraft } from '../reviewFlow';
 
 /** 어땠어요? */
 export function ReviewStartScreen(props: {
@@ -64,53 +36,37 @@ export function ReviewStartScreen(props: {
 }) {
   const a = props.appointment;
   return (
-    <Page footer={<TextButton label="나중에 할게요" onPress={props.onLater} />}>
+    <Page>
       <View style={[styles.row, { justifyContent: 'space-between', minHeight: 44 }]}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: colors.muted }}>만남 후기</Text>
-        <Pressable onPress={props.onLater} accessibilityRole="button" accessibilityLabel="후기 닫기" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 22, color: colors.ink }}>✕</Text>
+        <Text style={styles.topLabel}>만남 후기</Text>
+        <Pressable onPress={props.onLater} accessibilityRole="button" accessibilityLabel="나중에 할게요, 후기 닫기" style={{ width: 44, height: 44, marginRight: -10, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: fontSize.title, color: colors.ink }}>✕</Text>
         </Pressable>
       </View>
-      <View style={[styles.row, { padding: 14, borderRadius: 14, backgroundColor: colors.soft }]}>
-        <Avatar c={a.counterpart} size={44} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[{ fontSize: 15, fontWeight: '700', color: colors.ink }, keepWords]}>{`${a.counterpart.nickname}님과 함께한 시간이 끝났어요`}</Text>
-          <Text style={[{ fontSize: 12, color: colors.body }, keepWords]}>{a.event.name}</Text>
-        </View>
+      <Title>{`${a.counterpart.nickname}님과의 만남\n어땠어요?`}</Title>
+      <View style={{ gap: 14, padding: 16, borderRadius: 16, backgroundColor: colors.white }}>
+        <AppointmentInfo c={infoOfAppointment(a)} />
       </View>
-      <Title>어땠어요?</Title>
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 8 }}>
         {REVIEW_OVERALL_CODES.map((code) => {
-          const strong = code === 'GREAT';
           const warn = code === 'UNCOMFORTABLE';
           return (
             <Pressable
               key={code}
               onPress={() => props.onChoose(code)}
               accessibilityRole="button"
-              style={[
-                styles.row,
-                {
-                  minHeight: 64,
-                  paddingHorizontal: 16,
-                  paddingVertical: 12,
-                  borderRadius: 16,
-                  borderWidth: strong || warn ? 2 : 1.5,
-                  borderColor: warn ? colors.danger : strong ? colors.ink : colors.border,
-                  backgroundColor: warn ? colors.warnBg : strong ? colors.highlight : colors.white,
-                },
-              ]}
+              style={[styles.row, { minHeight: 64, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 16, backgroundColor: warn ? colors.warnBg : colors.white }]}
             >
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontSize: 16, fontWeight: strong || warn ? '900' : '700', color: colors.ink }}>{REVIEW_OVERALL[code].label}</Text>
-                <Text style={[{ fontSize: 12, color: colors.body }, keepWords]}>{REVIEW_OVERALL[code].hint}</Text>
+                <Text style={{ fontSize: fontSize.emphasis, fontWeight: '700', color: warn ? colors.danger : colors.ink }}>{REVIEW_OVERALL[code].label}</Text>
+                <Text style={[{ fontSize: fontSize.caption, color: colors.body }, keepWords]}>{REVIEW_OVERALL[code].hint}</Text>
               </View>
-              <Text style={{ fontSize: 18, color: warn ? colors.danger : colors.ink }}>›</Text>
+              <Text accessibilityElementsHidden importantForAccessibility="no" style={{ fontSize: 20, color: warn ? colors.danger : colors.muted }}>›</Text>
             </Pressable>
           );
         })}
       </View>
-      <Note>{`내가 남긴 후기는 ${a.counterpart.nickname}님에게 보이지 않아요.`}</Note>
+      <Text style={[styles.small, { textAlign: 'center' }, keepWords]}>상대에게는 보이지 않아요.</Text>
     </Page>
   );
 }
@@ -128,62 +84,26 @@ export function ReviewPickScreen(props: {
       <StepHeader step={1} total={2} onBack={props.onBack} />
       <View style={{ gap: 8 }}>
         <Title>{'어떤 점이\n기억에 남아요?'}</Title>
-        <Body>해당하는 것을 모두 골라 주세요. 없으면 건너뛰어도 돼요.</Body>
+        <Body>**모두** 골라 주세요. 없으면 건너뛰어도 돼요.</Body>
       </View>
       <View style={{ gap: 10 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>좋았던 점</Text>
+        <Text style={styles.label}>좋았던 점</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {REVIEW_GOOD_TAG_CODES.map((t) => (
-            <Chip key={t} label={REVIEW_GOOD_TAGS[t]} selected={d.goodTags.includes(t)} onPress={() => props.onChange(toggleGood(d, t))} />
+            <Pill multi key={t} label={REVIEW_GOOD_TAGS[t]} selected={d.goodTags.includes(t)} onPress={() => props.onChange(toggleGood(d, t))} />
           ))}
         </View>
       </View>
       <View style={{ gap: 10 }}>
-        <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>아쉬웠던 점</Text>
+        <Text style={styles.label}>아쉬웠던 점</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {REVIEW_BAD_TAG_CODES.map((t) => (
-            <Chip key={t} label={REVIEW_BAD_TAGS[t]} selected={d.badTags.includes(t)} onPress={() => props.onChange(toggleBad(d, t))} />
+            <Pill multi key={t} label={REVIEW_BAD_TAGS[t]} selected={d.badTags.includes(t)} onPress={() => props.onChange(toggleBad(d, t))} />
           ))}
         </View>
       </View>
-      <Note>고른 내용은 다음 추천에 반영돼요. 어떤 항목을 골랐는지는 상대에게 보이지 않아요.</Note>
+      <Text style={[styles.small, keepWords]}>다음 추천에 반영하고, 상대에게는 보이지 않아요.</Text>
     </Page>
-  );
-}
-
-function Radio(props: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={props.onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: props.selected }}
-      style={[
-        styles.row,
-        {
-          minHeight: 52,
-          paddingHorizontal: 14,
-          paddingVertical: 10,
-          borderRadius: 12,
-          borderWidth: props.selected ? 2 : 1.5,
-          borderColor: props.selected ? colors.ink : colors.border,
-          backgroundColor: props.selected ? colors.highlight : colors.white,
-        },
-      ]}
-    >
-      <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: colors.primary, backgroundColor: props.selected ? colors.primary : colors.white }} />
-      <Text style={[{ flex: 1, fontSize: 15, fontWeight: props.selected ? '700' : '400', color: colors.ink }, keepWords]}>{props.label}</Text>
-    </Pressable>
-  );
-}
-
-function CheckRow(props: { label: string; checked: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={props.onPress} accessibilityRole="checkbox" accessibilityState={{ checked: props.checked }} style={[styles.row, { minHeight: 44 }]}>
-      <View style={{ width: 20, height: 20, borderRadius: 4, borderWidth: 2, borderColor: colors.primary, backgroundColor: props.checked ? colors.primary : colors.white, alignItems: 'center', justifyContent: 'center' }}>
-        {props.checked ? <Text style={{ fontSize: 12, fontWeight: '900', color: colors.onPrimary }}>✓</Text> : null}
-      </View>
-      <Text style={[{ flex: 1, fontSize: 13, color: colors.body }, keepWords]}>{props.label}</Text>
-    </Pressable>
   );
 }
 
@@ -193,7 +113,7 @@ export function ReviewAgainScreen(props: {
   draft: ReviewDraft;
   onChange: (d: ReviewDraft) => void;
   onBack: () => void;
-  onSent: (result: { mutual: boolean }) => void;
+  onSent: (result: { mutual: boolean; wantsAgain: boolean }) => void;
 }) {
   const nick = `${props.appointment.counterpart.nickname}님`;
   const [busy, setBusy] = useState(false);
@@ -208,7 +128,7 @@ export function ReviewAgainScreen(props: {
     try {
       // 후기는 한 사람씩 따로 남깁니다. (이 화면의 appointment.counterpart가 후기 대상)
       const r = await api.submitReview(props.appointment.id, { ...input, targetId: props.appointment.counterpart.userId });
-      props.onSent({ mutual: r.mutual });
+      props.onSent({ mutual: r.mutual, wantsAgain: input.again === 'YES' });
     } catch (e) {
       setError(e instanceof Error ? e.message : '다시 시도해 주세요.');
     } finally {
@@ -221,26 +141,17 @@ export function ReviewAgainScreen(props: {
       <StepHeader step={2} total={2} onBack={props.onBack} />
       <View style={{ gap: 8 }}>
         <Title>{`${nick}과\n또 같이 가고 싶어요?`}</Title>
-        <Body>**서로 원할 때만** 연결돼요.</Body>
+        <Body>**둘 다 '네'일 때만** 서로 알려요. 한쪽만 고르면 상대는 몰라요.</Body>
       </View>
       <View style={{ gap: 8 }}>
         {REVIEW_AGAIN_CODES.map((c) => (
-          <Radio key={c} label={REVIEW_AGAIN_LABELS[c]} selected={d.again === c} onPress={() => props.onChange(setAgain(d, c))} />
+          <ChoiceRow key={c} label={REVIEW_AGAIN_LABELS[c]} selected={d.again === c} onPress={() => props.onChange(setAgain(d, c))} />
         ))}
       </View>
-      <View style={{ gap: 10, padding: 16, borderRadius: 14, backgroundColor: colors.white }}>
-        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>이렇게 이어져요</Text>
-        {["둘 다 '네'를 고르면 서로에게 알려요.", '다음에 같은 행사에 가면 후보 맨 위에 먼저 보여 드려요. 채팅도 계속 열려 있어요.', "한쪽만 '네'라면 상대에게는 아무것도 알려지지 않아요."].map((t, i) => (
-          <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
-            <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ fontSize: 12, fontWeight: '900', color: colors.white }}>{i + 1}</Text>
-            </View>
-            <Text style={[{ flex: 1, fontSize: 13, lineHeight: 19, color: colors.ink }, keepWords]}>{t}</Text>
-          </View>
-        ))}
+      <View style={{ gap: 8 }}>
+        <ChoiceRow multi label={`${nick}을 추천에서 빼 주세요`} selected={d.hideTarget} onPress={() => props.onChange(setHideTarget(d, !d.hideTarget))} />
+        {d.hideTarget ? <Text style={[styles.small, keepWords]}>차단과 같아요. 서로 보이지 않고, 상대에게 알림이 가지 않아요.</Text> : null}
       </View>
-      <CheckRow label={`앞으로 ${nick}이 추천에 나오지 않게 해 주세요`} checked={d.hideTarget} onPress={() => props.onChange(setHideTarget(d, !d.hideTarget))} />
-      {d.hideTarget ? <Text style={[styles.small, keepWords]}>차단과 같아요. 서로 보이지 않고, 상대에게는 알림이 가지 않아요.</Text> : null}
       <ErrorText message={error} />
     </Page>
   );
@@ -249,45 +160,36 @@ export function ReviewAgainScreen(props: {
 /** 후기를 보냈어요 / 신고를 접수했어요 */
 export function ReviewDoneScreen(props: {
   appointment: AppointmentView;
-  result: { mutual: boolean; reported: boolean };
+  result: { mutual: boolean; wantsAgain: boolean; reported: boolean };
   onTrust: () => void;
   onEvents: () => void;
   /** 여러 명이 만난 약속에서 아직 후기를 남기지 않은 다음 사람 */
   nextTarget?: string | null;
   onNext?: () => void;
 }) {
-  const { result } = props;
-  const nick = `${props.appointment.counterpart.nickname}님`;
-  const group = props.appointment.companions.length > 1;
+  const view = reviewDoneView({
+    nick: `${props.appointment.counterpart.nickname}님`,
+    mutual: props.result.mutual,
+    wantsAgain: props.result.wantsAgain,
+    reported: props.result.reported,
+    group: props.appointment.companions.length > 1,
+    nextTarget: props.onNext ? (props.nextTarget ?? null) : null,
+  });
+  const go = { NEXT: () => props.onNext?.(), TRUST: props.onTrust, EVENTS: props.onEvents };
   return (
     <Page
       footer={
         <>
-          {props.nextTarget && props.onNext ? <PrimaryButton label={`${props.nextTarget}님 후기도 남기기`} onPress={props.onNext} /> : null}
-          <PrimaryButton label="내 신뢰 단계 보기" onPress={props.onTrust} />
-          <TextButton label="행사 더 보기" onPress={props.onEvents} />
+          <PrimaryButton label={view.main.label} onPress={go[view.main.to]} />
+          {view.sub ? <TextButton label={view.sub.label} onPress={go[view.sub.to]} /> : null}
         </>
       }
     >
-      <View style={{ alignItems: 'center', gap: 16, paddingTop: 32 }}>
-        <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: 44, fontWeight: '900', color: colors.ink }}>✓</Text>
-        </View>
-        <Title>{result.reported ? '신고를 접수했어요' : '후기를 보냈어요'}</Title>
-        <Text style={[{ textAlign: 'center', fontSize: 14, lineHeight: 22, color: colors.muted }, keepWords]}>
-          {result.reported ? '운영팀이 확인하고 있어요. 신고한 분의 정보는 상대에게 공개되지 않아요.' : '남겨 주신 내용은 다음 추천에 반영할게요.'}
-        </Text>
+      <View style={{ gap: 20, paddingTop: 68 }}>
+        {props.result.mutual ? <Overlap size={88} /> : <ResultMark mark="✓" />}
+        <Title>{view.title}</Title>
+        <Body>{view.body}</Body>
       </View>
-      {result.mutual ? (
-        <View style={{ gap: 6, padding: 16, borderRadius: 16, backgroundColor: colors.highlight }}>
-          <Text style={{ fontSize: 16, fontWeight: '900', color: colors.ink }}>서로 또 같이 가고 싶어 해요</Text>
-          <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.ink }, keepWords]}>{`${nick}도 '또 같이 가고 싶어요'를 골랐어요. 다음에 같은 행사에 가면 먼저 보여 드려요.${group ? '' : ' 채팅도 계속 열려 있어요.'}`}</Text>
-        </View>
-      ) : !result.reported ? (
-        <View style={{ padding: 16, borderRadius: 16, backgroundColor: colors.white }}>
-          <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.ink }, keepWords]}>{`${nick}도 '또 같이 가고 싶어요'를 골랐다면 알려 드릴게요.`}</Text>
-        </View>
-      ) : null}
     </Page>
   );
 }
@@ -330,37 +232,30 @@ export function ReportScreen(props: {
   return (
     <Page footer={<PrimaryButton label="신고 접수하기" onPress={submit} disabled={!category || !target} loading={busy} />}>
       <TopBar label="신고" onBack={props.onBack} />
+      <View style={{ gap: 8 }}>
+        <Title>{'어떤 일이\n있었나요?'}</Title>
+        <Body>신고하신 분의 정보는 **상대에게 공개되지 않아요.**</Body>
+      </View>
+      <View style={{ padding: 14, borderRadius: 14, backgroundColor: colors.warnBg }}>
+        <Text style={[{ fontSize: fontSize.body, lineHeight: 21, fontWeight: '700', color: colors.danger }, keepWords]}>지금 위험하다면 먼저 112에 연락해 주세요.</Text>
+      </View>
       {group ? (
-        <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>누구에 대한 신고인가요?</Text>
+        <View style={{ gap: 10 }}>
+          <Text style={styles.label}>누구에 대한 신고인가요?</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {props.appointment.companions.map((c) => (
-              <Pressable
-                key={c.userId}
-                onPress={() => setTargetId(c.userId)}
-                accessibilityRole="button"
-                style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 18, borderWidth: 1.5, borderColor: c.userId === targetId ? colors.ink : colors.border, backgroundColor: c.userId === targetId ? colors.highlight : colors.white }}
-              >
-                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{`${c.nickname}님`}</Text>
-              </Pressable>
+              <Pill key={c.userId} label={`${c.nickname}님`} selected={c.userId === targetId} onPress={() => setTargetId(c.userId)} />
             ))}
           </View>
         </View>
       ) : null}
       <View style={{ gap: 8 }}>
-        <Title>{'어떤 일이 있었는지\n알려 주세요'}</Title>
-        <Body>신고하신 분의 정보는 **상대에게 공개되지 않아요.**</Body>
-      </View>
-      <View style={{ padding: 12, borderRadius: 12, backgroundColor: colors.warnBg, borderWidth: 2, borderColor: colors.danger }}>
-        <Text style={[{ fontSize: 13, lineHeight: 19, color: colors.ink }, keepWords]}>지금 위험한 상황이라면 신고보다 먼저 112에 연락해 주세요.</Text>
-      </View>
-      <View style={{ gap: 8 }}>
         {REPORT_CATEGORY_CODES.map((c) => (
-          <Radio key={c} label={REPORT_CATEGORIES[c]} selected={category === c} onPress={() => setCategory(c)} />
+          <ChoiceRow key={c} label={REPORT_CATEGORIES[c]} selected={category === c} onPress={() => setCategory(c)} />
         ))}
       </View>
-      <View style={{ gap: 6 }}>
-        <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>자세한 내용 (선택)</Text>
+      <View style={{ gap: 10 }}>
+        <Text style={styles.label}>자세한 내용 (선택)</Text>
         <TextInput
           value={detail}
           onChangeText={setDetail}
@@ -368,10 +263,10 @@ export function ReportScreen(props: {
           accessibilityLabel="자세한 내용"
           multiline
           maxLength={POLICY_DEFAULTS.REPORT_DETAIL_MAX_LENGTH}
-          style={{ minHeight: 88, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, fontSize: 14, lineHeight: 21, color: colors.ink, textAlignVertical: 'top' }}
+          style={{ minHeight: 96, padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white, fontSize: fontSize.body, lineHeight: 21, color: colors.ink, textAlignVertical: 'top' }}
         />
       </View>
-      <CheckRow label={`${nick}을 차단하고, 서로 보이지 않게 해 주세요`} checked={alsoBlock} onPress={() => setAlsoBlock(!alsoBlock)} />
+      <ChoiceRow multi label={target ? `${nick}을 차단할게요 (서로 보이지 않아요)` : '차단할게요 (서로 보이지 않아요)'} selected={alsoBlock} onPress={() => setAlsoBlock(!alsoBlock)} />
       <ErrorText message={error} />
     </Page>
   );
